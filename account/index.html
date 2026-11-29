@@ -1,1 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070a"><title>통합 계정 | YouthDeveloper</title><style>:root{--bg:#05070a;--panel:#0c1016;--line:rgba(255,255,255,.1);--text:#edf2f7;--muted:#8994a1;--green:#61ff9a;--cyan:#62e8ff}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 75% 5%,#11242b,transparent 30rem),var(--bg);color:var(--text);font:14px/1.6 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:20px}.box{width:min(440px,100%);padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}a{color:var(--green);text-decoration:none}.eyebrow{font:11px Consolas,monospace;color:var(--green);letter-spacing:.14em}h1{font-size:30px;letter-spacing:-.05em;margin:10px 0}.muted{color:var(--muted);font-size:13px}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:12px;color:var(--muted)}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#070a0e;color:var(--text);font:inherit}.btn{width:100%;padding:12px;border:1px solid var(--green);border-radius:8px;background:#112219;color:var(--green);font-weight:700;cursor:pointer;margin-top:8px}.switch{border:0;background:transparent;color:var(--cyan);cursor:pointer;padding:12px 0}.error{color:#ff8795;min-height:22px;font-size:12px}.profile{padding:16px;border:1px solid var(--line);border-radius:10px;margin:18px 0}.hidden{display:none!important}.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;font-size:12px}</style></head><body><main class="box"><div class="eyebrow">YOUTHDEVELOPER IDENTITY</div><h1>통합 계정</h1><p class="muted">하나의 계정으로 YouthDeveloper 서비스에 연결할 수 있습니다. 현재 채팅 서비스 계정과 동일한 계정 체계를 사용합니다.</p><form id="authForm"><div class="field"><label for="nickname">닉네임 (2~20자)</label><input id="nickname" minlength="2" maxlength="20" autocomplete="username" required></div><div class="field"><label for="password">비밀번호 (8자 이상)</label><input id="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required></div><button class="btn" id="submit" type="submit">로그인</button></form><button class="switch" id="switch" type="button">계정이 없으신가요? 회원가입</button><div class="error" id="error" role="alert"></div><section id="profile" class="profile hidden"><strong id="who"></strong><p class="muted">로그인되어 있습니다. 이 계정은 YouthDeveloper 채팅 서비스에서도 사용할 수 있습니다.</p><button class="btn" id="logout" type="button">로그아웃</button></section><div class="links"><a href="/">홈페이지</a><a href="/server-tools/chat.html">채팅 열기</a><a href="/youthcraft/">YouthCraft</a></div></main><script>(()=>{const API='https://web.youthdeveloper-github.workers.dev/api/chat',KEY='yd_chat_token',$=id=>document.getElementById(id);let mode='login',token=localStorage.getItem(KEY)||'';function setMode(m){mode=m;$('submit').textContent=m==='login'?'로그인':'회원가입';$('switch').textContent=m==='login'?'계정이 없으신가요? 회원가입':'이미 계정이 있으신가요? 로그인';$('password').autocomplete=m==='login'?'current-password':'new-password';$('error').textContent='';}async function api(path,method='GET',body){const r=await fetch(API+path,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'요청에 실패했습니다.');return d;}async function check(){if(!token)return;try{const d=await api('/me');$('profile').classList.remove('hidden');$('authForm').classList.add('hidden');$('switch').classList.add('hidden');$('who').textContent=d.user.nickname+' 님 로그인됨';}catch{token='';localStorage.removeItem(KEY);}}$('switch').onclick=()=>setMode(mode==='login'?'register':'login');$('authForm').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;$('error').textContent='';try{const d=await api('/'+mode,'POST',{nickname:$('nickname').value.trim(),password:$('password').value});token=d.token;localStorage.setItem(KEY,token);$('password').value='';await check();}catch(err){$('error').textContent=err.message;}finally{$('submit').disabled=false;}};$('logout').onclick=()=>{token='';localStorage.removeItem(KEY);$('profile').classList.add('hidden');$('authForm').classList.remove('hidden');$('switch').classList.remove('hidden');setMode('login');};check();})();</script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d14"><title>내 계정 | YouthDeveloper</title>
+<link rel="stylesheet" href="/assets/portal-premium.css?v=1">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{min-height:100vh;margin:0;padding:28px 18px 120px;display:grid;place-items:center;color:#edf4fb;background:radial-gradient(ellipse at 18% 8%,rgba(121,217,255,.13),transparent 32rem),radial-gradient(ellipse at 90% 90%,rgba(139,255,189,.09),transparent 28rem),#080d14;font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}
+.account-shell{width:min(100%,980px);display:grid;grid-template-columns:.85fr 1.15fr;gap:16px}.brand-panel,.auth-panel,.profile-panel{border:1px solid rgba(166,190,212,.15);border-radius:22px;background:linear-gradient(145deg,rgba(20,30,43,.94),rgba(10,15,23,.94));box-shadow:0 25px 80px rgba(0,0,0,.24)}
+.brand-panel{padding:30px;display:flex;flex-direction:column;justify-content:space-between;min-height:560px;position:relative;overflow:hidden}.brand-panel:after{content:"YD";position:absolute;right:-18px;bottom:-55px;font:900 190px/1 Inter,sans-serif;letter-spacing:-.12em;color:rgba(255,255,255,.025);pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.04em}.mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(139,255,189,.4);border-radius:12px;background:rgba(139,255,189,.08);color:#8bffbd;font:700 15px Consolas,monospace}
+.eyebrow{margin-top:54px;color:#8bffbd;font:700 10px Consolas,monospace;letter-spacing:.2em}.brand-panel h1{max-width:360px;margin:14px 0;font-size:clamp(36px,5vw,54px);line-height:1.04;letter-spacing:-.07em}.brand-panel p{max-width:360px;color:#93a3b5;font-size:13px;line-height:1.9}.brand-foot{color:#748497;font:10px Consolas,monospace;letter-spacing:.08em}
+.auth-panel,.profile-panel{padding:clamp(24px,4vw,42px);min-height:560px}.panel-head{margin-bottom:30px}.panel-head .eyebrow{margin:0}.panel-head h2{margin:10px 0 8px;font-size:29px;letter-spacing:-.06em}.muted{color:#92a2b4;font-size:13px;line-height:1.8}
+.field{display:grid;gap:8px;margin:16px 0}.field label{color:#b4c1ce;font-size:12px;font-weight:650}.field input{width:100%;padding:14px 15px;border:1px solid rgba(166,190,212,.17);border-radius:12px;background:#0a111b;color:#edf4fb;font:14px inherit;outline:none;transition:.2s}.field input:focus{border-color:rgba(139,255,189,.6);box-shadow:0 0 0 3px rgba(139,255,189,.08)}
+.primary,.google,.switch,.logout{width:100%;min-height:48px;border-radius:12px;font:650 13px inherit;cursor:pointer;transition:.2s}.primary{margin-top:8px;border:1px solid rgba(139,255,189,.45);background:linear-gradient(135deg,rgba(139,255,189,.19),rgba(121,217,255,.1));color:#e9fff1}.primary:hover,.google:hover{transform:translateY(-1px);filter:brightness(1.12)}.google{display:flex;align-items:center;justify-content:center;gap:11px;margin-top:14px;border:1px solid rgba(166,190,212,.2);background:rgba(255,255,255,.045);color:#f0f5fa}.google-g{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#4285f4;font:800 14px Arial}
+.separator{display:flex;align-items:center;gap:12px;margin:20px 0;color:#738397;font:10px Consolas,monospace}.separator:before,.separator:after{content:"";height:1px;flex:1;background:rgba(166,190,212,.13)}
+.switch{margin-top:12px;border:0;background:transparent;color:#8edbff}.error{min-height:22px;margin:8px 0;color:#ff9aa8;font-size:12px}.fineprint{margin-top:24px;padding-top:18px;border-top:1px solid rgba(166,190,212,.12);color:#728195;font-size:11px;line-height:1.7}
+.profile-top{display:flex;align-items:center;gap:16px;padding:20px;border:1px solid rgba(139,255,189,.18);border-radius:16px;background:rgba(139,255,189,.045)}.avatar{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,rgba(139,255,189,.2),rgba(121,217,255,.15));color:#baffd2;font-size:23px;font-weight:800}.profile-top strong{display:block;font-size:18px;letter-spacing:-.04em}.profile-top small{display:block;margin-top:4px;color:#8fa1b4;font-size:11px}.profile-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.profile-links a{padding:15px;border:1px solid rgba(166,190,212,.14);border-radius:13px;background:rgba(255,255,255,.025);color:#e6eef6;text-decoration:none;font-size:12px}.profile-links a:hover{border-color:rgba(139,255,189,.35)}.profile-links small{display:block;margin-top:5px;color:#8798aa}.logout{margin-top:26px;border:1px solid rgba(255,130,150,.22);background:rgba(255,130,150,.05);color:#ffabb8}.links{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px}.links a{color:#8fdcff;text-decoration:none;font-size:12px}.hidden{display:none!important}
+@media(max-width:760px){.account-shell{grid-template-columns:1fr;max-width:540px}.brand-panel{min-height:auto;padding:24px}.brand-panel .eyebrow{margin-top:32px}.brand-foot{margin-top:22px}.auth-panel,.profile-panel{min-height:auto}.profile-links{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.profile-links{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="account-shell">
+<aside class="brand-panel">
+<div><a class="brand" href="/"><span class="mark">&gt;_</span><span>YouthDeveloper</span></a>
+<div class="eyebrow">ONE ID · ALL SERVICES</div>
+<h1>하나의 계정으로<br>모든 경험을.</h1>
+<p>YouthDeveloper 통합 계정으로 채팅, 창작 도구와 다양한 웹 서비스를 자연스럽게 이어서 사용해.</p></div>
+<div class="brand-foot">BUILD · CREATE · CONNECT</div>
+</aside>
+<section class="auth-panel" id="authPanel">
+<div class="panel-head"><div class="eyebrow">YOUTHDEVELOPER IDENTITY</div><h2 id="formTitle">다시 만나서 반가워.</h2><p class="muted" id="formDesc">계정에 로그인하고 나만의 작업 공간을 이어가.</p></div>
+<form id="authForm">
+<div class="field"><label for="nickname">닉네임</label><input id="nickname" minlength="2" maxlength="20" autocomplete="username" placeholder="사용 중인 닉네임" required></div>
+<div class="field"><label for="password">비밀번호</label><input id="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" placeholder="비밀번호 입력" required></div>
+<button class="primary" id="submit" type="submit">로그인</button>
+</form>
+<div class="separator">OR CONTINUE WITH</div>
+<button class="google" id="googleLogin" type="button"><span class="google-g">G</span> Google 계정으로 계속하기</button>
+<button class="switch" id="switch" type="button">처음이야? 새 계정 만들기</button>
+<div class="error" id="error" role="alert" aria-live="polite"></div>
+<p class="fineprint">기존 닉네임·비밀번호 계정은 계속 사용할 수 있어. Google 로그인은 별도의 Google 인증 설정이 완료된 뒤 활성화돼.</p>
+<div class="links"><a href="/">← 홈페이지</a><a href="/privacy.html">개인정보 안내</a><a href="/contact.html">도움말</a></div>
+</section>
+<section class="profile-panel hidden" id="profilePanel">
+<div class="panel-head"><div class="eyebrow">YOUR WORKSPACE</div><h2>계정 센터</h2><p class="muted">서비스를 이어서 사용하고 계정 정보를 관리해.</p></div>
+<div class="profile-top"><div class="avatar" id="avatar">Y</div><div><strong id="who">내 계정</strong><small>YOUTHDEVELOPER MEMBER</small></div></div>
+<div class="profile-links">
+<a href="/server-tools/chat.html">💬 채팅 서비스<small>대화와 친구 관리</small></a>
+<a href="/youthcraft/">✳ YouthCraft<small>창작 도구 모음</small></a>
+<a href="/services.html">▦ 웹 도구<small>전체 도구 둘러보기</small></a>
+<a href="/updates/">↗ 업데이트<small>새로운 기능 확인</small></a>
+</div>
+<button class="logout" id="logout" type="button">로그아웃</button>
+<div class="links"><a href="/">← 홈페이지로</a><a href="/privacy.html">개인정보 안내</a></div>
+</section>
+</main>
+<script src="/account.js"></script>
+<script>
+(()=>{'use strict';const $=id=>document.getElementById(id);let mode='login';
+function setMode(m){mode=m;$('formTitle').textContent=m==='login'?'다시 만나서 반가워.':'새로운 시작을 함께해.';$('formDesc').textContent=m==='login'?'계정에 로그인하고 나만의 작업 공간을 이어가.':'닉네임과 비밀번호를 설정해 YouthDeveloper 계정을 만들어.';$('submit').textContent=m==='login'?'로그인':'계정 만들기';$('switch').textContent=m==='login'?'처음이야? 새 계정 만들기':'이미 계정이 있어? 로그인';$('password').autocomplete=m==='login'?'current-password':'new-password';$('error').textContent='';}
+function showProfile(user){$('authPanel').classList.add('hidden');$('profilePanel').classList.remove('hidden');$('who').textContent=user.nickname;$('avatar').textContent=(user.nickname||'Y').trim().slice(0,1).toUpperCase();}
+async function boot(){const params=new URLSearchParams(location.search),googleToken=params.get('google_token');if(googleToken){YDAccount.setToken(googleToken);history.replaceState({},'',location.pathname);}$('googleLogin').onclick=()=>{location.href='https://web.youthdeveloper-github.workers.dev/api/auth/google/start';};$('switch').onclick=()=>setMode(mode==='login'?'register':'login');$('authForm').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;$('error').textContent='';try{const user=mode==='login'?await YDAccount.login($('nickname').value.trim(),$('password').value):await YDAccount.register($('nickname').value.trim(),$('password').value);$('password').value='';showProfile(user);}catch(err){$('error').textContent=err.message||'로그인에 실패했어.';}finally{$('submit').disabled=false;}};$('logout').onclick=()=>{YDAccount.logout();$('profilePanel').classList.add('hidden');$('authPanel').classList.remove('hidden');setMode('login');};const user=await YDAccount.me();if(user)showProfile(user);}
+boot().catch(()=>{$('error').textContent='계정 정보를 불러오지 못했어. 잠시 후 다시 시도해 줘.';});
+})();
+</script>
+</body></html>
