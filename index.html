@@ -1093,7 +1093,7 @@
 </script>
 
 <script>
-if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("/yd-global-nav-sw.js?v=2", { scope: "/", updateViaCache: "none" }).catch(() => {}); }); }
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("/yd-global-nav-sw.js?v=3", { scope: "/", updateViaCache: "none" }).catch(() => {}); }); }
 </script>
 <script>
 (()=>{const endpoint='https://web.youthdeveloper-github.workers.dev/api/analytics/event';const path=location.pathname;const key='yd_visit_'+new Date().toISOString().slice(0,10);try{if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'visit',path}),keepalive:true}).catch(()=>{});}}catch{}document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;const match=u.pathname.match(/^\/(youthcraft|services|tools|editor|install-os)(?:\/|$)/);if(match)fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'service',service:match[1],path:u.pathname}),keepalive:true}).catch(()=>{});},{passive:true});})();
