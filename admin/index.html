@@ -183,6 +183,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       <button class="admin-tab" type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="false" data-tab="dashboard">운영 통계</button>
       <button class="admin-tab" type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="true" data-tab="apps">앱 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-versions" aria-controls="panel-versions" aria-selected="false" data-tab="versions">버전 관리</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-ops" aria-controls="panel-ops" aria-selected="false" data-tab="ops">운영 도구</button>
       <button class="admin-tab" type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" data-tab="members">회원 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-inquiries" aria-controls="panel-inquiries" aria-selected="false" data-tab="inquiries">문의</button>
       <button class="admin-tab" type="button" role="tab" id="tab-social" aria-controls="panel-social" aria-selected="false" data-tab="social">SNS 관리</button>
@@ -192,6 +193,21 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     </div>
   </nav>
 
+  <section class="admin-panel" id="panel-ops" role="tabpanel" aria-labelledby="tab-ops" hidden>
+    <main class="wrap">
+      <section class="head"><h1>운영 도구 센터</h1><p>알림 발송, 관리자 활동 기록, 서비스 상태 확인, 운영 데이터 백업을 관리해.</p></section>
+      <section class="stats-box">
+        <h2>회원 알림 발송</h2>
+        <label class="field"><span>발송 대상</span><select id="opsNoticeTarget"><option value="all">전체 회원</option></select></label>
+        <label class="field"><span>알림 제목</span><input id="opsNoticeTitle" maxlength="100" placeholder="알림 제목"></label>
+        <label class="field"><span>알림 내용</span><textarea id="opsNoticeBody" maxlength="2000" rows="4" placeholder="회원에게 전달할 내용"></textarea></label>
+        <div class="toolbar"><button class="btn" id="opsSendNotice" type="button">알림 발송</button><span class="sync-state" id="opsNoticeState" role="status"></span></div>
+      </section>
+      <section class="stats-box"><div class="toolbar"><h2>서비스 상태</h2><button class="btn ghost" id="opsCheckHealth" type="button">상태 새로고침</button></div><div id="opsHealth" class="list">상태 확인 전이야.</div></section>
+      <section class="stats-box"><div class="toolbar"><h2>관리자 활동 로그</h2><button class="btn ghost" id="opsLoadAudit" type="button">기록 새로고침</button></div><div id="opsAudit" class="list">활동 기록을 불러와 줘.</div></section>
+      <section class="stats-box"><h2>운영 데이터 백업 및 복원</h2><p class="muted">공지와 문의 데이터만 백업해. 비밀번호·세션·인증정보·회원 계정 정보는 포함하지 않아.</p><div class="toolbar"><button class="btn" id="opsBackup" type="button">백업 파일 다운로드</button><label class="btn ghost" for="opsRestoreFile">백업 복원 파일 선택</label><input id="opsRestoreFile" type="file" accept="application/json,.json" hidden></div><p class="sync-state" id="opsBackupState" role="status"></p></section>
+    </main>
+  </section>
   <section class="admin-panel" id="panel-versions" role="tabpanel" aria-labelledby="tab-versions" hidden>
     <main class="wrap">
       <section class="head"><h1>Release System · 버전 관리</h1><p>프로젝트별 버전과 릴리스 상태를 수정해. 저장하면 GitHub의 data/versions.json에 반영되고 각 사이트의 버전 배지에도 적용돼.</p></section>
@@ -755,7 +771,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   // 관리자 화면 탭 전환
   const adminTabs = Array.from(document.querySelectorAll('.admin-tab[role="tab"]'));
-  const adminPanels = ['dashboard','apps','members','inquiries','social','notices','quiz','ai','versions'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
+  const adminPanels = ['dashboard','apps','members','inquiries','social','notices','quiz','ai','versions','ops'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
   function activateAdminTab(name){
     if(!adminPanels[name]) return;
     adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
@@ -765,6 +781,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     if(name==='members' && sessionStorage.getItem(SESSION_KEY)) loadMembers();
     if(name==='inquiries' && sessionStorage.getItem(SESSION_KEY)) loadInquiries();
     if(name==='versions' && sessionStorage.getItem(SESSION_KEY)) loadVersions();
+    if(name==='ops' && sessionStorage.getItem(SESSION_KEY)) { loadOpsMembers(); loadOpsHealth(); loadOpsAudit(); }
   }
   adminTabs.forEach((tab,index)=>{
     tab.addEventListener('click',()=>activateAdminTab(tab.dataset.tab));
@@ -1194,6 +1211,16 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   }
   $('versionsLoad').addEventListener('click',loadVersions);
   $('versionsSave').addEventListener('click',saveVersions);
+
+
+  /* ---------- 운영 도구 센터 - by ChatGPT Ai ---------- */
+  async function loadOpsMembers(){try{const r=await adminApi('/api/admin/members');const select=$('opsNoticeTarget');select.innerHTML='<option value="all">전체 회원 ('+(r.members||[]).length+'명)</option>';(r.members||[]).forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.nickname+' · '+m.role;select.append(o);});}catch(e){$('opsNoticeState').textContent=e.message;}}
+  $('opsSendNotice').addEventListener('click',async()=>{const btn=$('opsSendNotice');btn.disabled=true;$('opsNoticeState').textContent='발송 중...';try{const r=await adminApi('/api/admin/notifications',{method:'POST',body:JSON.stringify({target:$('opsNoticeTarget').value,title:$('opsNoticeTitle').value.trim(),message:$('opsNoticeBody').value.trim()})});$('opsNoticeState').textContent=r.sent+'명에게 알림을 발송했어.';$('opsNoticeTitle').value='';$('opsNoticeBody').value='';}catch(e){$('opsNoticeState').textContent=e.message;}finally{btn.disabled=false;}});
+  async function loadOpsHealth(){const box=$('opsHealth');box.textContent='확인 중...';try{const r=await adminApi('/api/admin/health');box.innerHTML='';(r.checks||[]).forEach(x=>{const row=el('article','member-row');row.append(el('strong','',x.name),el('span','tag',x.status==='online'?'정상':x.status==='degraded'?'응답 지연':'오프라인'),el('small','',String(x.httpStatus||'')+' · '+x.latencyMs+'ms'));box.append(row);});}catch(e){box.textContent=e.message;}}
+  async function loadOpsAudit(){const box=$('opsAudit');box.textContent='불러오는 중...';try{const r=await adminApi('/api/admin/audit');box.innerHTML='';if(!(r.logs||[]).length){box.textContent='아직 기록된 활동이 없어.';return;}(r.logs||[]).forEach(x=>{const row=el('article','member-row');row.append(el('strong','',x.action),el('small','',new Date(x.at).toLocaleString('ko-KR')),el('p','muted',JSON.stringify(x.detail||{})));box.append(row);});}catch(e){box.textContent=e.message;}}
+  $('opsCheckHealth').addEventListener('click',loadOpsHealth);$('opsLoadAudit').addEventListener('click',loadOpsAudit);
+  $('opsBackup').addEventListener('click',async()=>{const state=$('opsBackupState');state.textContent='백업 생성 중...';try{const data=await adminApi('/api/admin/backup');const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='youthdeveloper-operations-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);state.textContent='백업 파일을 만들었어.';}catch(e){state.textContent=e.message;}});
+  $('opsRestoreFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const state=$('opsBackupState');if(!confirm('현재 공지와 문의 데이터를 백업 파일의 내용으로 복원할 거야. 계속할까?')){e.target.value='';return;}state.textContent='복원 중...';try{const data=JSON.parse(await file.text());const r=await adminApi('/api/admin/backup',{method:'PUT',body:JSON.stringify(data)});state.textContent='복원 완료 · 공지 '+r.notices+'개, 문의 '+r.inquiries+'개';}catch(err){state.textContent=err.message;}finally{e.target.value='';}});
 
   /* ---------- 회원 관리 ---------- */
   let memberRows = [];
