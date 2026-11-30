@@ -35,6 +35,17 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
 <footer>YOUTHDEVELOPER · OFFICIAL SOCIAL LINKS</footer>
 </div>
 <script>
-(async()=>{try{const r=await fetch('/data/socials.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const data=await r.json();document.querySelectorAll('#socialGrid a[data-social]').forEach(a=>{const x=data[a.dataset.social];if(x&&/^https:\/\//i.test(x.url||''))a.href=x.url;if(x&&x.enabled===false)a.hidden=true;});}catch(e){}})();
+(async()=>{try{
+ const r=await fetch('/data/socials.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const data=await r.json();
+ document.querySelectorAll('#socialGrid a[data-social]').forEach(a=>{const x=data[a.dataset.social];if(x&&/^https:\/\//i.test(x.url||''))a.href=x.url;if(x&&x.enabled===false)a.hidden=true;if(x&&x.name)a.querySelector('h2').textContent=x.name;});
+ const grid=document.getElementById('socialGrid');
+ (Array.isArray(data.custom)?data.custom:[]).forEach(item=>{
+   if(!item||item.enabled===false||!item.name||!/^https:\/\//i.test(item.url||''))return;
+   const card=document.createElement('a');card.className='card';card.href=item.url;card.target='_blank';card.rel='noopener noreferrer';
+   const icon=document.createElement('span');icon.className='icon';icon.style.background='linear-gradient(135deg,#273b55,#167d75)';icon.textContent=String(item.name).trim().slice(0,1).toUpperCase();
+   const info=document.createElement('span');info.className='info';const title=document.createElement('h2');title.textContent=item.name;const desc=document.createElement('p');desc.textContent=item.description||'YouthDeveloper 공식 채널';info.append(title,desc);
+   const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='↗';card.append(icon,info,arrow);grid.append(card);
+ });
+ }catch(e){}})();
 </script>
 </body></html>
