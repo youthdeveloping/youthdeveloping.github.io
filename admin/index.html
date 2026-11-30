@@ -113,6 +113,13 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .member-controls select{min-width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:12px}
 .member-status{display:inline-block;margin-left:7px;padding:3px 7px;border:1px solid var(--line);border-radius:99px;color:var(--green);font-size:10px}
 .member-status.suspended{color:var(--danger);border-color:rgba(255,102,125,.3)}
+
+.inquiry-admin-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.inquiry-admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.inquiry-admin-title{font-weight:750;font-size:15px}.inquiry-admin-meta{margin-top:6px;color:var(--muted);font-size:11px;line-height:1.7}
+.inquiry-admin-body{margin:14px 0;padding:14px;border-radius:9px;background:rgba(255,255,255,.025);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8}
+.inquiry-admin-replies{display:grid;gap:8px;margin:10px 0}.inquiry-admin-reply{padding:12px;border-left:2px solid var(--green);background:rgba(97,255,154,.04);font-size:12px;line-height:1.7;white-space:pre-wrap}
+.inquiry-admin-card textarea{width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font:13px/1.7 inherit;resize:vertical}
 .member-appeal{margin-top:10px;padding:10px 12px;border:1px solid rgba(98,232,255,.22);border-radius:8px;background:rgba(98,232,255,.04);font-size:12px;line-height:1.6}
 .member-appeal b{color:var(--cyan)}
 .member-appeal p{margin:5px 0;color:var(--text);white-space:pre-wrap}
@@ -175,6 +182,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     <div class="wrap" role="tablist">
       <button class="admin-tab" type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="true" data-tab="apps">앱 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" data-tab="members">회원 관리</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-inquiries" aria-controls="panel-inquiries" aria-selected="false" data-tab="inquiries">문의</button>
       <button class="admin-tab" type="button" role="tab" id="tab-social" aria-controls="panel-social" aria-selected="false" data-tab="social">SNS 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-notices" aria-controls="panel-notices" aria-selected="false" data-tab="notices">공지·업데이트</button>
       <button class="admin-tab" type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false" data-tab="quiz">놀구로 퀴즈 관리</button>
@@ -271,6 +279,14 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       </div>
       <div class="member-summary"><b id="memberCount">0</b>명 회원</div>
       <div class="member-list" id="memberList"><div class="empty">회원 목록을 불러오는 중...</div></div>
+    </div>
+  </section>
+  <section class="admin-panel" id="panel-inquiries" role="tabpanel" aria-labelledby="tab-inquiries" hidden>
+    <div class="wrap">
+      <div class="tab-intro"><h1>회원 문의</h1><p>홈페이지와 YouthCraft 등 서비스에 접수된 회원 문의를 확인하고 답변할 수 있어.</p></div>
+      <div class="member-toolbar"><input id="inquirySearch" type="search" placeholder="회원·제목·내용 검색" aria-label="문의 검색"><button class="btn" id="inquiryRefresh" type="button">문의 새로고침</button><span class="sync-state" id="inquiryState" role="status">문의 목록을 불러와 줘.</span></div>
+      <div class="member-summary"><b id="inquiryCount">0</b>건 접수</div>
+      <div class="member-list" id="inquiryList"><div class="empty">문의 목록을 불러오는 중...</div></div>
     </div>
   </section>
   <section class="admin-panel embedded-admin-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" hidden>
@@ -697,13 +713,14 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   // 관리자 화면 탭 전환
   const adminTabs = Array.from(document.querySelectorAll('.admin-tab[role="tab"]'));
-  const adminPanels = ['apps','members','social','notices','quiz','ai'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
+  const adminPanels = ['apps','members','inquiries','social','notices','quiz','ai'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
   function activateAdminTab(name){
     if(!adminPanels[name]) return;
     adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
     Object.entries(adminPanels).forEach(([key,panel])=>{panel.hidden=key!==name;});
     try{sessionStorage.setItem('yd_admin_active_tab',name);}catch(e){}
     if(name==='members' && sessionStorage.getItem(SESSION_KEY)) loadMembers();
+    if(name==='inquiries' && sessionStorage.getItem(SESSION_KEY)) loadInquiries();
   }
   adminTabs.forEach((tab,index)=>{
     tab.addEventListener('click',()=>activateAdminTab(tab.dataset.tab));
@@ -1171,6 +1188,28 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   }
   $('memberRefresh').addEventListener('click', loadMembers);
   $('memberSearch').addEventListener('input', renderMembers);
+
+
+  /* ---------- 회원 문의 ---------- */
+  let inquiryRows = [];
+  function inquiryState(message,kind){const node=$('inquiryState');node.textContent=message;node.className='sync-state'+(kind?' '+kind:'');}
+  function renderInquiries(){
+    const query=($('inquirySearch')?.value||'').trim().toLocaleLowerCase('ko-KR'),list=$('inquiryList');list.textContent='';
+    const rows=inquiryRows.filter(x=>[x.nickname,x.subject,x.message,x.serviceName].some(v=>String(v||'').toLocaleLowerCase('ko-KR').includes(query)));
+    $('inquiryCount').textContent=inquiryRows.length;
+    if(!rows.length){list.appendChild(el('div','empty',inquiryRows.length?'검색 결과가 없어.':'접수된 문의가 없어.'));return;}
+    rows.forEach(item=>{
+      const card=el('article','inquiry-admin-card'),head=el('div','inquiry-admin-head'),info=el('div');
+      info.appendChild(el('div','inquiry-admin-title','['+(item.serviceName||item.service)+'] '+item.subject));
+      info.appendChild(el('div','inquiry-admin-meta','회원: '+item.nickname+' · 접수: '+new Date(item.createdAt).toLocaleString('ko-KR')+' · 상태: '+item.status+' · 번호: '+item.id));
+      head.appendChild(info);card.appendChild(head);card.appendChild(el('div','inquiry-admin-body',item.message));
+      const replies=el('div','inquiry-admin-replies');(item.replies||[]).forEach(r=>replies.appendChild(el('div','inquiry-admin-reply','어드민 답변 · '+new Date(r.createdAt).toLocaleString('ko-KR')+'\\n'+r.message)));card.appendChild(replies);
+      const area=document.createElement('textarea');area.maxLength=5000;area.placeholder='회원에게 전달할 답변을 작성해 줘.';
+      const actions=el('div','toolbar'),send=el('button','btn','답변 보내기');send.type='button';send.addEventListener('click',async()=>{const reply=area.value.trim();if(reply.length<2){inquiryState('답변을 2자 이상 입력해 줘.','err');return;}send.disabled=true;try{await adminApi('/api/admin/inquiries/'+encodeURIComponent(item.id),{method:'PATCH',body:JSON.stringify({reply})});item.replies=item.replies||[];item.replies.push({message:reply,createdAt:new Date().toISOString()});item.status='답변 완료';renderInquiries();inquiryState('답변을 전달했어.','ok');toast('답변을 보냈어.');}catch(err){inquiryState(err.message||'답변 전송 실패','err');send.disabled=false;}});actions.append(send);card.append(area,actions);list.appendChild(card);
+    });
+  }
+  async function loadInquiries(){ $('inquiryRefresh').disabled=true;inquiryState('서버에서 문의를 불러오는 중...');try{const data=await adminApi('/api/admin/inquiries');inquiryRows=Array.isArray(data.inquiries)?data.inquiries:[];renderInquiries();inquiryState('문의 '+inquiryRows.length+'건을 불러왔어.','ok');}catch(err){$('inquiryList').textContent='';$('inquiryList').appendChild(el('div','empty',err.message||'문의 조회 실패'));inquiryState(err.message||'문의 조회 실패','err');}finally{$('inquiryRefresh').disabled=false;}}
+  $('inquiryRefresh').addEventListener('click',loadInquiries);$('inquirySearch').addEventListener('input',renderInquiries);
 
   async function publish() {
     try { cfg(); } catch (e) { state(e.message, 'err'); return; }
