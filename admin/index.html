@@ -104,6 +104,11 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .admin-shortcut span{color:var(--muted);font-size:12px;line-height:1.6}
 @media(max-width:620px){.admin-tabs{top:64px}.admin-tab{min-width:108px;padding:14px 12px;font-size:12px}.admin-shortcuts{grid-template-columns:1fr}.top .wrap{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0}.top-actions{flex-wrap:wrap;justify-content:flex-end}.admin-tabs{top:90px}}
 
+
+.admin-topbar .wrap{display:flex;justify-content:flex-end;align-items:center}
+.admin-topbar .top-actions{margin-left:auto}
+.admin-tab-link{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
 </style>
 </head>
 <body>
@@ -126,14 +131,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 </main>
 
 <div id="panelView" hidden>
-  <header class="top">
+  <header class="top admin-topbar">
     <div class="wrap">
-      <div class="brand">Youth<span style="color:var(--green)">Developer</span><small>admin</small></div>
       <div class="top-actions">
-        <a class="btn ghost" href="/admin/content.html">공지·업데이트</a>
-        <a class="btn ghost" href="/admin/quiz.html">놀구로 퀴즈 관리</a>
-        <a class="btn ghost" href="/admin/ai.html">AI 관리</a>
-        <a class="btn ghost" href="https://youthdeveloping.github.io/">메인으로</a>
         <button class="btn danger" id="logoutBtn" type="button">로그아웃</button>
       </div>
     </div>
@@ -146,6 +146,10 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       <button class="admin-tab" type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" data-tab="members">회원 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-social" aria-controls="panel-social" aria-selected="false" data-tab="social">SNS 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-content" aria-controls="panel-content" aria-selected="false" data-tab="content">콘텐츠 관리</button>
+      <a class="admin-tab admin-tab-link" href="/admin/content.html">공지·업데이트</a>
+      <a class="admin-tab admin-tab-link" href="/admin/quiz.html">놀구로 퀴즈 관리</a>
+      <a class="admin-tab admin-tab-link" href="/admin/ai.html">AI 관리</a>
+      <a class="admin-tab admin-tab-link" href="https://youthdeveloping.github.io/">메인으로</a>
     </div>
   </nav>
 
