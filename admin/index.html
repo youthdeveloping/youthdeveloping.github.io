@@ -114,7 +114,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .member-status{display:inline-block;margin-left:7px;padding:3px 7px;border:1px solid var(--line);border-radius:99px;color:var(--green);font-size:10px}
 .member-status.suspended{color:var(--danger);border-color:rgba(255,102,125,.3)}
 
-.inquiry-admin-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}.stat-card,.stats-box{padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}.stat-card small,.stat-card span{display:block;color:var(--muted);font-size:12px}.stat-card strong{display:block;font-size:30px;margin:9px 0;font-variant-numeric:tabular-nums}.stats-box{margin:14px 0}.stats-box h2{font-size:16px;margin:0 0 14px}.stats-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:150px}.stats-day{display:grid;gap:7px;text-align:center;font-size:11px;color:var(--muted)}.stats-bar{min-height:4px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--cyan),var(--green));width:100%;align-self:end}.stats-service-row{display:grid;grid-template-columns:minmax(100px,1fr) 3fr auto;gap:10px;align-items:center;margin:12px 0;font-size:12px}.stats-track{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}.stats-track i{display:block;height:100%;background:var(--green);border-radius:99px}@media(max-width:650px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-chart{gap:5px}.stats-service-row{grid-template-columns:90px 1fr auto}}.inquiry-admin-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .inquiry-admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .inquiry-admin-title{font-weight:750;font-size:15px}.inquiry-admin-meta{margin-top:6px;color:var(--muted);font-size:11px;line-height:1.7}
 .inquiry-admin-body{margin:14px 0;padding:14px;border-radius:9px;background:rgba(255,255,255,.025);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8}
@@ -180,6 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   <nav class="admin-tabs" aria-label="관리자 메뉴" id="adminTabs">
     <div class="wrap" role="tablist">
+      <button class="admin-tab" type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="false" data-tab="dashboard">운영 통계</button>
       <button class="admin-tab" type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="true" data-tab="apps">앱 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" data-tab="members">회원 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-inquiries" aria-controls="panel-inquiries" aria-selected="false" data-tab="inquiries">문의</button>
@@ -190,6 +191,21 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     </div>
   </nav>
 
+  <section class="admin-panel" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+    <main class="wrap">
+      <section class="head"><h1>운영 통계 대시보드</h1><p>실제 서버에서 집계한 방문·회원·서비스 데이터를 보여줘. 수집 시작 이전 데이터는 포함되지 않아.</p></section>
+      <div class="toolbar"><button class="btn" id="statsRefresh" type="button">통계 새로고침</button><span class="sync-state" id="statsState" role="status">통계를 불러오는 중...</span></div>
+      <div class="stats-grid" id="statsCards">
+        <article class="stat-card"><small>전체 방문</small><strong id="statVisits">—</strong><span>수집 시작 이후</span></article>
+        <article class="stat-card"><small>오늘 방문</small><strong id="statToday">—</strong><span>한국 시간 기준</span></article>
+        <article class="stat-card"><small>가입 회원</small><strong id="statMembers">—</strong><span>현재 계정 수</span></article>
+        <article class="stat-card"><small>서비스 실행</small><strong id="statServices">—</strong><span>계측된 실행 이벤트</span></article>
+      </div>
+      <section class="stats-box"><h2>최근 7일 방문 추이</h2><div id="statsChart" class="stats-chart"></div></section>
+      <section class="stats-box"><h2>서비스 이용 현황</h2><div id="serviceStats" class="stats-service-list">불러오는 중...</div></section>
+      <section class="stats-box"><h2>데이터 수집 안내</h2><p class="muted">방문은 익명 집계로 기록하고, IP 주소·개인 식별 정보는 통계 데이터에 저장하지 않아. 서비스 이용량은 추적 코드가 설치된 링크에서부터 집계돼.</p></section>
+    </main>
+  </section>
   <section class="admin-panel" id="panel-apps" role="tabpanel" aria-labelledby="tab-apps">
   <main class="wrap">
     <section class="head">
@@ -725,12 +741,13 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   // 관리자 화면 탭 전환
   const adminTabs = Array.from(document.querySelectorAll('.admin-tab[role="tab"]'));
-  const adminPanels = ['apps','members','inquiries','social','notices','quiz','ai'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
+  const adminPanels = ['dashboard','apps','members','inquiries','social','notices','quiz','ai'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
   function activateAdminTab(name){
     if(!adminPanels[name]) return;
     adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
     Object.entries(adminPanels).forEach(([key,panel])=>{panel.hidden=key!==name;});
     try{sessionStorage.setItem('yd_admin_active_tab',name);}catch(e){}
+    if(name==='dashboard' && sessionStorage.getItem(SESSION_KEY)) loadDashboard();
     if(name==='members' && sessionStorage.getItem(SESSION_KEY)) loadMembers();
     if(name==='inquiries' && sessionStorage.getItem(SESSION_KEY)) loadInquiries();
   }
@@ -1201,6 +1218,26 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   $('memberRefresh').addEventListener('click', loadMembers);
   $('memberSearch').addEventListener('input', renderMembers);
 
+
+  /* ---------- 운영 통계 ---------- */
+  async function loadDashboard(){
+    $('statsState').textContent='서버 통계를 불러오는 중...';
+    try{
+      const data=await adminApi('/api/admin/analytics');
+      const s=data.stats||{};
+      $('statVisits').textContent=Number(s.totalVisits||0).toLocaleString('ko-KR');
+      $('statToday').textContent=Number(s.todayVisits||0).toLocaleString('ko-KR');
+      $('statMembers').textContent=Number(s.members||0).toLocaleString('ko-KR');
+      $('statServices').textContent=Number(s.totalServices||0).toLocaleString('ko-KR');
+      const days=Array.isArray(s.days)?s.days:[],max=Math.max(1,...days.map(x=>Number(x.visits||0))),chart=$('statsChart');chart.textContent='';
+      days.forEach(day=>{const item=el('div','stats-day'),bar=el('i','stats-bar');bar.style.height=Math.max(4,Number(day.visits||0)/max*110)+'px';bar.title=day.date+' · '+day.visits+'회';item.append(bar,el('span','',day.label||day.date.slice(5)));chart.append(item);});
+      const rows=Object.entries(s.services||{}).sort((a,b)=>b[1]-a[1]),box=$('serviceStats');box.textContent='';
+      if(!rows.length)box.textContent='아직 서비스 실행 데이터가 없어. 페이지 계측이 적용된 뒤부터 집계돼.';
+      rows.forEach(([name,count])=>{const row=el('div','stats-service-row'),maxCount=Math.max(1,...rows.map(x=>x[1])),track=el('div','stats-track'),fill=document.createElement('i');fill.style.width=(count/maxCount*100)+'%';track.append(fill);row.append(el('span','',name),track,el('b','',Number(count).toLocaleString('ko-KR')));box.append(row);});
+      $('statsState').textContent='마지막 갱신: '+new Date(data.generatedAt||Date.now()).toLocaleString('ko-KR');
+    }catch(err){$('statsState').textContent=err.message||'통계를 불러오지 못했어.';}
+  }
+  $('statsRefresh').addEventListener('click',loadDashboard);
 
   /* ---------- 회원 문의 ---------- */
   let inquiryRows = [];
