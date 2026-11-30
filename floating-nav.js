@@ -1,4 +1,8 @@
 (() => {
+  if ('serviceWorker' in navigator && !window.__YD_NAV_SW_REGISTERED) {
+    window.__YD_NAV_SW_REGISTERED = true;
+    navigator.serviceWorker.register('/yd-global-nav-sw.js?v=4', { scope: '/', updateViaCache: 'none' }).catch(() => {});
+  }
   if (document.getElementById('yd-floating-nav')) return;
   const style = document.createElement('style');
   style.id = 'yd-floating-nav-style';
