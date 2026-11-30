@@ -34,7 +34,7 @@
     <a href="/services.html"><span class="yd-nav-icon" aria-hidden="true">▦</span><span>웹 도구</span></a>
     <a href="/server-tools/"><span class="yd-nav-icon" aria-hidden="true">⌘</span><span>서버 도구</span></a>
     <details class="yd-language"><summary><span class="yd-nav-icon" aria-hidden="true">文</span><span>언어</span></summary><div class="yd-language-menu"><label for="yd-language-select">언어 선택 / Select language</label><select id="yd-language-select"><option value="ko">🇰🇷 한국어</option><option value="en">🇺🇸 English</option><option value="ja">🇯🇵 日本語</option><option value="zh-CN">🇨🇳 简体中文</option><option value="zh-TW">🇹🇼 繁體中文</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="ru">🇷🇺 Русский</option><option value="pt">🇧🇷 Português</option><option value="hi">🇮🇳 हिन्दी</option><option value="ar">🇸🇦 العربية</option><option value="it">🇮🇹 Italiano</option><option value="nl">🇳🇱 Nederlands</option><option value="pl">🇵🇱 Polski</option><option value="tr">🇹🇷 Türkçe</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="th">🇹🇭 ไทย</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="ms">🇲🇾 Bahasa Melayu</option><option value="bn">🇧🇩 বাংলা</option><option value="ur">🇵🇰 اردو</option><option value="fa">🇮🇷 فارسی</option><option value="he">🇮🇱 עברית</option><option value="uk">🇺🇦 Українська</option><option value="el">🇬🇷 Ελληνικά</option><option value="sv">🇸🇪 Svenska</option><option value="da">🇩🇰 Dansk</option><option value="no">🇳🇴 Norsk</option><option value="fi">🇫🇮 Suomi</option><option value="cs">🇨🇿 Čeština</option><option value="ro">🇷🇴 Română</option><option value="hu">🇭🇺 Magyar</option><option value="sw">🌍 Kiswahili</option><option value="af">🇿🇦 Afrikaans</option><option value="auto">🌐 자동 감지</option></select></div></details><details><summary><span class="yd-nav-icon" aria-hidden="true">•••</span><span>더보기</span></summary><div class="yd-more-links">
-      <a href="/guides/">📚 개발 가이드</a><a href="/sns/">◎ SNS</a><a href="/notices/">▤ 공지사항</a><a href="/account/">◉ 계정</a><a href="/about.html">ⓘ 프로젝트 소개</a><a href="/contact.html">✉ 문의하기</a>
+      <a href="/search/">⌕ 통합 검색</a><a href="/updates/">↗ 업데이트</a><a href="/guides/">📚 개발 가이드</a><a href="/sns/">◎ SNS</a><a href="/notices/">▤ 공지사항</a><a href="/help/">❔ 고객지원</a><a href="/account/">◉ 계정</a><a href="/about.html">ⓘ 프로젝트 소개</a><a href="/contact.html">✉ 문의하기</a>
     </div></details>`;
   document.body.appendChild(nav);
 
@@ -78,6 +78,12 @@
   if (path.startsWith('/youthcraft/')) active='/youthcraft/';
   else if (path.startsWith('/services/') || path==='/services.html' || path.startsWith('/editor/') || path.startsWith('/games/')) active='/services.html';
   else if (path.startsWith('/server-tools/')) active='/server-tools/';
+  else if (path.startsWith('/search/')) active='/search/';
+  else if (path.startsWith('/updates/')) active='/updates/';
+  else if (path.startsWith('/notices/')) active='/notices/';
+  else if (path.startsWith('/guides/')) active='/guides/';
+  else if (path.startsWith('/sns/')) active='/sns/';
+  else if (path.startsWith('/account/')) active='/account/';
   nav.querySelectorAll('a[href]').forEach(a => { if (a.getAttribute('href')===active) a.setAttribute('aria-current','page'); });
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click',()=>{ const d=nav.querySelector('details'); if(d) d.open=false; }));
 })();
