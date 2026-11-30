@@ -58,7 +58,7 @@ function lines(s){return s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
 function escape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(await hash($('password').value)===PASS_HASH){sessionStorage.setItem('yd_admin_session','1');$('loginView').hidden=true;$('app').hidden=false;loadJson()}else status('loginMsg','비밀번호가 올바르지 않습니다.','err')});
 $('logout').onclick=()=>{sessionStorage.removeItem('yd_admin_session');$('ghToken').value='';$('adminToken').value='';$('app').hidden=true;$('loginView').hidden=false;$('password').value=''};
-if(sessionStorage.getItem('yd_admin_session')==='1'){$('loginView').hidden=true;$('app').hidden=false;loadJson()}
+if(sessionStorage.getItem('yd_admin_session')){$('loginView').hidden=true;$('app').hidden=false;loadJson()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('baseTab').hidden=b.dataset.tab!=='base';$('persistentTab').hidden=b.dataset.tab!=='persistent';if(b.dataset.tab==='persistent'&&!serverItems.length)loadPersistent()});
 function ghHeaders(){const token=$('ghToken').value.trim();if(!token)throw Error('GitHub 토큰을 입력해 주세요.');return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'}}
 function ghUrl(){const repo=$('repo').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo))throw Error('저장소 형식은 계정/저장소여야 합니다.');return 'https://api.github.com/repos/'+repo+'/contents/ai/response.json'}
