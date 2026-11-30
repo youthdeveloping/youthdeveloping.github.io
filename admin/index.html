@@ -93,6 +93,13 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .admin-tab:hover{color:var(--text);background:rgba(255,255,255,.025)}
 .admin-tab[aria-selected="true"]{color:var(--green);border-bottom-color:var(--green);background:rgba(97,255,154,.045)}
 .admin-panel{padding-bottom:50px}
+
+.service-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.service-subtab{padding:10px 16px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font:600 13px var(--sans);cursor:pointer}
+.service-subtab[aria-selected="true"]{color:var(--green);border-color:rgba(97,255,154,.25);background:rgba(97,255,154,.08)}
+.service-subtab:hover{color:var(--text)}
+@media(max-width:620px){.service-subtabs{display:grid;grid-template-columns:1fr 1fr}.service-subtab{padding:12px 8px}}
+
 .admin-panel[hidden]{display:none!important}
 .tab-intro{margin:34px 0 18px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .tab-intro h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px);letter-spacing:-.04em}
@@ -161,6 +168,10 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       <h1>서비스 관리</h1>
       <p>메인 페이지에 보이는 서비스 카드입니다. 총 <b id="count">0</b>개가 등록되어 있습니다.</p>
     </section>
+    <nav class="service-subtabs" aria-label="서비스 분류" role="tablist">
+      <button class="service-subtab" type="button" role="tab" aria-selected="true" data-service-filter="all">전체 서비스</button>
+      <button class="service-subtab" type="button" role="tab" aria-selected="false" data-service-filter="server">서버 도구</button>
+    </nav>
 
     <div class="notice">
       <b>사이트 반영 방법.</b> 서비스나 SNS 설정을 저장하면 Cloudflare Worker가 서버의 <b>GIT_TOKEN</b>으로 GitHub 저장소를 갱신합니다. GitHub 토큰은 이 페이지에 입력하거나 저장하지 않습니다.
@@ -676,6 +687,13 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   let apps = [];
   let editingId = null;
+  let serviceFilter = 'all';
+  const serviceFilterTabs = Array.from(document.querySelectorAll('[data-service-filter]'));
+  serviceFilterTabs.forEach(tab => tab.addEventListener('click', () => {
+    serviceFilter = tab.dataset.serviceFilter === 'server' ? 'server' : 'all';
+    serviceFilterTabs.forEach(item => item.setAttribute('aria-selected', String(item === tab)));
+    render();
+  }));
 
   /* ---------- 유틸 ---------- */
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
@@ -815,6 +833,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     const searching = !!q;
     const shown = apps
       .map((a, i) => ({ a, i }))
+      .filter(({ a }) => serviceFilter !== 'server' || a.group === 'server')
       .filter(({ a }) => !q || (a.name + ' ' + a.desc).toLowerCase().includes(q));
 
     if (!shown.length) {
