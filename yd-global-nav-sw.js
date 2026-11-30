@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yd-global-nav-v3';
+const CACHE_NAME = 'yd-global-nav-v4';
 self.addEventListener('install', event => { self.skipWaiting(); });
 self.addEventListener('activate', event => { event.waitUntil((async()=>{ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k.startsWith('yd-global-nav-')&&k!==CACHE_NAME).map(k=>caches.delete(k))); await self.clients.claim(); })()); });
 self.addEventListener('fetch', event => {
@@ -9,7 +9,6 @@ self.addEventListener('fetch', event => {
   const excluded=['/admin/','/server-tools/','/editor/','/YouthOS/web/','/nolguro/','/medical/','/pjy/','/tj/','/quizcraft/','/mail/','/termux/','/tracker/','/shapes/'];
   if(excluded.some(prefix=>path.startsWith(prefix))) return;
   if(path.startsWith('/youthcraft/') && path!=='/youthcraft/' && path!=='/youthcraft/index.html') return;
-  if(/\\/(google|naver)[^/]*\\.html$/i.test(path)) return;
   if(/\/(google|naver)[^/]*\.html$/i.test(url.pathname)) return;
   event.respondWith((async()=>{
     const res=await fetch(req);
