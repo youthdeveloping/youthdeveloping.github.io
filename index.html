@@ -1077,7 +1077,7 @@
   </script>
 
 <script src="/account.js"></script>
-<script>(()=>{const link=document.getElementById("adminNavLink");if(!link||!window.YDAccount)return;const sync=u=>{link.hidden=!(u&&u.role==="admin")};window.addEventListener("yd-account-change",e=>sync(e.detail));window.YDAccount.me().then(sync).catch(()=>sync(null));})();</script>
+<script>(()=>{const link=document.getElementById("adminNavLink");if(!link||!window.YDAccount)return;const sync=u=>{link.hidden=!(u&&u.nickname==="youthdeveloper"&&u.role==="admin")};window.addEventListener("yd-account-change",e=>sync(e.detail));window.YDAccount.me().then(sync).catch(()=>sync(null));})();</script>
 <script src="/site-apps.js"></script>
 <script>
 (async()=>{
