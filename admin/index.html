@@ -120,7 +120,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .inquiry-admin-body{margin:14px 0;padding:14px;border-radius:9px;background:rgba(255,255,255,.025);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8}
 .inquiry-admin-replies{display:grid;gap:8px;margin:10px 0}.inquiry-admin-reply{padding:12px;border-left:2px solid var(--green);background:rgba(97,255,154,.04);font-size:12px;line-height:1.7;white-space:pre-wrap}
 .inquiry-admin-card textarea{width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font:13px/1.7 inherit;resize:vertical}
-.member-appeal{margin-top:10px;padding:10px 12px;border:1px solid rgba(98,232,255,.22);border-radius:8px;background:rgba(98,232,255,.04);font-size:12px;line-height:1.6}
+#socialDlg{width:min(520px,calc(100% - 28px));border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:0}#socialDlg::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}#socialDlg .dlg{padding:24px}#socialDlg .dlg h2{margin:0 0 18px}.custom-social-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--panel);margin:9px 0}.custom-social-info{min-width:0}.custom-social-info b{display:block}.custom-social-info small{display:block;margin-top:5px;color:var(--muted);overflow-wrap:anywhere}.custom-social-actions{display:flex;gap:7px;flex-shrink:0}.custom-social-actions button{white-space:nowrap}@media(max-width:520px){.custom-social-row{align-items:flex-start;flex-direction:column}.custom-social-actions{width:100%}.custom-social-actions button{flex:1}}.member-appeal{margin-top:10px;padding:10px 12px;border:1px solid rgba(98,232,255,.22);border-radius:8px;background:rgba(98,232,255,.04);font-size:12px;line-height:1.6}
 .member-appeal b{color:var(--cyan)}
 .member-appeal p{margin:5px 0;color:var(--text);white-space:pre-wrap}
 .member-appeal small{color:var(--muted)}
@@ -259,6 +259,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       <label class="check"><input id="socialInstagramEnabled" type="checkbox" checked> Instagram 표시</label>
       <label class="check"><input id="socialFacebookEnabled" type="checkbox" checked> Facebook 표시</label>
     </div>
+    <section class="head" style="margin-top:28px"><h2>사용자 지정 SNS</h2><p>기본 SNS 외에도 원하는 SNS 이름과 페이지 주소를 추가할 수 있어.</p></section>
+    <div class="toolbar"><button class="btn" id="addSocialBtn" type="button">＋ SNS 추가</button><span class="sync-state" id="customSocialCount">추가 SNS 0개</span></div>
+    <div class="list" id="customSocialList"><div class="empty">추가한 SNS가 여기에 표시돼.</div></div>
     <div class="toolbar">
       <button class="btn" id="socialSaveBtn" type="button">SNS 설정 저장</button>
       <button class="btn ghost" id="socialLoadBtn" type="button">저장소에서 SNS 설정 불러오기</button>
@@ -303,6 +306,15 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
 </div>
 
+<dialog id="socialDlg"><form class="dlg" id="socialForm" method="dialog">
+  <h2 id="socialDlgTitle">SNS 추가</h2>
+  <label class="field"><span>SNS 이름</span><input id="customSocialName" maxlength="40" required placeholder="예: TikTok, GitHub, Discord"></label>
+  <label class="field"><span>페이지 주소</span><input id="customSocialUrl" type="url" maxlength="500" required placeholder="https://example.com/your-page"></label>
+  <label class="field"><span>설명 (선택)</span><input id="customSocialDesc" maxlength="100" placeholder="SNS 소개"></label>
+  <label class="check"><input id="customSocialEnabled" type="checkbox" checked> 사이트에 공개</label>
+  <div class="msg" id="socialFormMsg" role="alert"></div>
+  <div class="dlg-actions"><button class="btn ghost" id="socialCancelBtn" type="button">취소</button><button class="btn" id="socialConfirmBtn" type="submit">추가하기</button></div>
+</form></dialog>
 <dialog id="dlg">
   <form class="dlg" id="appForm" method="dialog">
     <h2 id="dlgTitle">서비스 추가</h2>
@@ -1263,6 +1275,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     instagram: { name: 'Instagram', url: 'https://www.instagram.com/youthdeveloper.github/', enabled: true },
     facebook: { name: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61595232134877', enabled: true }
   };
+  let customSocials = [];
+  let editingSocialId = null;
   const SOCIAL_FIELDS = {
     youtube: ['socialYoutube', 'socialYoutubeEnabled'],
     naver: ['socialNaver', 'socialNaverEnabled'],
@@ -1281,6 +1295,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       if (!/^https:\/\//i.test(url)) throw new Error(key + ' 주소는 https:// 로 시작해야 합니다.');
       result[key] = Object.assign({}, SOCIAL_DEFAULTS[key], { url, enabled: $(ids[1]).checked });
     }
+    result.custom = customSocials;
     return result;
   }
   function fillSocials(data) {
@@ -1289,7 +1304,16 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       $(ids[0]).value = item.url || SOCIAL_DEFAULTS[key].url;
       $(ids[1]).checked = item.enabled !== false;
     }
+    customSocials=Array.isArray(data.custom)?data.custom.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string').map(x=>({id:String(x.id||crypto.randomUUID()),name:x.name,url:x.url,description:String(x.description||''),enabled:x.enabled!==false})):[];
+    renderCustomSocials();
   }
+  function renderCustomSocials(){
+    const list=$('customSocialList');list.textContent='';$('customSocialCount').textContent='추가 SNS '+customSocials.length+'개';
+    if(!customSocials.length){list.appendChild(el('div','empty','추가한 SNS가 없어. ＋ SNS 추가 버튼으로 등록해 줘.'));return;}
+    customSocials.forEach(item=>{const row=el('div','custom-social-row'),info=el('div','custom-social-info');info.appendChild(el('b','',item.name));info.appendChild(el('small','',item.url));if(item.description)info.appendChild(el('small','',item.description));info.appendChild(el('small','',item.enabled===false?'비공개':'공개'));const actions=el('div','custom-social-actions'),edit=el('button','btn ghost','수정'),remove=el('button','btn danger','삭제');edit.type=remove.type='button';edit.addEventListener('click',()=>openSocialDialog(item));remove.addEventListener('click',()=>{if(!confirm(item.name+' SNS를 삭제할까?'))return;customSocials=customSocials.filter(x=>x.id!==item.id);renderCustomSocials();});actions.append(edit,remove);row.append(info,actions);list.append(row);});
+  }
+  function openSocialDialog(item){editingSocialId=item?.id||null;$('socialDlgTitle').textContent=item?'SNS 수정':'SNS 추가';$('customSocialName').value=item?.name||'';$('customSocialUrl').value=item?.url||'';$('customSocialDesc').value=item?.description||'';$('customSocialEnabled').checked=item?.enabled!==false;$('socialFormMsg').textContent='';$('socialDlg').showModal();}
+
   async function saveSocials() {
     let data;
     try { cfg(); data = collectSocials(); }
@@ -1316,6 +1340,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     } catch (e) { socialState(e.message || '불러오기에 실패했습니다.', 'err'); }
     finally { $('socialLoadBtn').disabled = false; }
   }
+  $('addSocialBtn').addEventListener('click',()=>openSocialDialog(null));
+  $('socialCancelBtn').addEventListener('click',()=>$('socialDlg').close());
+  $('socialForm').addEventListener('submit',e=>{e.preventDefault();const name=$('customSocialName').value.trim(),url=$('customSocialUrl').value.trim();if(name.length<1||name.length>40){$('socialFormMsg').textContent='SNS 이름은 1~40자로 입력해 줘.';return;}try{const parsed=new URL(url);if(parsed.protocol!=='https:'){throw new Error();}}catch{$('socialFormMsg').textContent='https:// 로 시작하는 올바른 페이지 주소를 입력해 줘.';return;}const item={id:editingSocialId||crypto.randomUUID(),name,url,description:$('customSocialDesc').value.trim(),enabled:$('customSocialEnabled').checked};if(editingSocialId)customSocials=customSocials.map(x=>x.id===editingSocialId?item:x);else customSocials.push(item);renderCustomSocials();$('socialDlg').close();});
   $('socialSaveBtn').addEventListener('click', saveSocials);
   $('socialLoadBtn').addEventListener('click', loadSocials);
   fetch('/data/socials.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(data => { if (data) fillSocials(data); }).catch(() => {});
