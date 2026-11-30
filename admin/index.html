@@ -698,6 +698,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
     Object.entries(adminPanels).forEach(([key,panel])=>{panel.hidden=key!==name;});
     try{sessionStorage.setItem('yd_admin_active_tab',name);}catch(e){}
+    if(name==='members' && sessionStorage.getItem(SESSION_KEY)) loadMembers();
   }
   adminTabs.forEach((tab,index)=>{
     tab.addEventListener('click',()=>activateAdminTab(tab.dataset.tab));
