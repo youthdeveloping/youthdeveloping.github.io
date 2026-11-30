@@ -1,0 +1,26 @@
+{
+  "updated": "2026-11-30",
+  "scheme": "Semantic Versioning (MAJOR.MINOR.PATCH)",
+  "projects": {
+    "portal": {
+      "name": "YouthDeveloper",
+      "version": "1.0.0",
+      "stage": "stable"
+    },
+    "youthcraft": {
+      "name": "YouthCraft",
+      "version": "1.0.0",
+      "stage": "stable"
+    },
+    "photocraft": {
+      "name": "PhotoCraft",
+      "version": "1.0.0",
+      "stage": "stable"
+    },
+    "youthosBuddy": {
+      "name": "YouthOS Buddy",
+      "version": "별도 관리",
+      "stage": "development"
+    }
+  }
+}
