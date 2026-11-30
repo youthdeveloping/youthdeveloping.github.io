@@ -86,6 +86,24 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   .brand small{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.admin-tabs{position:sticky;top:64px;z-index:4;background:rgba(5,7,10,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.admin-tabs .wrap{display:flex;gap:0;overflow-x:auto;scrollbar-width:thin}
+.admin-tab{flex:1;min-width:120px;padding:17px 18px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:600 13px var(--sans);cursor:pointer;white-space:nowrap}
+.admin-tab:hover{color:var(--text);background:rgba(255,255,255,.025)}
+.admin-tab[aria-selected="true"]{color:var(--green);border-bottom-color:var(--green);background:rgba(97,255,154,.045)}
+.admin-panel{padding-bottom:50px}
+.admin-panel[hidden]{display:none!important}
+.tab-intro{margin:34px 0 18px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tab-intro h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px);letter-spacing:-.04em}
+.tab-intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.admin-shortcut{display:block;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none}
+.admin-shortcut:hover{border-color:rgba(97,255,154,.35);transform:translateY(-1px)}
+.admin-shortcut b{display:block;margin-bottom:7px;color:var(--green);font-size:14px}
+.admin-shortcut span{color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:620px){.admin-tabs{top:64px}.admin-tab{min-width:108px;padding:14px 12px;font-size:12px}.admin-shortcuts{grid-template-columns:1fr}.top .wrap{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0}.top-actions{flex-wrap:wrap;justify-content:flex-end}.admin-tabs{top:90px}}
+
 </style>
 </head>
 <body>
@@ -121,6 +139,17 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     </div>
   </header>
 
+
+  <nav class="admin-tabs" aria-label="관리자 메뉴" id="adminTabs">
+    <div class="wrap" role="tablist">
+      <button class="admin-tab" type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="true" data-tab="apps">앱 관리</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" data-tab="members">회원 관리</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-social" aria-controls="panel-social" aria-selected="false" data-tab="social">SNS 관리</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-content" aria-controls="panel-content" aria-selected="false" data-tab="content">콘텐츠 관리</button>
+    </div>
+  </nav>
+
+  <section class="admin-panel" id="panel-apps" role="tabpanel" aria-labelledby="tab-apps">
   <main class="wrap">
     <section class="head">
       <h1>서비스 관리</h1>
@@ -140,6 +169,11 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       </div>
     </details>
 
+  </main>
+  </section>
+
+  <section class="admin-panel" id="panel-social" role="tabpanel" aria-labelledby="tab-social" hidden>
+  <main class="wrap">
     <section class="head" id="socialAdmin">
       <h1>SNS 바로가기 관리</h1>
       <p>공식 SNS 주소와 공개 여부를 수정합니다. 저장하면 <b>data/socials.json</b>에 반영되어 SNS 페이지에 적용됩니다.</p>
@@ -186,6 +220,22 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
     <div class="list" id="list"></div>
   </main>
+  </section>
+
+  <section class="admin-panel" id="panel-members" role="tabpanel" aria-labelledby="tab-members" hidden>
+    <div class="wrap">
+      <div class="tab-intro"><h1>회원 관리</h1><p>회원 계정 관리 화면이야. 현재 관리자 서버에는 회원 목록 조회·계정 정지·권한 변경을 위한 전용 관리 API가 연결되어 있지 않아. 보안상 실제로 지원하지 않는 조작 버튼은 만들지 않았어.</p></div>
+      <div class="notice"><b>현재 가능한 작업.</b> 회원의 개인 계정 화면은 확인할 수 있지만, 전체 회원 데이터나 비밀번호 같은 민감 정보는 관리자 화면에 노출하지 않아.</div>
+      <div class="admin-shortcuts"><a class="admin-shortcut" href="/account/" target="_blank" rel="noopener"><b>계정 센터 열기 ↗</b><span>로그인·계정 화면과 사용자에게 보이는 프로필 UI 확인</span></a><a class="admin-shortcut" href="/privacy.html" target="_blank" rel="noopener"><b>개인정보 처리 안내 ↗</b><span>계정 데이터 처리 범위와 개인정보 안내 확인</span></a></div>
+    </div>
+  </section>
+
+  <section class="admin-panel" id="panel-content" role="tabpanel" aria-labelledby="tab-content" hidden>
+    <div class="wrap">
+      <div class="tab-intro"><h1>콘텐츠 관리</h1><p>공지, 업데이트, AI 지식과 퀴즈 관리 기능을 한곳에 모았어.</p></div>
+      <div class="admin-shortcuts"><a class="admin-shortcut" href="/admin/content.html"><b>공지·업데이트 관리 ↗</b><span>홈페이지 공지와 업데이트 게시물 관리</span></a><a class="admin-shortcut" href="/admin/quiz.html"><b>놀구로 퀴즈 관리 ↗</b><span>퀴즈 콘텐츠 관리</span></a><a class="admin-shortcut" href="/admin/ai.html"><b>AI 지식 관리 ↗</b><span>AI 서비스 지식 데이터 관리</span></a></div>
+    </div>
+  </section>
 </div>
 
 <dialog id="dlg">
@@ -221,6 +271,21 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 <script>
 (() => {
   'use strict';
+
+  // 관리자 화면 탭 전환
+  const adminTabs = Array.from(document.querySelectorAll('.admin-tab'));
+  const adminPanels = ['apps','members','social','content'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
+  function activateAdminTab(name){
+    if(!adminPanels[name]) return;
+    adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
+    Object.entries(adminPanels).forEach(([key,panel])=>{panel.hidden=key!==name;});
+    try{sessionStorage.setItem('yd_admin_active_tab',name);}catch(e){}
+  }
+  adminTabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>activateAdminTab(tab.dataset.tab));
+    tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let next=index;if(e.key==='ArrowRight')next=(index+1)%adminTabs.length;if(e.key==='ArrowLeft')next=(index-1+adminTabs.length)%adminTabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=adminTabs.length-1;adminTabs[next].focus();activateAdminTab(adminTabs[next].dataset.tab);});
+  });
+  try{const saved=sessionStorage.getItem('yd_admin_active_tab');if(saved&&adminPanels[saved])activateAdminTab(saved);else activateAdminTab('apps');}catch(e){activateAdminTab('apps');}
 
   const API_BASE = 'https://web.youthdeveloper-github.workers.dev';
   const SESSION_KEY = 'yd_admin_session';
