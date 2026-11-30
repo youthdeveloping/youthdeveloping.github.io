@@ -274,21 +274,6 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 (() => {
   'use strict';
 
-  // 관리자 화면 탭 전환
-  const adminTabs = Array.from(document.querySelectorAll('.admin-tab'));
-  const adminPanels = ['apps','members','social','content'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
-  function activateAdminTab(name){
-    if(!adminPanels[name]) return;
-    adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
-    Object.entries(adminPanels).forEach(([key,panel])=>{panel.hidden=key!==name;});
-    try{sessionStorage.setItem('yd_admin_active_tab',name);}catch(e){}
-  }
-  adminTabs.forEach((tab,index)=>{
-    tab.addEventListener('click',()=>activateAdminTab(tab.dataset.tab));
-    tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let next=index;if(e.key==='ArrowRight')next=(index+1)%adminTabs.length;if(e.key==='ArrowLeft')next=(index-1+adminTabs.length)%adminTabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=adminTabs.length-1;adminTabs[next].focus();activateAdminTab(adminTabs[next].dataset.tab);});
-  });
-  try{const saved=sessionStorage.getItem('yd_admin_active_tab');if(saved&&adminPanels[saved])activateAdminTab(saved);else activateAdminTab('apps');}catch(e){activateAdminTab('apps');}
-
   const API_BASE = 'https://web.youthdeveloper-github.workers.dev';
   const SESSION_KEY = 'yd_admin_session';
   const DATA_KEY = 'yd_apps_v2';
@@ -662,6 +647,22 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   ];
 
   const $ = (id) => document.getElementById(id);
+
+  // 관리자 화면 탭 전환
+  const adminTabs = Array.from(document.querySelectorAll('.admin-tab'));
+  const adminPanels = ['apps','members','social','content'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
+  function activateAdminTab(name){
+    if(!adminPanels[name]) return;
+    adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
+    Object.entries(adminPanels).forEach(([key,panel])=>{panel.hidden=key!==name;});
+    try{sessionStorage.setItem('yd_admin_active_tab',name);}catch(e){}
+  }
+  adminTabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>activateAdminTab(tab.dataset.tab));
+    tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let next=index;if(e.key==='ArrowRight')next=(index+1)%adminTabs.length;if(e.key==='ArrowLeft')next=(index-1+adminTabs.length)%adminTabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=adminTabs.length-1;adminTabs[next].focus();activateAdminTab(adminTabs[next].dataset.tab);});
+  });
+  try{const saved=sessionStorage.getItem('yd_admin_active_tab');if(saved&&adminPanels[saved])activateAdminTab(saved);else activateAdminTab('apps');}catch(e){activateAdminTab('apps');}
+
   let apps = [];
   let editingId = null;
 
