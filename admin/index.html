@@ -169,6 +169,29 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       </div>
     </details>
 
+    <div style="height:1px;background:var(--line);margin:28px 0"></div>
+
+    <div class="toolbar">
+      <button class="btn" id="publishBtn" type="button">사이트에 반영</button>
+      <button class="btn ghost" id="pullBtn" type="button">사이트에서 불러오기</button>
+      <span class="sync-state" id="syncState" role="status"></span>
+    </div>
+
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="이름 또는 설명 검색" aria-label="검색">
+      <button class="btn" id="addBtn" type="button">서비스 추가</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn ghost" id="exportBtn" type="button">JSON 내보내기</button>
+      <button class="btn ghost" id="copyBtn" type="button">JSON 복사</button>
+      <button class="btn ghost" id="importBtn" type="button">JSON 가져오기</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <span class="spacer"></span>
+      <button class="btn danger" id="resetBtn" type="button">기본값으로 되돌리기</button>
+    </div>
+
+    <div class="list" id="list"></div>
+
   </main>
   </section>
 
@@ -197,28 +220,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       <a class="btn ghost" href="/sns/" target="_blank" rel="noopener noreferrer">SNS 페이지 열기</a>
       <span class="sync-state" id="socialState" role="status"></span>
     </div>
-    <div style="height:1px;background:var(--line);margin:28px 0"></div>
 
-    <div class="toolbar">
-      <button class="btn" id="publishBtn" type="button">사이트에 반영</button>
-      <button class="btn ghost" id="pullBtn" type="button">사이트에서 불러오기</button>
-      <span class="sync-state" id="syncState" role="status"></span>
-    </div>
-
-    <div class="toolbar">
-      <input id="q" type="search" placeholder="이름 또는 설명 검색" aria-label="검색">
-      <button class="btn" id="addBtn" type="button">서비스 추가</button>
-    </div>
-    <div class="toolbar">
-      <button class="btn ghost" id="exportBtn" type="button">JSON 내보내기</button>
-      <button class="btn ghost" id="copyBtn" type="button">JSON 복사</button>
-      <button class="btn ghost" id="importBtn" type="button">JSON 가져오기</button>
-      <input id="importFile" type="file" accept="application/json,.json" hidden>
-      <span class="spacer"></span>
-      <button class="btn danger" id="resetBtn" type="button">기본값으로 되돌리기</button>
-    </div>
-
-    <div class="list" id="list"></div>
   </main>
   </section>
 
