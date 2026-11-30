@@ -1095,7 +1095,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       const controls = el('div', 'member-controls');
       const role = document.createElement('select');
       role.setAttribute('aria-label', member.nickname + ' 권한');
-      [['admin','어드민 지정'],['member','일반'],['helper','도우미']].forEach(([value,label]) => {
+      [['member','일반'],['helper','도우미'],['admin','어드민']].forEach(([value,label]) => {
         const option = document.createElement('option');
         option.value = value; option.textContent = label; role.appendChild(option);
       });
