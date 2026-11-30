@@ -23,3 +23,10 @@ jobs:
           python-version: "3.12"
       - name: Validate local links, JSON and sitemap
         run: python scripts/site_quality_check.py
+      - name: Check shared browser JavaScript syntax
+        run: |
+          node --check floating-nav.js
+          node --check yd-global-nav-sw.js
+          node --check device-layout.js
+          node --check site-apps.js
+          node --check assets/version.js
