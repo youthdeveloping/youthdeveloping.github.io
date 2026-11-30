@@ -207,7 +207,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       </section>
       <section class="stats-box"><div class="toolbar"><h2>서비스 상태</h2><button class="btn ghost" id="opsCheckHealth" type="button">상태 새로고침</button></div><div id="opsHealth" class="list">상태 확인 전이야.</div></section>
       <section class="stats-box"><div class="toolbar"><h2>관리자 활동 로그</h2><button class="btn ghost" id="opsLoadAudit" type="button">기록 새로고침</button></div><div id="opsAudit" class="list">활동 기록을 불러와 줘.</div></section>
-      <section class="stats-box"><h2>운영 데이터 백업 및 복원</h2><p class="muted">공지와 문의 데이터만 백업해. 비밀번호·세션·인증정보·회원 계정 정보는 포함하지 않아.</p><div class="toolbar"><button class="btn" id="opsBackup" type="button">백업 파일 다운로드</button><label class="btn ghost" for="opsRestoreFile">백업 복원 파일 선택</label><input id="opsRestoreFile" type="file" accept="application/json,.json" hidden></div><p class="sync-state" id="opsBackupState" role="status"></p></section>
+      <section class="stats-box"><h2>운영 데이터 백업 및 복원</h2><p class="muted">공지와 문의 기록을 백업해. 문의 기록에는 문의자 닉네임과 회원 ID가 포함될 수 있어. 비밀번호·세션·인증 비밀정보는 포함하지 않아.</p><div class="toolbar"><button class="btn" id="opsBackup" type="button">백업 파일 다운로드</button><label class="btn ghost" for="opsRestoreFile">백업 복원 파일 선택</label><input id="opsRestoreFile" type="file" accept="application/json,.json" hidden></div><p class="sync-state" id="opsBackupState" role="status"></p></section>
     </main>
   </section>
   <section class="admin-panel" id="panel-versions" role="tabpanel" aria-labelledby="tab-versions" hidden>
