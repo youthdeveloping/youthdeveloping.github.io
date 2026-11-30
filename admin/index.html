@@ -182,6 +182,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     <div class="wrap" role="tablist">
       <button class="admin-tab" type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="false" data-tab="dashboard">운영 통계</button>
       <button class="admin-tab" type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="true" data-tab="apps">앱 관리</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-versions" aria-controls="panel-versions" aria-selected="false" data-tab="versions">버전 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" data-tab="members">회원 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-inquiries" aria-controls="panel-inquiries" aria-selected="false" data-tab="inquiries">문의</button>
       <button class="admin-tab" type="button" role="tab" id="tab-social" aria-controls="panel-social" aria-selected="false" data-tab="social">SNS 관리</button>
@@ -191,6 +192,19 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     </div>
   </nav>
 
+  <section class="admin-panel" id="panel-versions" role="tabpanel" aria-labelledby="tab-versions" hidden>
+    <main class="wrap">
+      <section class="head"><h1>Release System · 버전 관리</h1><p>프로젝트별 버전과 릴리스 상태를 수정해. 저장하면 GitHub의 data/versions.json에 반영되고 각 사이트의 버전 배지에도 적용돼.</p></section>
+      <div class="notice"><b>버전 규칙</b> MAJOR.MINOR.PATCH · 새 기능은 Minor, 작은 수정은 Patch, 큰 개편은 Major를 올려. 변경 내용은 업데이트 기록에도 함께 남길 수 있어.</div>
+      <div id="versionCards" class="list"><div class="empty">버전 정보를 불러오는 중...</div></div>
+      <section class="stats-box">
+        <h2>릴리스 변경 기록</h2>
+        <label class="field"><span>이번 업데이트 내용</span><textarea id="versionReleaseNotes" maxlength="2000" placeholder="이번 버전에서 변경된 내용을 적어 줘."></textarea></label>
+        <label class="field"><span>릴리스 날짜</span><input id="versionReleaseDate" type="date"></label>
+        <div class="toolbar"><button class="btn" id="versionsLoad" type="button">새로고침</button><button class="btn" id="versionsSave" type="button">버전 저장 및 릴리스 등록</button><span class="sync-state" id="versionsState" role="status">서버 연결 대기 중</span></div>
+      </section>
+    </main>
+  </section>
   <section class="admin-panel" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
     <main class="wrap">
       <section class="head"><h1>운영 통계 대시보드</h1><p>실제 서버에서 집계한 방문·회원·서비스 데이터를 보여줘. 수집 시작 이전 데이터는 포함되지 않아.</p></section>
@@ -741,7 +755,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   // 관리자 화면 탭 전환
   const adminTabs = Array.from(document.querySelectorAll('.admin-tab[role="tab"]'));
-  const adminPanels = ['dashboard','apps','members','inquiries','social','notices','quiz','ai'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
+  const adminPanels = ['dashboard','apps','members','inquiries','social','notices','quiz','ai','versions'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
   function activateAdminTab(name){
     if(!adminPanels[name]) return;
     adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
@@ -750,6 +764,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     if(name==='dashboard' && sessionStorage.getItem(SESSION_KEY)) loadDashboard();
     if(name==='members' && sessionStorage.getItem(SESSION_KEY)) loadMembers();
     if(name==='inquiries' && sessionStorage.getItem(SESSION_KEY)) loadInquiries();
+    if(name==='versions' && sessionStorage.getItem(SESSION_KEY)) loadVersions();
   }
   adminTabs.forEach((tab,index)=>{
     tab.addEventListener('click',()=>activateAdminTab(tab.dataset.tab));
@@ -1114,6 +1129,71 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     }
     return data;
   }
+
+
+  /* ---------- 버전 관리 / Release System - by ChatGPT Ai ---------- */
+  const VERSION_FILE='/api/admin/github';
+  const VERSION_PROJECTS=[
+    {id:'portal',name:'YouthDeveloper',site:'/'},
+    {id:'youthcraft',name:'YouthCraft',site:'/youthcraft/'},
+    {id:'photocraft',name:'PhotoCraft',site:'/youthcraft/photocraft.html'},
+    {id:'youthosBuddy',name:'YouthOS Buddy',site:'별도 저장소 · 개발 중'}
+  ];
+  let versionRegistry=null, versionSha=null;
+  const versionStatus=(message,kind)=>{const n=$('versionsState');if(n){n.textContent=message;n.className='sync-state'+(kind?' '+kind:'');}};
+  function renderVersions(){
+    const box=$('versionCards');if(!box||!versionRegistry)return;box.textContent='';
+    VERSION_PROJECTS.forEach(p=>{
+      const data=versionRegistry.projects[p.id]||{name:p.name,version:p.id==='youthosBuddy'?'별도 관리':'1.0.0',stage:p.id==='youthosBuddy'?'development':'stable'};
+      const card=el('article','stats-box');card.style.margin='0';
+      const head=el('div','inquiry-admin-head');head.append(el('h2','',p.name),el('span','tag',data.stage||'stable'));
+      const grid=el('div','sync-grid');
+      const versionLabel=el('label','field');versionLabel.append(el('span','', '버전 번호'));const versionInput=document.createElement('input');versionInput.type='text';versionInput.id='version-'+p.id;versionInput.value=data.version||'';versionInput.maxLength=24;versionInput.placeholder='예: 1.2.3';versionLabel.append(versionInput);
+      const stageLabel=el('label','field');stageLabel.append(el('span','', '릴리스 상태'));const stageSelect=document.createElement('select');stageSelect.id='stage-'+p.id;[['development','개발 중'],['alpha','Alpha'],['beta','Beta'],['rc','Release Candidate'],['stable','Stable']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;stageSelect.append(o)});stageSelect.value=data.stage||'stable';stageLabel.append(stageSelect);
+      grid.append(versionLabel,stageLabel);card.append(head,grid,el('p','muted',p.site));box.append(card);
+    });
+    if(!$('versionReleaseDate').value)$('versionReleaseDate').value=new Date().toISOString().slice(0,10);
+  }
+  async function loadVersions(){
+    versionStatus('GitHub에서 버전 정보를 불러오는 중...');
+    try{
+      const r=await adminApi(VERSION_FILE+'?path='+encodeURIComponent('data/versions.json')+'&branch=main');
+      versionRegistry=JSON.parse(r.content);versionSha=r.sha;renderVersions();
+      versionStatus('버전 설정을 불러왔어. GitHub 파일과 연결됨.','ok');
+    }catch(e){versionStatus(e.message||'버전 정보를 불러오지 못했어.','err');}
+  }
+  async function saveVersions(){
+    if(!versionRegistry)return;
+    const projects={...(versionRegistry.projects||{})};
+    for(const p of VERSION_PROJECTS){
+      const version=$('version-'+p.id).value.trim(),stage=$('stage-'+p.id).value;
+      if(p.id==='youthosBuddy'&&version==='별도 관리'){projects[p.id]={name:p.name,version,stage};continue;}
+      if(!/^\\d+\\.\\d+\\.\\d+$/.test(version)){versionStatus(p.name+' 버전은 MAJOR.MINOR.PATCH 형식으로 입력해 줘.','err');$('version-'+p.id).focus();return;}
+      projects[p.id]={name:p.name,version,stage};
+    }
+    const next={...versionRegistry,updated:new Date().toISOString().slice(0,10),scheme:'Semantic Versioning (MAJOR.MINOR.PATCH)',projects};
+    const notes=$('versionReleaseNotes').value.trim(),date=$('versionReleaseDate').value||new Date().toISOString().slice(0,10);
+    const changed=VERSION_PROJECTS.filter(p=>JSON.stringify(projects[p.id])!==JSON.stringify((versionRegistry.projects||{})[p.id]));
+    if(!changed.length&&!notes){versionStatus('변경된 버전이나 릴리스 기록이 없어.','err');return;}
+    const btn=$('versionsSave');btn.disabled=true;versionStatus('GitHub에 저장하는 중...');
+    try{
+      const result=await adminApi(VERSION_FILE,{method:'PUT',body:JSON.stringify({repo:'youthdeveloping/youthdeveloping.github.io',branch:'main',path:'data/versions.json',message:'Manage project release versions',content:JSON.stringify(next,null,2)+'\\n'})});
+      versionRegistry=next;renderVersions();
+      if(notes){
+        try{
+          const old=await adminApi(VERSION_FILE+'?path='+encodeURIComponent('data/updates.json')+'&branch=main');
+          const updates=JSON.parse(old.content),items=Array.isArray(updates.items)?updates.items:[];
+          items.unshift({id:'release-'+Date.now(),date,category:'RELEASE',version:changed.map(p=>projects[p.id].version).join(' / ')||'Release',stage:'stable',title:'프로젝트 버전 업데이트',body:notes});
+          const upd=await adminApi(VERSION_FILE,{method:'PUT',body:JSON.stringify({repo:'youthdeveloping/youthdeveloping.github.io',branch:'main',path:'data/updates.json',message:'Publish release notes',content:JSON.stringify({...updates,updated:new Date().toISOString(),items},null,2)+'\\n'})});
+        }catch(e){versionStatus('버전은 저장했지만 업데이트 기록 등록은 실패했어: '+e.message,'err');return;}
+      }
+      $('versionReleaseNotes').value='';
+      versionStatus('저장 완료! '+(result.commit?'GitHub 커밋 생성됨.':'버전 파일 저장됨.'),'ok');toast('프로젝트 버전을 저장했어.');
+    }catch(e){versionStatus(e.message||'버전 저장 실패','err');}
+    finally{btn.disabled=false;}
+  }
+  $('versionsLoad').addEventListener('click',loadVersions);
+  $('versionsSave').addEventListener('click',saveVersions);
 
   /* ---------- 회원 관리 ---------- */
   let memberRows = [];
