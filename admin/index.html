@@ -107,7 +107,10 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
 .admin-topbar .wrap{display:flex;justify-content:flex-end;align-items:center}
 .admin-topbar .top-actions{margin-left:auto}
-.admin-tab-link{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.embedded-admin-panel{padding:0;min-height:calc(100vh - 130px)}
+.embedded-admin-panel iframe{display:block;width:100%;height:calc(100vh - 130px);min-height:760px;border:0;background:var(--bg)}
+.admin-topbar .wrap{height:64px}
+@media(max-width:620px){.admin-tabs{top:64px}.embedded-admin-panel iframe{height:calc(100vh - 120px);min-height:720px}}
 
 </style>
 </head>
@@ -134,6 +137,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <header class="top admin-topbar">
     <div class="wrap">
       <div class="top-actions">
+        <a class="btn ghost" href="https://youthdeveloping.github.io/">메인으로</a>
         <button class="btn danger" id="logoutBtn" type="button">로그아웃</button>
       </div>
     </div>
@@ -145,11 +149,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       <button class="admin-tab" type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="true" data-tab="apps">앱 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" data-tab="members">회원 관리</button>
       <button class="admin-tab" type="button" role="tab" id="tab-social" aria-controls="panel-social" aria-selected="false" data-tab="social">SNS 관리</button>
-      <button class="admin-tab" type="button" role="tab" id="tab-content" aria-controls="panel-content" aria-selected="false" data-tab="content">콘텐츠 관리</button>
-      <a class="admin-tab admin-tab-link" href="/admin/content.html">공지·업데이트</a>
-      <a class="admin-tab admin-tab-link" href="/admin/quiz.html">놀구로 퀴즈 관리</a>
-      <a class="admin-tab admin-tab-link" href="/admin/ai.html">AI 관리</a>
-      <a class="admin-tab admin-tab-link" href="https://youthdeveloping.github.io/">메인으로</a>
+      <button class="admin-tab" type="button" role="tab" id="tab-notices" aria-controls="panel-notices" aria-selected="false" data-tab="notices">공지·업데이트</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false" data-tab="quiz">놀구로 퀴즈 관리</button>
+      <button class="admin-tab" type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" data-tab="ai">AI 관리</button>
     </div>
   </nav>
 
@@ -235,13 +237,18 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       <div class="admin-shortcuts"><a class="admin-shortcut" href="/account/" target="_blank" rel="noopener"><b>계정 센터 열기 ↗</b><span>로그인·계정 화면과 사용자에게 보이는 프로필 UI 확인</span></a><a class="admin-shortcut" href="/privacy.html" target="_blank" rel="noopener"><b>개인정보 처리 안내 ↗</b><span>계정 데이터 처리 범위와 개인정보 안내 확인</span></a></div>
     </div>
   </section>
-
-  <section class="admin-panel" id="panel-content" role="tabpanel" aria-labelledby="tab-content" hidden>
-    <div class="wrap">
-      <div class="tab-intro"><h1>콘텐츠 관리</h1><p>공지, 업데이트, AI 지식과 퀴즈 관리 기능을 한곳에 모았어.</p></div>
-      <div class="admin-shortcuts"><a class="admin-shortcut" href="/admin/content.html"><b>공지·업데이트 관리 ↗</b><span>홈페이지 공지와 업데이트 게시물 관리</span></a><a class="admin-shortcut" href="/admin/quiz.html"><b>놀구로 퀴즈 관리 ↗</b><span>퀴즈 콘텐츠 관리</span></a><a class="admin-shortcut" href="/admin/ai.html"><b>AI 지식 관리 ↗</b><span>AI 서비스 지식 데이터 관리</span></a></div>
-    </div>
+  <section class="admin-panel embedded-admin-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" hidden>
+    <iframe title="공지 및 업데이트 관리" src="/admin/content.html" loading="lazy"></iframe>
   </section>
+  <section class="admin-panel embedded-admin-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+    <iframe title="놀구로 퀴즈 관리" src="/admin/quiz.html" loading="lazy"></iframe>
+  </section>
+  <section class="admin-panel embedded-admin-panel" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+    <iframe title="AI 지식 관리" src="/admin/ai.html" loading="lazy"></iframe>
+  </section>
+
+
+
 </div>
 
 <dialog id="dlg">
@@ -653,8 +660,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   const $ = (id) => document.getElementById(id);
 
   // 관리자 화면 탭 전환
-  const adminTabs = Array.from(document.querySelectorAll('.admin-tab'));
-  const adminPanels = ['apps','members','social','content'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
+  const adminTabs = Array.from(document.querySelectorAll('.admin-tab[role="tab"]'));
+  const adminPanels = ['apps','members','social','notices','quiz','ai'].reduce((o,k)=>{o[k]=$('panel-'+k);return o;},{});
   function activateAdminTab(name){
     if(!adminPanels[name]) return;
     adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
