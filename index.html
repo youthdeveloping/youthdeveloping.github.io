@@ -764,7 +764,8 @@
         <span>YouthDeveloper</span>
       </a>
       <div class="nav-right">
-        <a class="account-entry" href="/account/" aria-label="통합 계정"><span class="account-entry-icon">◉</span><span>내 계정</span></a>\n        <a class="account-entry" id="adminNavLink" href="/admin/" hidden aria-label="관리자"><span class="account-entry-icon">⚙</span><span>관리자</span></a>
+        <a class="account-entry" href="/account/" aria-label="통합 계정"><span class="account-entry-icon">◉</span><span>내 계정</span></a>
+        <a class="account-entry" id="adminNavLink" href="/admin/" hidden aria-label="관리자"><span class="account-entry-icon">⚙</span><span>관리자</span></a>
         <a class="coffee" href="https://www.buymeacoffee.com/youthdeveloper" target="_blank" rel="noopener noreferrer"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20Me%20A%20Coffee&emoji=&slug=youthdeveloper&button_colour=5F7FFF&font_colour=ffffff&font_family=Poppins&outline_colour=000000&coffee_colour=FFDD00" alt="Buy Me A Coffee"></a>
         <div class="nav-status">
           <span class="dot"></span>
@@ -1075,7 +1076,8 @@
     })();
   </script>
 
-<script src="/account.js"></script>\n<script>(()=>{const link=document.getElementById("adminNavLink");if(!link||!window.YDAccount)return;const sync=u=>{link.hidden=!(u&&u.role==="admin")};window.addEventListener("yd-account-change",e=>sync(e.detail));window.YDAccount.me().then(sync).catch(()=>sync(null));})();</script>
+<script src="/account.js"></script>
+<script>(()=>{const link=document.getElementById("adminNavLink");if(!link||!window.YDAccount)return;const sync=u=>{link.hidden=!(u&&u.role==="admin")};window.addEventListener("yd-account-change",e=>sync(e.detail));window.YDAccount.me().then(sync).catch(()=>sync(null));})();</script>
 <script src="/site-apps.js"></script>
 <script>
 (async()=>{
