@@ -1177,14 +1177,14 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     if(!changed.length&&!notes){versionStatus('변경된 버전이나 릴리스 기록이 없어.','err');return;}
     const btn=$('versionsSave');btn.disabled=true;versionStatus('GitHub에 저장하는 중...');
     try{
-      const result=await adminApi(VERSION_FILE,{method:'PUT',body:JSON.stringify({repo:'youthdeveloping/youthdeveloping.github.io',branch:'main',path:'data/versions.json',message:'Manage project release versions',content:JSON.stringify(next,null,2)+'\\n'})});
+      const result=await adminApi(VERSION_FILE,{method:'PUT',body:JSON.stringify({repo:'youthdeveloping/youthdeveloping.github.io',branch:'main',path:'data/versions.json',message:'Manage project release versions',content:JSON.stringify(next,null,2)})});
       versionRegistry=next;renderVersions();
       if(notes){
         try{
           const old=await adminApi(VERSION_FILE+'?path='+encodeURIComponent('data/updates.json')+'&branch=main');
           const updates=JSON.parse(old.content),items=Array.isArray(updates.items)?updates.items:[];
           items.unshift({id:'release-'+Date.now(),date,category:'RELEASE',version:changed.map(p=>projects[p.id].version).join(' / ')||'Release',stage:'stable',title:'프로젝트 버전 업데이트',body:notes});
-          const upd=await adminApi(VERSION_FILE,{method:'PUT',body:JSON.stringify({repo:'youthdeveloping/youthdeveloping.github.io',branch:'main',path:'data/updates.json',message:'Publish release notes',content:JSON.stringify({...updates,updated:new Date().toISOString(),items},null,2)+'\\n'})});
+          const upd=await adminApi(VERSION_FILE,{method:'PUT',body:JSON.stringify({repo:'youthdeveloping/youthdeveloping.github.io',branch:'main',path:'data/updates.json',message:'Publish release notes',content:JSON.stringify({...updates,updated:new Date().toISOString(),items},null,2)})});
         }catch(e){versionStatus('버전은 저장했지만 업데이트 기록 등록은 실패했어: '+e.message,'err');return;}
       }
       $('versionReleaseNotes').value='';
