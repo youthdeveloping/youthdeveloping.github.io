@@ -100,6 +100,21 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .service-subtab:hover{color:var(--text)}
 @media(max-width:620px){.service-subtabs{display:grid;grid-template-columns:1fr 1fr}.service-subtab{padding:12px 8px}}
 
+
+.member-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.member-toolbar input{flex:1;min-width:200px;padding:11px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:13px}
+.member-summary{margin:0 0 12px;color:var(--muted);font-size:13px}
+.member-summary b{color:var(--cyan);font:700 18px var(--mono)}
+.member-list{display:grid;gap:9px;padding-bottom:50px}
+.member-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.member-name{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.member-meta{margin-top:5px;color:var(--muted);font:11px var(--mono)}
+.member-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.member-controls select{min-width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:12px}
+.member-status{display:inline-block;margin-left:7px;padding:3px 7px;border:1px solid var(--line);border-radius:99px;color:var(--green);font-size:10px}
+.member-status.suspended{color:var(--danger);border-color:rgba(255,102,125,.3)}
+@media(max-width:620px){.member-card{grid-template-columns:1fr}.member-controls{justify-content:flex-start}.member-controls select{flex:1}}
+
 .admin-panel[hidden]{display:none!important}
 .tab-intro{margin:34px 0 18px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .tab-intro h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px);letter-spacing:-.04em}
@@ -243,9 +258,14 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   <section class="admin-panel" id="panel-members" role="tabpanel" aria-labelledby="tab-members" hidden>
     <div class="wrap">
-      <div class="tab-intro"><h1>회원 관리</h1><p>회원 계정 관리 화면이야. 현재 관리자 서버에는 회원 목록 조회·계정 정지·권한 변경을 위한 전용 관리 API가 연결되어 있지 않아. 보안상 실제로 지원하지 않는 조작 버튼은 만들지 않았어.</p></div>
-      <div class="notice"><b>현재 가능한 작업.</b> 회원의 개인 계정 화면은 확인할 수 있지만, 전체 회원 데이터나 비밀번호 같은 민감 정보는 관리자 화면에 노출하지 않아.</div>
-      <div class="admin-shortcuts"><a class="admin-shortcut" href="/account/" target="_blank" rel="noopener"><b>계정 센터 열기 ↗</b><span>로그인·계정 화면과 사용자에게 보이는 프로필 UI 확인</span></a><a class="admin-shortcut" href="/privacy.html" target="_blank" rel="noopener"><b>개인정보 처리 안내 ↗</b><span>계정 데이터 처리 범위와 개인정보 안내 확인</span></a></div>
+      <div class="tab-intro"><h1>회원 관리</h1><p>가입한 회원을 조회하고 계정 상태와 권한을 관리해.</p></div>
+      <div class="member-toolbar">
+        <input id="memberSearch" type="search" placeholder="닉네임 검색" aria-label="회원 검색">
+        <button class="btn" id="memberRefresh" type="button">회원 목록 새로고침</button>
+        <span class="sync-state" id="memberState" role="status">회원 목록을 불러와 줘.</span>
+      </div>
+      <div class="member-summary"><b id="memberCount">0</b>명 회원</div>
+      <div class="member-list" id="memberList"><div class="empty">회원 목록을 불러오는 중...</div></div>
     </div>
   </section>
   <section class="admin-panel embedded-admin-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" hidden>
@@ -1042,6 +1062,93 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     }
     return data;
   }
+
+  /* ---------- 회원 관리 ---------- */
+  let memberRows = [];
+  function memberStatus(message, kind) {
+    const node = $('memberState');
+    node.textContent = message;
+    node.className = 'sync-state' + (kind ? ' ' + kind : '');
+  }
+  function renderMembers() {
+    const query = ($('memberSearch')?.value || '').trim().toLocaleLowerCase('ko-KR');
+    const list = $('memberList');
+    if (!list) return;
+    list.textContent = '';
+    const filtered = memberRows.filter(m => String(m.nickname || '').toLocaleLowerCase('ko-KR').includes(query));
+    $('memberCount').textContent = memberRows.length;
+    if (!filtered.length) {
+      list.appendChild(el('div', 'empty', memberRows.length ? '검색 결과가 없습니다.' : '가입한 회원이 없습니다.'));
+      return;
+    }
+    filtered.forEach(member => {
+      const card = el('article', 'member-card');
+      const info = el('div');
+      const name = el('div', 'member-name', member.nickname || '이름 없는 회원');
+      const badge = el('span', 'member-status' + (member.suspended ? ' suspended' : ''), member.suspended ? '정지됨' : '정상');
+      name.appendChild(badge);
+      info.appendChild(name);
+      const created = member.createdAt ? new Date(member.createdAt).toLocaleString('ko-KR') : '가입일 정보 없음';
+      info.appendChild(el('div', 'member-meta', '가입일: ' + created + ' · ID: ' + member.id));
+      card.appendChild(info);
+      const controls = el('div', 'member-controls');
+      const role = document.createElement('select');
+      role.setAttribute('aria-label', member.nickname + ' 권한');
+      [['admin','어드민 지정'],['member','일반'],['helper','도우미']].forEach(([value,label]) => {
+        const option = document.createElement('option');
+        option.value = value; option.textContent = label; role.appendChild(option);
+      });
+      role.value = ['admin','member','helper'].includes(member.role) ? member.role : 'member';
+      role.addEventListener('change', async () => {
+        role.disabled = true;
+        try {
+          await adminApi('/api/admin/members/' + encodeURIComponent(member.id), {method:'PATCH', body:JSON.stringify({role:role.value})});
+          member.role = role.value;
+          memberStatus(member.nickname + ' 권한을 변경했어.', 'ok');
+          toast('권한을 변경했어.');
+        } catch (error) {
+          role.value = member.role || 'member';
+          memberStatus(error.message || '권한 변경에 실패했어.', 'err');
+        } finally { role.disabled = false; }
+      });
+      const suspend = el('button', 'btn ' + (member.suspended ? 'ghost' : 'danger') + ' sm', member.suspended ? '정지 해제' : '계정 정지');
+      suspend.type = 'button';
+      suspend.addEventListener('click', async () => {
+        const next = !member.suspended;
+        if (!confirm(member.nickname + ' 계정을 ' + (next ? '정지' : '정지 해제') + '할까?')) return;
+        suspend.disabled = true;
+        try {
+          await adminApi('/api/admin/members/' + encodeURIComponent(member.id), {method:'PATCH', body:JSON.stringify({suspended:next})});
+          member.suspended = next;
+          renderMembers();
+          memberStatus(member.nickname + ' 계정 상태를 변경했어.', 'ok');
+          toast(next ? '계정을 정지했어.' : '정지를 해제했어.');
+        } catch (error) {
+          memberStatus(error.message || '계정 상태 변경에 실패했어.', 'err');
+        } finally { suspend.disabled = false; }
+      });
+      controls.append(role, suspend);
+      card.appendChild(controls);
+      list.appendChild(card);
+    });
+  }
+  async function loadMembers() {
+    $('memberRefresh').disabled = true;
+    memberStatus('회원 목록을 서버에서 불러오는 중...');
+    try {
+      const result = await adminApi('/api/admin/members');
+      memberRows = Array.isArray(result.members) ? result.members : [];
+      renderMembers();
+      memberStatus('서버에서 회원 ' + memberRows.length + '명을 불러왔어.', 'ok');
+    } catch (error) {
+      $('memberList').textContent = '';
+      $('memberList').appendChild(el('div', 'empty', error.message || '회원 목록을 불러오지 못했어.'));
+      memberStatus(error.message || '회원 목록 조회 실패', 'err');
+    } finally { $('memberRefresh').disabled = false; }
+  }
+  $('memberRefresh').addEventListener('click', loadMembers);
+  $('memberSearch').addEventListener('input', renderMembers);
+
   async function publish() {
     try { cfg(); } catch (e) { state(e.message, 'err'); return; }
     if (!apps.length && !confirm('서비스가 하나도 없습니다. 그래도 사이트에 반영할까요?')) return;
