@@ -102,7 +102,10 @@
     loadTranslationLibrary();
     applyRequestedLanguage();
   });
-  if (initialLanguage !== 'ko' && initialLanguage !== 'auto') {\n    requestedLanguage = initialLanguage;\n    loadTranslationLibrary();\n  }
+  if (initialLanguage !== 'ko' && initialLanguage !== 'auto') {
+    requestedLanguage = initialLanguage;
+    loadTranslationLibrary();
+  }
 
   const path = location.pathname.replace(/index\.html$/,'');
   let active = '/';
