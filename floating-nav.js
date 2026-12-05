@@ -42,40 +42,67 @@
     </div></details>`;
   document.body.appendChild(nav);
 
-  const translateHost=document.createElement('div');
-  translateHost.id='yd-google-translate';
-  document.body.appendChild(translateHost);
-  window.googleTranslateElementInit=function(){
-    if(!window.google||!google.translate)return;
-    new google.translate.TranslateElement({pageLanguage:'ko',autoDisplay:false},'yd-google-translate');
-    const select=document.getElementById('yd-language-select');
-    if(!select)return;
-    const saved=localStorage.getItem('yd-language')||'';
-    const browser=(navigator.language||'').toLowerCase();
-    const detected=browser.startsWith('zh-tw')||browser.startsWith('zh-hk')?'zh-TW':browser.startsWith('zh')?'zh-CN':browser.split('-')[0];
-    const supported=[...select.options].map(o=>o.value);
-    const initial=saved||((detected!=='ko'&&supported.includes(detected))?detected:'ko');
-    select.value=supported.includes(initial)?initial:'ko';
-    function applyLanguage(code){
-      if(code==='auto'){localStorage.setItem('yd-language','auto');code=(detected!=='ko'&&supported.includes(detected))?detected:'ko';}
-      else localStorage.setItem('yd-language',code);
-      const combo=document.querySelector('.goog-te-combo');
-      if(code==='ko'){
-        document.cookie='googtrans=/ko/ko;path=/;max-age=31536000';
-        document.cookie='googtrans=/ko/ko;domain='+location.hostname+';path=/;max-age=31536000';
-        location.reload();
-        return;
-      }
-      if(combo){combo.value=code;combo.dispatchEvent(new Event('change'));}
-      else {setTimeout(()=>applyLanguage(code),300);}
-    }
-    select.addEventListener('change',()=>applyLanguage(select.value));
-    if(initial!=='ko'&&initial!=='auto')setTimeout(()=>applyLanguage(initial),700);
+  // Load the translation library only when a visitor opens the language menu.
+  // This keeps the third-party script off the critical path for ordinary page loads.
+  let translateLoaded = false;
+  let requestedLanguage = '';
+  const languageDetails = nav.querySelector('.yd-language');
+  const languageSelect = nav.querySelector('#yd-language-select');
+  const supportedLanguages = [...languageSelect.options].map(option => option.value);
+  const browserLanguage = (navigator.language || '').toLowerCase();
+  const detectedLanguage = browserLanguage.startsWith('zh-tw') || browserLanguage.startsWith('zh-hk')
+    ? 'zh-TW'
+    : browserLanguage.startsWith('zh') ? 'zh-CN' : browserLanguage.split('-')[0];
+  const savedLanguage = (() => { try { return localStorage.getItem('yd-language') || ''; } catch { return ''; } })();
+  const initialLanguage = savedLanguage || (detectedLanguage !== 'ko' && supportedLanguages.includes(detectedLanguage) ? detectedLanguage : 'ko');
+  languageSelect.value = supportedLanguages.includes(initialLanguage) ? initialLanguage : 'ko';
+
+  function applyRequestedLanguage() {
+    if (!requestedLanguage || requestedLanguage === 'ko') return;
+    const combo = document.querySelector('.goog-te-combo');
+    if (!combo) return;
+    combo.value = requestedLanguage === 'auto'
+      ? (detectedLanguage !== 'ko' && supportedLanguages.includes(detectedLanguage) ? detectedLanguage : 'ko')
+      : requestedLanguage;
+    combo.dispatchEvent(new Event('change'));
+  }
+
+  window.googleTranslateElementInit = function () {
+    if (!window.google || !google.translate) return;
+    new google.translate.TranslateElement({ pageLanguage: 'ko', autoDisplay: false }, 'yd-google-translate');
+    applyRequestedLanguage();
   };
-  const translateScript=document.createElement('script');
-  translateScript.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-  translateScript.async=true;
-  document.head.appendChild(translateScript);
+
+  function loadTranslationLibrary() {
+    if (translateLoaded) return;
+    translateLoaded = true;
+    const host = document.createElement('div');
+    host.id = 'yd-google-translate';
+    document.body.appendChild(host);
+    const script = document.createElement('script');
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    script.async = true;
+    script.onerror = () => { translateLoaded = false; };
+    document.head.appendChild(script);
+  }
+
+  languageDetails.addEventListener('toggle', () => {
+    if (languageDetails.open) loadTranslationLibrary();
+  });
+  languageSelect.addEventListener('change', () => {
+    const choice = languageSelect.value;
+    try { localStorage.setItem('yd-language', choice); } catch {}
+    requestedLanguage = choice;
+    if (choice === 'ko') {
+      document.cookie = 'googtrans=/ko/ko;path=/;max-age=31536000';
+      document.cookie = 'googtrans=/ko/ko;domain=' + location.hostname + ';path=/;max-age=31536000';
+      location.reload();
+      return;
+    }
+    loadTranslationLibrary();
+    applyRequestedLanguage();
+  });
+  if (initialLanguage !== 'ko' && initialLanguage !== 'auto') requestedLanguage = initialLanguage;
 
   const path = location.pathname.replace(/index\.html$/,'');
   let active = '/';
