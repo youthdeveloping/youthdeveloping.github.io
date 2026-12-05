@@ -225,7 +225,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   </section>
   <section class="admin-panel" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
     <main class="wrap">
-      <section class="head"><h1>운영 통계 대시보드</h1><p>실제 서버에서 집계한 방문·회원·서비스 데이터를 보여줘. 수집 시작 이전 데이터는 포함되지 않아.</p></section>
+      <section class="head"><h1>운영 통계 대시보드</h1><p>실제 서버에서 집계한 방문·회원·서비스 데이터를 보여줘. 화면이 열려 있으면 60초마다 자동으로 갱신돼.</p></section>
       <div class="toolbar"><button class="btn" id="statsRefresh" type="button">통계 새로고침</button><span class="sync-state" id="statsState" role="status">통계를 불러오는 중...</span></div>
       <div class="stats-grid" id="statsCards">
         <article class="stat-card"><small>전체 방문</small><strong id="statVisits">—</strong><span>수집 시작 이후</span></article>
@@ -404,7 +404,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   const SYNC_KEY = 'yd_sync';
   const TOKEN_KEY = 'yd_gh_token';
   const MAX_TRIES = 5;
-  const LOCK_MS = 60 * 1000;
+  const LOCK_MS = 60 * 1000;\n  let dashboardRefreshTimer = null;\n  let dashboardLoading = false;
 
   const DEFAULTS = [
     {
@@ -779,7 +779,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
     Object.entries(adminPanels).forEach(([key,panel])=>{panel.hidden=key!==name;});
     try{sessionStorage.setItem('yd_admin_active_tab',name);}catch(e){}
-    if(name==='dashboard' && sessionStorage.getItem(SESSION_KEY)) loadDashboard();
+    if(name==='dashboard' && sessionStorage.getItem(SESSION_KEY)) loadDashboard();\n    syncDashboardRefresh();
     if(name==='members' && sessionStorage.getItem(SESSION_KEY)) loadMembers();
     if(name==='inquiries' && sessionStorage.getItem(SESSION_KEY)) loadInquiries();
     if(name==='versions' && sessionStorage.getItem(SESSION_KEY)) loadVersions();
@@ -1330,6 +1330,10 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   /* ---------- 운영 통계 ---------- */
   async function loadDashboard(){
+    if(dashboardLoading) return;
+    dashboardLoading=true;
+    const refreshButton=$('statsRefresh');
+    refreshButton.disabled=true;
     $('statsState').textContent='서버 통계를 불러오는 중...';
     try{
       const data=await adminApi('/api/admin/analytics');
@@ -1343,9 +1347,17 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
       const rows=Object.entries(s.services||{}).sort((a,b)=>b[1]-a[1]),box=$('serviceStats');box.textContent='';
       if(!rows.length)box.textContent='아직 서비스 실행 데이터가 없어. 페이지 계측이 적용된 뒤부터 집계돼.';
       rows.forEach(([name,count])=>{const row=el('div','stats-service-row'),maxCount=Math.max(1,...rows.map(x=>x[1])),track=el('div','stats-track'),fill=document.createElement('i');fill.style.width=(count/maxCount*100)+'%';track.append(fill);row.append(el('span','',name),track,el('b','',Number(count).toLocaleString('ko-KR')));box.append(row);});
-      $('statsState').textContent='마지막 갱신: '+new Date(data.generatedAt||Date.now()).toLocaleString('ko-KR');
-    }catch(err){$('statsState').textContent=err.message||'통계를 불러오지 못했어.';}
+      $('statsState').textContent='마지막 갱신: '+new Date(data.generatedAt||Date.now()).toLocaleString('ko-KR')+' · 60초마다 자동 갱신';
+    }catch(err){$('statsState').textContent=(err.message||'통계를 불러오지 못했어.')+' · 다시 시도해 줘.';}
+    finally{dashboardLoading=false;refreshButton.disabled=false;}
   }
+  function syncDashboardRefresh(){
+    if(dashboardRefreshTimer){clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
+    if(adminPanels.dashboard&&!adminPanels.dashboard.hidden&&sessionStorage.getItem(SESSION_KEY)){
+      dashboardRefreshTimer=setInterval(()=>{if(!document.hidden&&!adminPanels.dashboard.hidden)loadDashboard();},60000);
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&adminPanels.dashboard&&!adminPanels.dashboard.hidden&&sessionStorage.getItem(SESSION_KEY))loadDashboard();});
   $('statsRefresh').addEventListener('click',loadDashboard);
 
   /* ---------- 회원 문의 ---------- */
