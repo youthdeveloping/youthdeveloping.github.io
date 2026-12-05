@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = (Path("index.html"), Path("admin/index.html"), Path("youthcraft/index.html"))
+PAGES = (Path("index.html"), Path("admin/index.html"), Path("youthcraft/index.html"), Path("youthcraft/pptcraft.html"), Path("youthcraft/hwpcraft.html"), Path("youthcraft/gridcraft.html"))
 
 
 class InlineScripts(HTMLParser):
