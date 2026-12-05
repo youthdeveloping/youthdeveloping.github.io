@@ -404,7 +404,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   const SYNC_KEY = 'yd_sync';
   const TOKEN_KEY = 'yd_gh_token';
   const MAX_TRIES = 5;
-  const LOCK_MS = 60 * 1000;\n  let dashboardRefreshTimer = null;\n  let dashboardLoading = false;
+  const LOCK_MS = 60 * 1000;
+  let dashboardRefreshTimer = null;
+  let dashboardLoading = false;
 
   const DEFAULTS = [
     {
@@ -779,7 +781,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     adminTabs.forEach(tab=>{const active=tab.dataset.tab===name;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
     Object.entries(adminPanels).forEach(([key,panel])=>{panel.hidden=key!==name;});
     try{sessionStorage.setItem('yd_admin_active_tab',name);}catch(e){}
-    if(name==='dashboard' && sessionStorage.getItem(SESSION_KEY)) loadDashboard();\n    syncDashboardRefresh();
+    if(name==='dashboard' && sessionStorage.getItem(SESSION_KEY)) loadDashboard();
+    syncDashboardRefresh();
     if(name==='members' && sessionStorage.getItem(SESSION_KEY)) loadMembers();
     if(name==='inquiries' && sessionStorage.getItem(SESSION_KEY)) loadInquiries();
     if(name==='versions' && sessionStorage.getItem(SESSION_KEY)) loadVersions();
