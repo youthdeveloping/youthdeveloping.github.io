@@ -31,4 +31,6 @@ jobs:
           node --check yd-global-nav-sw.js
           node --check device-layout.js
           node --check site-apps.js
+          node --check youthcraft/app-shell.js
+          node --check youthcraft/mobile-panel-access.js
           node --check assets/version.js
