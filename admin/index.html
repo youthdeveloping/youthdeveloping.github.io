@@ -1357,7 +1357,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   function syncDashboardRefresh(){
     if(dashboardRefreshTimer){clearInterval(dashboardRefreshTimer);dashboardRefreshTimer=null;}
     if(adminPanels.dashboard&&!adminPanels.dashboard.hidden&&sessionStorage.getItem(SESSION_KEY)){
-      dashboardRefreshTimer=setInterval(()=>{if(!document.hidden&&!adminPanels.dashboard.hidden)loadDashboard();},60000);
+      dashboardRefreshTimer=setInterval(()=>{if(!sessionStorage.getItem(SESSION_KEY)){syncDashboardRefresh();return;}if(!document.hidden&&!adminPanels.dashboard.hidden)loadDashboard();},60000);
     }
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&adminPanels.dashboard&&!adminPanels.dashboard.hidden&&sessionStorage.getItem(SESSION_KEY))loadDashboard();});
