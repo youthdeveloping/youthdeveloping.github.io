@@ -1,14 +1,14 @@
 (() => {
   if ('serviceWorker' in navigator && !window.__YD_NAV_SW_REGISTERED) {
     window.__YD_NAV_SW_REGISTERED = true;
-    navigator.serviceWorker.register('/yd-global-nav-sw.js?v=4', { scope: '/', updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('/yd-global-nav-sw.js?v=5', { scope: '/', updateViaCache: 'none' }).catch(() => {});
   }
   if (document.getElementById('yd-floating-nav')) return;
   const style = document.createElement('style');
   style.id = 'yd-floating-nav-style';
   style.textContent = `
     body { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important; }
-    #yd-floating-nav { position:fixed; z-index:10000; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); display:flex; align-items:center; justify-content:center; gap:5px; width:max-content; max-width:calc(100vw - 28px); padding:8px; border:1px solid rgba(150,177,195,.2); border-radius:20px; background:rgba(8,12,18,.90); box-shadow:0 14px 48px rgba(0,0,0,.48),0 0 28px rgba(97,255,154,.07); -webkit-backdrop-filter:blur(22px) saturate(145%); backdrop-filter:blur(22px) saturate(145%); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    #yd-floating-nav { position:fixed !important; z-index:10000 !important; top:auto !important; right:auto !important; left:50% !important; bottom:calc(18px + env(safe-area-inset-bottom,0px)) !important; margin:0 !important; transform:translateX(-50%) !important; display:flex; align-items:center; justify-content:center; gap:5px; width:max-content; max-width:calc(100vw - 28px); padding:8px; border:1px solid rgba(150,177,195,.2); border-radius:20px; background:rgba(8,12,18,.90); box-shadow:0 14px 48px rgba(0,0,0,.48),0 0 28px rgba(97,255,154,.07); -webkit-backdrop-filter:blur(22px) saturate(145%); backdrop-filter:blur(22px) saturate(145%); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
     #yd-floating-nav a,#yd-floating-nav summary { min-width:76px; min-height:54px; padding:7px 12px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:1px solid transparent; border-radius:13px; color:#aab6c2; text-decoration:none; font-size:11px; font-weight:650; line-height:1.2; white-space:nowrap; cursor:pointer; list-style:none; }
     #yd-floating-nav summary::-webkit-details-marker { display:none; }
     #yd-floating-nav .yd-nav-icon { font-size:19px; line-height:1; }
@@ -17,7 +17,7 @@
     #yd-floating-nav details { position:relative; }
     #yd-floating-nav .yd-more-links { position:absolute; right:0; bottom:calc(100% + 12px); display:grid; grid-template-columns:repeat(2,minmax(130px,1fr)); gap:5px; width:min(310px,calc(100vw - 32px)); padding:9px; border:1px solid rgba(150,177,195,.2); border-radius:16px; background:rgba(8,12,18,.97); box-shadow:0 16px 48px rgba(0,0,0,.5); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); }
     #yd-floating-nav .yd-more-links a { min-width:0; min-height:44px; flex-direction:row; justify-content:flex-start; padding:10px 12px; border-radius:10px; font-size:12px; }
-    @media(max-width:560px) { body { padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)) !important; } #yd-floating-nav { bottom:calc(10px + env(safe-area-inset-bottom,0px)); gap:1px; padding:6px; border-radius:17px; max-width:calc(100vw - 16px); } #yd-floating-nav a,#yd-floating-nav summary { min-width:0; min-height:49px; padding:6px 9px; font-size:10px; } #yd-floating-nav .yd-nav-icon { font-size:17px; } #yd-floating-nav .yd-more-links { right:-2px; } }
+    @media(max-width:560px) { body { padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)) !important; } #yd-floating-nav { top:auto !important; bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important; gap:1px; padding:6px; border-radius:17px; max-width:calc(100vw - 16px); } #yd-floating-nav a,#yd-floating-nav summary { min-width:0; min-height:49px; padding:6px 9px; font-size:10px; } #yd-floating-nav .yd-nav-icon { font-size:17px; } #yd-floating-nav .yd-more-links { right:-2px; } }
 
     #yd-floating-nav .yd-language { position:relative; }
     #yd-floating-nav .yd-language-menu { position:absolute; right:0; bottom:calc(100% + 12px); width:min(230px,calc(100vw - 32px)); max-height:min(55vh,420px); overflow:auto; padding:10px; border:1px solid rgba(150,177,195,.2); border-radius:14px; background:rgba(8,12,18,.98); box-shadow:0 16px 48px rgba(0,0,0,.5); }
