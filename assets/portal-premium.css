@@ -66,3 +66,37 @@ body:not(:has(.directory-intro)) .tool-documentation h3{color:#a9ffd0}
 body:not(:has(.directory-intro)) .footer{border-color:var(--yd-line);padding-bottom:40px}
 body:not(:has(.directory-intro)) :focus-visible{outline:2px solid var(--yd-blue);outline-offset:3px}
 @media(max-width:620px){body:not(:has(.directory-intro)) .hero{padding:38px 0 22px}body:not(:has(.directory-intro)) .tool{padding:17px}body:not(:has(.directory-intro)) .cardhead{padding:16px 17px}}
+
+
+/* 2026 portal refresh: responsive rhythm, readable surfaces and keyboard focus */
+html{scroll-padding-top:84px}
+:focus-visible{outline:2px solid var(--yd-blue);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(min-width:761px){
+  body:has(.portal-dashboard) .shell{width:min(1200px,calc(100% - 56px))}
+  body:has(.portal-dashboard) nav{position:sticky;top:0;z-index:30;background:rgba(7,11,17,.88);backdrop-filter:blur(16px)}
+  body:has(.portal-dashboard) .service{border-radius:14px}
+}
+@media(max-width:760px){
+  body:has(.portal-dashboard) .shell{width:calc(100% - 28px)}
+  body:has(.portal-dashboard) nav{height:auto;min-height:62px;gap:12px;flex-wrap:wrap;padding:12px 0}
+  body:has(.portal-dashboard) .nav-status{display:none}
+  body:has(.portal-dashboard) .hero{min-height:0;padding:62px 0 52px}
+  body:has(.portal-dashboard) .hero h1{font-size:clamp(43px,13vw,76px);line-height:.94}
+  body:has(.portal-dashboard) .hero-copy{font-size:14px;margin-top:22px}
+  body:has(.portal-dashboard) section{padding:54px 0}
+  body:has(.portal-dashboard) .section-head{align-items:flex-start;flex-direction:column;gap:12px}
+  body:has(.portal-dashboard) .services{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(.portal-dashboard) .infra{grid-template-columns:1fr}
+  body:has(.portal-dashboard) .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body:has(.portal-dashboard) .metric{padding:12px 9px;min-width:0}
+  body:has(.portal-dashboard) .metric strong{font-size:clamp(15px,4vw,21px)}
+}
+@media(max-width:440px){
+  body:has(.portal-dashboard) .services{grid-template-columns:1fr}
+  body:has(.portal-dashboard) .service{min-height:150px}
+  body:has(.portal-dashboard) .terminal{font-size:11px;overflow-x:auto}
+  body:has(.portal-dashboard) .metrics{grid-template-columns:1fr}
+  body:has(.portal-dashboard) .metric{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  body:has(.portal-dashboard) .metric small{margin:0}
+}
