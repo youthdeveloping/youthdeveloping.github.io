@@ -23,7 +23,9 @@ jobs:
           python-version: "3.12"
       - name: Validate local links, JSON and sitemap
         run: python scripts/site_quality_check.py
-      - name: Check critical inline page scripts\n        run: python scripts/check_critical_inline_js.py\n      - name: Check shared browser JavaScript syntax
+      - name: Check critical inline page scripts
+        run: python scripts/check_critical_inline_js.py
+      - name: Check shared browser JavaScript syntax
         run: |
           node --check floating-nav.js
           node --check yd-global-nav-sw.js
