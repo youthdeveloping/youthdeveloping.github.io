@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-05T01:00:00.000Z",
+  "updated": "2026-12-05T01:30:00.000Z",
   "items": [
+    {
+      "id": "youthcraft-mobile-panels-20261205",
+      "date": "2026-12-05",
+      "version": "1.0.2",
+      "stage": "stable",
+      "category": "YOUTHCRAFT",
+      "title": "모바일 편집 패널과 HWPCraft 문서 보안 개선",
+      "body": "PPTCraft와 HWPCraft에서 모바일 도구 패널을 열고 닫을 수 있도록 공통 패널 도크를 연결했습니다. 모바일 패널은 키보드 접근성과 포커스 이동을 고려해 aria 상태와 inert 처리를 추가했습니다. HWPCraft는 HTML 가져오기·자동 저장·내보내기 경로에서 허용 태그와 속성을 검사해 스크립트 및 위험한 링크를 제거합니다."
+    },
     {
       "id": "portal-studio-refresh-20261205",
       "date": "2026-12-05",
