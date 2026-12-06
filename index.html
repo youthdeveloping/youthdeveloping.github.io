@@ -774,26 +774,7 @@
       </div>
     </nav>
 
-    <nav id="yd-floating-nav" aria-label="빠른 이동">
-      <a href="/" aria-current="page"><span class="yd-nav-icon" aria-hidden="true">⌂</span><span>홈</span></a>
-      <a href="/youthcraft/"><span class="yd-nav-icon" aria-hidden="true">✳</span><span>YouthCraft</span></a>
-      <a href="/services.html"><span class="yd-nav-icon" aria-hidden="true">▦</span><span>웹 도구</span></a>
-      <a href="/server-tools/"><span class="yd-nav-icon" aria-hidden="true">⌘</span><span>서버 도구</span></a>
-      <details>
-        <summary><span class="yd-nav-icon" aria-hidden="true">•••</span><span>더보기</span></summary>
-        <div class="yd-more-links">
-          <a href="/guides/">📚 개발 가이드</a>
-          <a href="/sns/">◎ SNS</a>
-          <a href="/notices/">▤ 공지사항</a>
-          <a href="/account/">◉ 계정</a>
-          <a href="/about.html">ⓘ 프로젝트 소개</a>
-          <a href="/search/">⌕ 통합 검색</a>
-          <a href="/help/">❔ 고객지원·FAQ</a>
-          <a href="/updates/">🚀 업데이트 기록</a>
-          <a href="/contact.html">✉ 문의하기</a>
-        </div>
-      </details>
-    </nav>
+
 
     <main>
       <section class="hero">
@@ -1096,6 +1077,28 @@
 (()=>{const endpoint='https://web.youthdeveloper-github.workers.dev/api/analytics/event';const path=location.pathname;const key='yd_visit_'+new Date().toISOString().slice(0,10);try{if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'visit',path}),keepalive:true}).catch(()=>{});}}catch{}document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;const match=u.pathname.match(/^\/(youthcraft|services|tools|editor|install-os)(?:\/|$)/);if(match)fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'service',service:match[1],path:u.pathname}),keepalive:true}).catch(()=>{});},{passive:true});})();
 </script>
 <script src="/assets/version.js?v=1"></script>
-<script src="/floating-nav.js?v=5" defer data-yd-global-nav></script>
+<script src="/floating-nav.js?v=6" defer data-yd-global-nav></script>
+
+    <nav id="yd-floating-nav" aria-label="빠른 이동">
+        <a href="/" aria-current="page"><span class="yd-nav-icon" aria-hidden="true">⌂</span><span>홈</span></a>
+        <a href="/youthcraft/"><span class="yd-nav-icon" aria-hidden="true">✳</span><span>YouthCraft</span></a>
+        <a href="/services.html"><span class="yd-nav-icon" aria-hidden="true">▦</span><span>웹 도구</span></a>
+        <a href="/server-tools/"><span class="yd-nav-icon" aria-hidden="true">⌘</span><span>서버 도구</span></a>
+        <details>
+          <summary><span class="yd-nav-icon" aria-hidden="true">•••</span><span>더보기</span></summary>
+          <div class="yd-more-links">
+            <a href="/guides/">📚 개발 가이드</a>
+            <a href="/sns/">◎ SNS</a>
+            <a href="/notices/">▤ 공지사항</a>
+            <a href="/account/">◉ 계정</a>
+            <a href="/about.html">ⓘ 프로젝트 소개</a>
+            <a href="/search/">⌕ 통합 검색</a>
+            <a href="/help/">❔ 고객지원·FAQ</a>
+            <a href="/updates/">🚀 업데이트 기록</a>
+            <a href="/contact.html">✉ 문의하기</a>
+          </div>
+        </details>
+      </nav>
+  <style>#yd-floating-nav{position:fixed!important;top:auto!important;right:auto!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;left:50%!important;margin:0!important;transform:translateX(-50%)!important;z-index:2147483000!important}@media(max-width:560px){#yd-floating-nav{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}}</style>
 </body>
 </html>
