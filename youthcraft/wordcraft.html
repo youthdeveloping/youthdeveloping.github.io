@@ -1,5 +1,88 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111113"><title>WordCraft — YouthCraft</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318">
+<meta name="description" content="WordCraft — 브라우저에서 작성하고 저장하는 YouthCraft 문서 편집기">
+<title>WordCraft — YouthCraft</title>
+<script src="/device-layout.js" defer></script>
 <style>
-:root{color-scheme:dark;--bg:#111113;--panel:#1a1a20;--line:#36363f;--text:#f6f6f8;--muted:#aaaab4;--accent:#70f0bd}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,sans-serif}header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#17171b}a{color:inherit;text-decoration:none}.brand{font-size:18px;font-weight:850}.brand span{color:var(--accent)}button,.btn{border:1px solid var(--line);background:#25252d;color:var(--text);padding:9px 12px;border-radius:7px;cursor:pointer;font:inherit}.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:800}main{max-width:1100px;margin:0 auto;padding:26px 20px}.crumb{color:var(--muted);font-size:11px;letter-spacing:.13em}h1{margin:8px 0;font-size:32px;letter-spacing:-.04em}p{color:#c5c5cc}.intro{max-width:700px;line-height:1.8}.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;margin-top:24px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.panel h2{font-size:13px;letter-spacing:.12em;color:var(--muted);margin:0 0 14px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,textarea,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:#101014;color:var(--text);font:inherit}input[type=color]{height:38px;padding:3px}input[type=range]{padding:0}textarea{min-height:110px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stage{min-height:440px;display:grid;place-items:center;overflow:auto;background:#25252b;border-radius:8px;padding:14px}.stage canvas{max-width:100%;height:auto;background:white}.stage video,.stage audio{max-width:100%;width:100%}.hint{font-size:12px;color:var(--muted);line-height:1.7}.output{width:100%;min-height:360px;background:#fff;color:#17171b;border-radius:6px;padding:24px}.output[contenteditable=true]{outline:0}.status{font-size:12px;color:var(--muted);margin-top:10px}table{border-collapse:collapse;background:#fff;color:#161616;width:100%;table-layout:fixed}td,th{border:1px solid #ccc;padding:0}td input{border:0;border-radius:0;background:white;color:#111;padding:8px;min-width:50px}.foot{margin-top:24px;color:var(--muted);font-size:11px}@media(max-width:760px){header{padding:0 12px}.layout{grid-template-columns:1fr}main{padding:20px 12px}h1{font-size:27px}.stage{min-height:330px}}
-</style><script src="/device-layout.js" defer></script></head><body><script src="/youthcraft/craft-studio-pro.js"></script><script src="/youthcraft/mobile-panel-access.js"></script></body>
+:root{color-scheme:dark;--bg:#111318;--panel:#191c24;--line:#343946;--text:#f4f6fb;--muted:#9da7b8;--accent:#70f0bd}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,"Noto Sans KR",sans-serif}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:#242936;color:var(--text);padding:8px 11px;border-radius:6px;cursor:pointer}button:hover{border-color:var(--accent);color:var(--accent)}button.primary{background:var(--accent);color:#101318;border-color:var(--accent);font-weight:800}
+header{height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#171a21}
+.brand{font-weight:900;font-size:17px;letter-spacing:-.04em}.brand span{color:var(--accent)}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.1em}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+main{max-width:1200px;margin:auto;padding:18px}.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.meta input{flex:1;min-width:180px;background:#0f1218;border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--text);font-size:16px}.status{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px 8px 0 0}.toolbar button{min-width:34px;padding:7px 9px}.toolbar select,.toolbar input{height:32px;background:#10131a;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:4px 7px}.toolbar input[type=color]{width:36px;padding:2px}
+.editor-shell{background:#272b34;border:1px solid var(--line);border-top:0;padding:18px;min-height:65vh;overflow:auto}
+#editor{width:min(850px,100%);min-height:1050px;margin:0 auto;padding:72px 76px;background:#fff;color:#20232a;box-shadow:0 10px 35px #0006;outline:none;line-height:1.8;overflow-wrap:anywhere}
+#editor:focus{box-shadow:0 10px 35px #0008,0 0 0 2px #70f0bd}
+#editor h1,#editor h2,#editor h3{line-height:1.3;color:#171a20}#editor table{border-collapse:collapse;width:100%;margin:14px 0}#editor td,#editor th{border:1px solid #8c929d;padding:7px;min-width:45px}#editor blockquote{border-left:4px solid #70b99a;margin:12px 0;padding:4px 14px;color:#555}#editor img{max-width:100%;height:auto}
+.bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 2px;color:var(--muted);font-size:11px}
+.dialog{display:none;position:fixed;inset:0;z-index:20;background:#000a;place-items:center;padding:16px}.dialog.open{display:grid}.dialog section{width:min(440px,100%);background:#1b1f29;border:1px solid var(--line);border-radius:10px;padding:16px}.dialog input{width:100%;margin:6px 0 12px;padding:9px;background:#10131a;border:1px solid var(--line);border-radius:6px;color:var(--text)}
+@media(max-width:650px){header{height:auto;min-height:54px;padding:8px 10px}.brand{font-size:14px}.actions button{font-size:11px;padding:7px 8px}main{padding:10px}.editor-shell{padding:8px;min-height:65vh}#editor{padding:28px 20px;min-height:75vh}.toolbar{gap:4px}.toolbar button{padding:7px;min-width:31px}.meta input{font-size:14px}}
+@media print{html,body{background:#fff!important;color:#000!important}header,.meta,.toolbar,.bottom{display:none!important}main{padding:0;margin:0;max-width:none}.editor-shell{padding:0;border:0;background:#fff;overflow:visible}#editor{width:100%;min-height:0;margin:0;padding:0;box-shadow:none;color:#000;outline:0}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/youthcraft/">Youth<span>Craft</span> / WordCraft<small>DOCUMENT WORKSPACE</small></a><div class="actions"><button id="openFile">열기</button><button id="saveTxt">TXT 저장</button><button id="saveHtml">HTML 저장</button><button id="print" class="primary">인쇄 / PDF</button></div></header>
+<main>
+ <div class="meta"><input id="docTitle" value="새 문서" aria-label="문서 제목"><span class="status" id="saveState" role="status">브라우저에 자동 저장돼</span></div>
+ <nav class="toolbar" aria-label="문서 서식 도구">
+  <select id="block" aria-label="문단 스타일"><option value="p">본문</option><option value="h1">제목 1</option><option value="h2">제목 2</option><option value="h3">제목 3</option><option value="blockquote">인용</option></select>
+  <select id="fontName" aria-label="글꼴"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option><option value="monospace">고정폭</option></select>
+  <button data-cmd="bold" title="굵게 (Ctrl+B)"><b>B</b></button><button data-cmd="italic" title="기울임 (Ctrl+I)"><i>I</i></button><button data-cmd="underline" title="밑줄 (Ctrl+U)"><u>U</u></button><button data-cmd="strikeThrough" title="취소선">S̶</button>
+  <button data-cmd="insertUnorderedList" title="글머리 기호">• 목록</button><button data-cmd="insertOrderedList" title="번호 목록">1. 목록</button>
+  <button data-cmd="justifyLeft" title="왼쪽 정렬">≡←</button><button data-cmd="justifyCenter" title="가운데 정렬">≡</button><button data-cmd="justifyRight" title="오른쪽 정렬">→≡</button>
+  <label class="status">글자색 <input id="foreColor" type="color" value="#20232a"></label><label class="status">강조 <input id="hiliteColor" type="color" value="#fff29a"></label>
+  <button id="linkBtn">링크</button><button id="tableBtn">표 삽입</button><button id="imageBtn">이미지</button><button id="undo">↶</button><button id="redo">↷</button><button id="findBtn">찾기</button>
+ </nav>
+ <div class="editor-shell"><article id="editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="문서 편집 영역"><h1>새 문서</h1><p>여기에 내용을 입력해 봐.</p></article></div>
+ <div class="bottom"><span id="counts">0자 · 0단어</span><span>작업 내용은 이 브라우저에 저장돼. 다른 기기와 자동 동기화되지는 않아.</span></div>
+</main>
+<div class="dialog" id="findDialog"><section><h3>문서에서 찾기 / 바꾸기</h3><label>찾을 내용<input id="findText"></label><label>바꿀 내용<input id="replaceText"></label><div class="actions"><button id="findNext">다음 찾기</button><button id="replaceOne">바꾸기</button><button id="replaceAll">모두 바꾸기</button><button id="closeFind">닫기</button></div></section></div>
+<input id="fileInput" type="file" accept=".txt,.html,.htm,text/plain,text/html" hidden>
+<script>
+// WordCraft functional editor — by ChatGPT Ai
+(()=>{'use strict';
+const $=id=>document.getElementById(id),editor=$('editor'),storageKey='youthcraft.wordcraft.document.v2';
+let timer=null,lastRange=null;
+const setStatus=s=>$('saveState').textContent=s;
+function selectionInside(){const s=getSelection();return s&&s.rangeCount&&editor.contains(s.anchorNode)}
+function rememberSelection(){if(selectionInside())lastRange=getSelection().getRangeAt(0).cloneRange()}
+function restoreSelection(){if(!lastRange)return;const s=getSelection();s.removeAllRanges();s.addRange(lastRange)}
+function safeHTML(html){const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('script,style,iframe,object,embed,form,meta,link').forEach(n=>n.remove());doc.body.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==='href'||a.name==='src')&&/^\s*javascript:/i.test(a.value)))n.removeAttribute(a.name)});});return doc.body.innerHTML}
+function count(){const t=editor.innerText||'';const words=t.trim()?t.trim().split(/\s+/u).length:0;$('counts').textContent=t.length.toLocaleString()+'자 · '+words.toLocaleString()+'단어'}
+function persist(){clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(storageKey,JSON.stringify({title:$('docTitle').value,html:safeHTML(editor.innerHTML),updated:Date.now()}));setStatus('저장됨 · '+new Date().toLocaleTimeString('ko-KR'));}catch(e){setStatus('저장 공간이 부족해. 파일로 저장해 줘.')}},350)}
+function command(cmd,value=null){editor.focus();restoreSelection();document.execCommand(cmd,false,value);rememberSelection();count();persist()}
+document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>command(b.dataset.cmd)));
+$('block').addEventListener('change',e=>command('formatBlock',e.target.value));
+$('fontName').addEventListener('change',e=>command('fontName',e.target.value));
+$('foreColor').addEventListener('input',e=>command('foreColor',e.target.value));
+$('hiliteColor').addEventListener('input',e=>command('hiliteColor',e.target.value));
+$('linkBtn').onclick=()=>{const url=prompt('연결할 주소를 입력해 줘.');if(url&&/^https?:\/\//i.test(url))command('createLink',url);else if(url)alert('http:// 또는 https:// 주소만 사용할 수 있어.');};
+$('tableBtn').onclick=()=>{const rows=Math.max(1,Math.min(20,Number(prompt('행 수 (1~20)','3'))||0));if(!rows)return;const cols=Math.max(1,Math.min(12,Number(prompt('열 수 (1~12)','3'))||0));if(!cols)return;let html='<table><tbody>';for(let r=0;r<rows;r++){html+='<tr>';for(let c=0;c<cols;c++)html+='<td><br></td>';html+='</tr>'}html+='</tbody></table><p><br></p>';command('insertHTML',html)};
+$('imageBtn').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>5*1024*1024){alert('이미지는 5MB 이하 파일을 선택해 줘.');return}const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});command('insertImage',url)};i.click()};
+$('undo').onclick=()=>command('undo');$('redo').onclick=()=>command('redo');
+$('findBtn').onclick=()=>{$('findDialog').classList.add('open');$('findText').focus()};
+$('closeFind').onclick=()=>$('findDialog').classList.remove('open');
+$('findNext').onclick=()=>{editor.focus();const q=$('findText').value;if(!q)return;const ok=window.find(q,false,false,true,false,false,false);setStatus(ok?'검색 결과를 찾았어.':'더 이상 찾을 내용이 없어.')};
+$('replaceOne').onclick=()=>{const q=$('findText').value;if(!q)return;editor.focus();const s=getSelection();if(s&&s.toString()===q)command('insertText',$('replaceText').value);else $('findNext').click()};
+$('replaceAll').onclick=()=>{const q=$('findText').value;if(!q)return;const replacement=$('replaceText').value;const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);let n=0;nodes.forEach(node=>{if(node.nodeValue.includes(q)){const parts=node.nodeValue.split(q);n+=(parts.length-1);node.nodeValue=parts.join(replacement)}});count();persist();setStatus(n+'곳 바꿨어.')};
+$('docTitle').addEventListener('input',persist);
+editor.addEventListener('input',()=>{rememberSelection();count();persist()});
+editor.addEventListener('keyup',rememberSelection);editor.addEventListener('mouseup',rememberSelection);
+editor.addEventListener('paste',e=>{e.preventDefault();const html=e.clipboardData.getData('text/html');const plain=e.clipboardData.getData('text/plain');if(html)command('insertHTML',safeHTML(html));else command('insertText',plain)});
+$('openFile').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();if(/\.html?$/i.test(f.name)||f.type==='text/html')editor.innerHTML=safeHTML(text);else editor.innerHTML='<p>'+text.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\r?\n/g,'<br>')+'</p>';$('docTitle').value=f.name.replace(/\.[^.]+$/,'');count();persist();setStatus('파일을 열었어.');e.target.value=''};
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('saveTxt').onclick=()=>download(new Blob([editor.innerText],{type:'text/plain;charset=utf-8'}),($('docTitle').value||'document')+'.txt');
+$('saveHtml').onclick=()=>{const html='<!doctype html><html lang="ko"><meta charset="utf-8"><title>'+($('docTitle').value||'문서').replace(/[&<>"]/g,'')+'</title><body>'+safeHTML(editor.innerHTML)+'</body></html>';download(new Blob([html],{type:'text/html;charset=utf-8'}),($('docTitle').value||'document')+'.html')};
+$('print').onclick=()=>window.print();
+editor.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();persist();$('saveHtml').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();$('findBtn').click()}});
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved){editor.innerHTML=safeHTML(saved.html||'');$('docTitle').value=saved.title||'새 문서';setStatus('이전 작업을 복원했어.')}}catch(e){setStatus('저장된 문서를 읽지 못했어.')}
+count();rememberSelection();
+})();
+</script>
+</body></html>
