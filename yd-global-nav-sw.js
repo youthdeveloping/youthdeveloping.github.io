@@ -8,7 +8,7 @@ self.addEventListener('fetch', event => {
   const path=url.pathname;
   const excluded=['/admin/','/server-tools/','/editor/','/YouthOS/web/','/nolguro/','/medical/','/pjy/','/tj/','/quizcraft/','/mail/','/termux/','/tracker/','/shapes/'];
   const skipNavigation=excluded.some(prefix=>path.startsWith(prefix));
-  if(path.startsWith('/youthcraft/') && path!=='/youthcraft/' && path!=='/youthcraft/index.html') return;
+  const skipSpecial=(path.startsWith('/youthcraft/') && path!=='/youthcraft/' && path!=='/youthcraft/index.html') || /\\/(google|naver)[^/]*\\.html$/i.test(url.pathname);
   if(/\/(google|naver)[^/]*\.html$/i.test(url.pathname)) return;
   event.respondWith((async()=>{
     const res=await fetch(req);
