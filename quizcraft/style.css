@@ -288,3 +288,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #91a0ff;outline-offset:3p
  .stats-summary{gap:6px}
  .stats-summary>div{padding:11px 5px}
 }
+
+
+/* - by ChatGPT Ai: dedicated host page layout */
+body[data-page="host"] .hero,body[data-page="host"] .features{display:none!important}
+body[data-page="host"] .wrap{padding-top:18px}
+body[data-page="host"] #workspace{display:block!important;max-width:1120px;margin:0 auto}
+body[data-page="host"] .role-workspace-head{position:sticky;top:0;z-index:30;background:rgba(10,18,33,.92);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
+body[data-page="host"] .tabs{max-width:100%;margin-bottom:16px}
+body[data-page="host"] #panel-host,body[data-page="host"] #panel-editor{max-width:100%;margin:0 auto}
+body[data-page="host"] #panel-host .panel-head h2{font-size:clamp(25px,4vw,34px)}
+body[data-page="host"] .top .brand{pointer-events:auto}
+@media(max-width:620px){body[data-page="host"] .wrap{padding:10px}body[data-page="host"] .role-workspace-head{padding:11px 12px;gap:8px}body[data-page="host"] .role-workspace-head #selected-role-label{font-size:12px}}
