@@ -9,7 +9,7 @@ const reveal=()=>{document.documentElement.style.visibility='';};
 const hideNav=()=>{document.getElementById('yd-floating-nav')?.remove();document.getElementById('yd-floating-nav-style')?.remove();document.body.style.paddingBottom='0';};
 fetch(API+'/me',{headers:{Authorization:'Bearer '+token},cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
  const user=data?.user;if(!user?.suspended){reveal();return;}
- if(isAccount){hideNav();document.documentElement.classList.add('yd-account-restricted');return;}
+ if(isAccount){window.__YD_ACCOUNT_SUSPENDED=true;hideNav();document.documentElement.classList.add('yd-account-restricted');return;}
  location.replace('/account/?restricted=1');
 }).catch(()=>{reveal();});
 })();
