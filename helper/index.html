@@ -47,9 +47,11 @@ items.forEach(item=>{const card=el('article','card'),head=el('div','cardhead'),l
 const actions=el('div','reply-actions');actions.append(addStatusButtons(card,item));card.append(actions);
 const form=el('form','replybox'),ta=el('textarea');ta.placeholder='회원에게 전달할 답변을 작성해 줘.';ta.required=true;ta.maxLength=5000;const send=el('button','primary','답변 보내기');send.type='submit';const sendrow=el('div','reply-actions');sendrow.append(el('span','meta','2~5,000자 · 답변은 회원 알림으로 전달돼'),send);form.append(ta,sendrow);form.addEventListener('submit',async e=>{e.preventDefault();send.disabled=true;try{await request('/inquiries/'+encodeURIComponent(item.id)+'/reply',{method:'POST',body:JSON.stringify({reply:ta.value})});toast('답변을 보냈어.');await load()}catch(err){toast(err.message)}finally{send.disabled=false}});card.append(form);list.append(card)})}
 async function load(){try{const d=await request('/inquiries');render(d.inquiries||[]);$('who').textContent=d.role==='admin'||isAdminSession?'ADMIN ACCESS':'HELPER ACCESS'}catch(e){$('list').replaceChildren(el('div','error',e.message))}}
-async function init(){try{token=window.YDAccount?.getToken?.()||'';if(token){const me=await window.YDAccount.me();if(!me||!['helper','admin'].includes(me.role)||me.suspended)throw new Error('도우미 또는 어드민 권한이 필요해.');}
-else{token=sessionStorage.getItem('yd_admin_session')||'';isAdminSession=!!token;if(!token)throw new Error('로그인 후 이용할 수 있어.')}
-$('app').hidden=false;await load()}catch(e){$('denied').hidden=false;$('deniedText').textContent=e.message}}
+async function init(){try{const accountToken=window.YDAccount?.getToken?.()||'';if(accountToken){const me=await window.YDAccount.me();if(me&&['helper','admin'].includes(me.role)&&!me.suspended)token=accountToken;}
+if(!token){token=sessionStorage.getItem('yd_admin_session')||'';isAdminSession=!!token;}
+if(!token)throw new Error('도우미 또는 어드민 계정으로 로그인해야 해.');
+const verified=await request('/inquiries');$('app').hidden=false;render(verified.inquiries||[]);$('who').textContent=verified.role==='admin'||isAdminSession?'ADMIN ACCESS':'HELPER ACCESS';
+}catch(e){$('denied').hidden=false;$('deniedText').textContent=e.message}}
 $('reload').addEventListener('click',load);init();
 })();
 </script>
