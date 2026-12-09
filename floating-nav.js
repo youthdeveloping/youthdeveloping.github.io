@@ -1,7 +1,7 @@
 (() => {
   if ('serviceWorker' in navigator && !window.__YD_NAV_SW_REGISTERED) {
     window.__YD_NAV_SW_REGISTERED = true;
-    navigator.serviceWorker.register('/yd-global-nav-sw.js?v=6', { scope: '/', updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('/yd-global-nav-sw.js?v=7', { scope: '/', updateViaCache: 'none' }).catch(() => {});
   }
   if (document.getElementById('yd-floating-nav')) return;
   const style = document.createElement('style');
