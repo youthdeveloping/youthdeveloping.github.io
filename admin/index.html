@@ -394,16 +394,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   </form>
 </dialog>
 
-<dialog id="memberPasswordDlg">
-  <form class="dlg" id="memberPasswordForm">
-    <h2 id="memberPasswordTitle">회원 비밀번호 변경</h2>
-    <p class="muted">새 비밀번호는 8~128자로 설정해. 변경 즉시 해당 회원의 기존 로그인 세션이 모두 만료돼.</p>
-    <label class="field"><span>새 비밀번호</span><input id="memberNewPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
-    <label class="field"><span>새 비밀번호 확인</span><input id="memberNewPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
-    <div class="msg" id="memberPasswordMsg" role="alert"></div>
-    <div class="dlg-actions"><button class="btn ghost" id="memberPasswordCancel" type="button">취소</button><button class="btn" id="memberPasswordSubmit" type="submit">비밀번호 변경</button></div>
-  </form>
-</dialog>
+
 <script>
 (() => {
   'use strict';
@@ -1240,32 +1231,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
   /* ---------- 회원 관리 ---------- */
   let memberRows = [];
-  let selectedPasswordMember = null;
-  $('memberPasswordCancel').addEventListener('click', () => $('memberPasswordDlg').close());
-  $('memberPasswordForm').addEventListener('submit', async event => {
-    event.preventDefault();
-    const password = $('memberNewPassword').value;
-    const confirmation = $('memberNewPasswordConfirm').value;
-    const message = $('memberPasswordMsg');
-    const submit = $('memberPasswordSubmit');
-    if (!selectedPasswordMember) return;
-    if (password.length < 8 || password.length > 128) { message.textContent = '비밀번호는 8~128자로 입력해 줘.'; return; }
-    if (password !== confirmation) { message.textContent = '새 비밀번호가 서로 일치하지 않아.'; return; }
-    if (!confirm(selectedPasswordMember.nickname + ' 회원의 비밀번호를 변경할까? 기존 로그인 세션도 모두 만료돼.')) return;
-    submit.disabled = true;
-    message.textContent = '비밀번호 변경 중...';
-    try {
-      await adminApi('/api/admin/members/' + encodeURIComponent(selectedPasswordMember.id) + '/password', {
-        method: 'POST', body: JSON.stringify({newPassword: password})
-      });
-      const nickname = selectedPasswordMember.nickname;
-      $('memberPasswordDlg').close();
-      memberStatus(nickname + ' 회원의 비밀번호를 변경했어. 기존 세션도 만료됐어.', 'ok');
-      toast('회원 비밀번호를 변경했어.');
-    } catch (error) {
-      message.textContent = error.message || '비밀번호 변경에 실패했어.';
-    } finally { submit.disabled = false; }
-  });
+  let memberRows = [];
   function memberStatus(message, kind) {
     const node = $('memberState');
     node.textContent = message;
@@ -1345,18 +1311,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
           memberStatus(error.message || '계정 상태 변경에 실패했어.', 'err');
         } finally { suspend.disabled = false; }
       });
-      const passwordButton = el('button', 'btn ghost sm', '비밀번호 변경');
-      passwordButton.type = 'button';
-      passwordButton.addEventListener('click', () => {
-        selectedPasswordMember = member;
-        $('memberPasswordTitle').textContent = member.nickname + ' 회원 비밀번호 변경';
-        $('memberNewPassword').value = '';
-        $('memberNewPasswordConfirm').value = '';
-        $('memberPasswordMsg').textContent = '';
-        $('memberPasswordDlg').showModal();
-        $('memberNewPassword').focus();
-      });
-      controls.append(role, suspend, passwordButton);
+      controls.append(role, suspend);
       card.appendChild(controls);
       list.appendChild(card);
     });
