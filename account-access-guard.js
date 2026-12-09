@@ -2,6 +2,8 @@
 const API='https://web.youthdeveloper-github.workers.dev/api/chat';
 const path=location.pathname;
 const isAccount=path==='/account/'||path==='/account/index.html';
+// Admin workspace has its own independent authentication; never redirect its login flow.
+if(path==='/admin'||path.startsWith('/admin/'))return;
 let token='';try{token=localStorage.getItem('yd_chat_token')||''}catch{}
 if(!token)return;
 document.documentElement.style.visibility='hidden';
