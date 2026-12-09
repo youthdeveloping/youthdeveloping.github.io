@@ -211,7 +211,7 @@ async function submitAuth(){
  }catch(e){$("#auth-error").textContent=e.message}
 }
 let pendingMode=null;
-async function selectMode(mode){
+async async function selectMode(mode){
  if(mode==="host"&&!authToken){pendingMode=mode;openAuth("login");return}
  if(mode==="host")await refreshAccount();
  if(mode==="host"&&!currentUser?.canHost){toast("현재 참가자 계정이야. 계정 설정에서 진행자 권한으로 바꿔 줘.");openAccountProfile();return}
