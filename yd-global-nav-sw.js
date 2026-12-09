@@ -15,10 +15,11 @@ self.addEventListener('fetch', event => {
     const type=res.headers.get('content-type')||'';
     if(!res.ok||!type.includes('text/html')) return res;
     const html=await res.text();
-    if(/id=["']yd-floating-nav["']/i.test(html)||/data-yd-global-nav/i.test(html)) return new Response(html,{status:res.status,statusText:res.statusText,headers:res.headers});
-    const guard='<script src="/account-access-guard.js?v=1"></script>';
-    const tag=skipNavigation?'': '<script src="/floating-nav.js?v=8" defer data-yd-global-nav></script>';
-    const rewritten=/<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,tag+'</body>'):html+tag;
+    const hasNav=/id=["']yd-floating-nav["']/i.test(html)||/data-yd-global-nav/i.test(html);
+    const guard=/<script[^>]+account-access-guard\.js/i.test(html)?'':'<script src="/account-access-guard.js?v=1"></script>';
+    const tag=skipNavigation||skipSpecial||hasNav?'':'<script src="/floating-nav.js?v=8" defer data-yd-global-nav></script>';
+    const withGuard=guard?(/<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,guard+'</head>'):guard+html):html;
+    const rewritten=/<\/body\s*>/i.test(withGuard)?withGuard.replace(/<\/body\s*>/i,tag+'</body>'):withGuard+tag;
     const headers=new Headers(res.headers);
     ['content-length','content-encoding','etag','content-range'].forEach(h=>headers.delete(h));
     return new Response(rewritten,{status:res.status,statusText:res.statusText,headers});
