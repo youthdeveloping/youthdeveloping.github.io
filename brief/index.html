@@ -77,7 +77,6 @@ const authTitle=document.getElementById('authTitle'),authDescription=document.ge
 const API='https://web.youthdeveloper-github.workers.dev/api/chat';
 const emailInput=document.getElementById('email'),passwordInput=document.getElementById('password');
 function setAuthMode(mode){authMode=mode;const signup=mode==='signup';nameField.hidden=!signup;nicknameField.hidden=!signup;document.getElementById('displayName').required=signup;authTitle.textContent=signup?'Youth Brief 회원가입':'Youth Brief 로그인';authDescription.textContent=signup?'이름은 필수야. 별명은 선택이고, 이메일로 로그인할 수 있어.':'가입할 때 사용한 이메일과 비밀번호를 입력해 줘.';authSubmit.textContent=signup?'회원가입':'로그인';authStatus.textContent=signup?'이름, 이메일, 비밀번호를 입력해 줘. 별명은 선택이야.':'이메일과 비밀번호로 로그인해.'}
-document.getElementById('loginBtn').addEventListener('click',()=>{overlay.classList.add('open');setAuthMode('login')});
 document.getElementById('showLogin').addEventListener('click',()=>setAuthMode('login'));
 document.getElementById('showSignup').addEventListener('click',()=>setAuthMode('signup'));
 document.getElementById('closeAuth').addEventListener('click',()=>overlay.classList.remove('open'));
