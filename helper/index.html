@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#05070a">
+<title>YouthDeveloper // Helper</title>
+<style>
+:root{color-scheme:dark;--bg:#05070a;--panel:#0c1016;--line:rgba(255,255,255,.1);--text:#edf2f7;--muted:#8995a2;--green:#61ff9a;--cyan:#62e8ff;--red:#ff7187;font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,rgba(98,232,255,.08),transparent 30rem),var(--bg);color:var(--text)}[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:3;background:#080b10ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.bar,.wrap{width:min(1080px,calc(100% - 32px));margin:auto}.bar{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:700 15px ui-monospace,monospace;letter-spacing:.04em}.brand b{color:var(--green)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,a.btn{border:1px solid var(--line);border-radius:8px;background:#111821;color:var(--text);padding:9px 12px;font:600 12px inherit;text-decoration:none;cursor:pointer}
+button.primary{color:var(--green);border-color:#61ff9a55;background:#61ff9a0c}button:disabled{opacity:.5;cursor:wait}
+main{padding:38px 0 70px}.eyebrow{font:11px ui-monospace,monospace;color:var(--cyan);letter-spacing:.18em}
+h1{margin:9px 0;font-size:clamp(30px,6vw,46px);letter-spacing:-.05em}.sub{color:var(--muted);line-height:1.7;font-size:14px;margin:0 0 24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.stat,.card,.loginbox{border:1px solid var(--line);background:var(--panel);border-radius:12px}.stat{padding:16px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font:700 26px ui-monospace,monospace;margin-top:8px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.toolbar h2{font-size:18px;margin:0}.list{display:grid;gap:12px}
+.card{padding:18px}.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.card h3{margin:0;font-size:17px}.meta{color:var(--muted);font-size:11px;margin-top:6px}.badge{font:10px ui-monospace,monospace;border:1px solid #61ff9a55;color:var(--green);border-radius:99px;padding:4px 8px;white-space:nowrap}.badge.pending{color:#ffd479;border-color:#ffd47955}.message{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd4dd;font-size:13px;line-height:1.8;margin:16px 0}
+.replybox{border-top:1px solid var(--line);padding-top:14px;margin-top:12px}.replybox textarea{width:100%;min-height:90px;resize:vertical;border:1px solid var(--line);background:#070b10;color:var(--text);border-radius:8px;padding:11px;font:13px/1.6 inherit}.reply-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px}.status-actions{display:flex;gap:6px;flex-wrap:wrap}.empty,.error{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}.error{color:var(--red)}
+.loginbox{width:min(440px,100%);padding:24px;margin:35px auto}.loginbox h2{margin:0 0 10px}.loginbox p{color:var(--muted);font-size:13px;line-height:1.7}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 14px;background:#102016;border:1px solid #61ff9a55;border-radius:8px;color:var(--green);font-size:12px}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.cardhead{display:block}.badge{display:inline-block;margin-top:9px}.toolbar{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand">YOUTHDEVELOPER <b>// HELPER</b></div><div class="actions"><a class="btn" href="/">메인</a><a class="btn" href="/admin/">관리자</a><button id="reload" class="primary">새로고침</button></div></div></header>
+<main class="wrap">
+<section id="app" hidden>
+<div class="eyebrow">SUPPORT OPERATIONS</div><h1>Helper Desk</h1><p class="sub">문의와 오류 제보를 확인하고 답변해. 회원 정지나 권한 변경은 관리자만 할 수 있어.</p>
+<div class="stats"><div class="stat"><small>전체 문의</small><strong id="total">0</strong></div><div class="stat"><small>처리 대기</small><strong id="pending">0</strong></div><div class="stat"><small>답변 완료</small><strong id="done">0</strong></div></div>
+<div class="toolbar"><h2>문의함</h2><span id="who" class="meta"></span></div><div id="list" class="list"><div class="empty">불러오는 중...</div></div>
+</section>
+<section id="denied" class="loginbox" hidden><h2>접근 권한이 없어</h2><p id="deniedText">도우미 또는 어드민 계정으로 로그인해야 해.</p><a class="btn" href="/account/">로그인 페이지</a></section>
+</main><div id="toast" class="toast" hidden></div>
+<script src="/account.js"></script>
+<script>
+(()=>{'use strict';
+const API='https://web.youthdeveloper-github.workers.dev/api/chat/helper';
+const $=id=>document.getElementById(id);let token='',isAdminSession=false;
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+async function request(path='',options={}){const r=await fetch(API+path,{...options,headers:{Authorization:'Bearer '+token,...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'요청에 실패했어.');return d}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,2200)}
+function addStatusButtons(card,item){const box=el('div','status-actions');[['접수','접수'],['검토 중','검토 중'],['완료','완료']].forEach(([label,value])=>{const b=el('button','',label);b.type='button';b.addEventListener('click',async()=>{b.disabled=true;try{await request('/inquiries/'+encodeURIComponent(item.id),{method:'PATCH',body:JSON.stringify({status:value})});toast('상태를 변경했어.');await load()}catch(e){toast(e.message)}finally{b.disabled=false}});box.append(b)});return box}
+function render(items){$('total').textContent=items.length;$('pending').textContent=items.filter(x=>!['완료','답변 완료'].includes(x.status)).length;$('done').textContent=items.filter(x=>['완료','답변 완료'].includes(x.status)).length;const list=$('list');list.replaceChildren();if(!items.length){list.append(el('div','empty','접수된 문의가 없어.'));return}
+items.forEach(item=>{const card=el('article','card'),head=el('div','cardhead'),left=el('div'),title=el('h3','',item.subject||'(제목 없음)'),meta=el('div','meta',[item.nickname||'회원',item.serviceName||item.service||'기타',item.createdAt?new Date(item.createdAt).toLocaleString('ko-KR'):''].filter(Boolean).join(' · ')),badge=el('span','badge'+(['완료','답변 완료'].includes(item.status)?'':' pending'),item.status||'접수');left.append(title,meta);head.append(left,badge);card.append(head,el('p','message',item.message||''));if(item.replies?.length){const replies=el('div','replybox');replies.append(el('div','meta','이전 답변'));item.replies.forEach(r=>{const line=el('p','message');line.textContent=(r.admin||r.role||'운영팀')+' · '+(r.createdAt?new Date(r.createdAt).toLocaleString('ko-KR'):'')+'\n'+r.message;replies.append(line)});card.append(replies)}
+const actions=el('div','reply-actions');actions.append(addStatusButtons(card,item));card.append(actions);
+const form=el('form','replybox'),ta=el('textarea');ta.placeholder='회원에게 전달할 답변을 작성해 줘.';ta.required=true;ta.maxLength=5000;const send=el('button','primary','답변 보내기');send.type='submit';const sendrow=el('div','reply-actions');sendrow.append(el('span','meta','2~5,000자 · 답변은 회원 알림으로 전달돼'),send);form.append(ta,sendrow);form.addEventListener('submit',async e=>{e.preventDefault();send.disabled=true;try{await request('/inquiries/'+encodeURIComponent(item.id)+'/reply',{method:'POST',body:JSON.stringify({reply:ta.value})});toast('답변을 보냈어.');await load()}catch(err){toast(err.message)}finally{send.disabled=false}});card.append(form);list.append(card)})}
+async function load(){try{const d=await request('/inquiries');render(d.inquiries||[]);$('who').textContent=d.role==='admin'||isAdminSession?'ADMIN ACCESS':'HELPER ACCESS'}catch(e){$('list').replaceChildren(el('div','error',e.message))}}
+async function init(){try{token=window.YDAccount?.getToken?.()||'';if(token){const me=await window.YDAccount.me();if(!me||!['helper','admin'].includes(me.role)||me.suspended)throw new Error('도우미 또는 어드민 권한이 필요해.');}
+else{token=sessionStorage.getItem('yd_admin_session')||'';isAdminSession=!!token;if(!token)throw new Error('로그인 후 이용할 수 있어.')}
+$('app').hidden=false;await load()}catch(e){$('denied').hidden=false;$('deniedText').textContent=e.message}}
+$('reload').addEventListener('click',load);init();
+})();
+</script>
+</body></html>
