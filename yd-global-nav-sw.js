@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yd-global-nav-v7';
+const CACHE_NAME = 'yd-global-nav-v8';
 self.addEventListener('install', event => { self.skipWaiting(); });
 self.addEventListener('activate', event => { event.waitUntil((async()=>{ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k.startsWith('yd-global-nav-')&&k!==CACHE_NAME).map(k=>caches.delete(k))); await self.clients.claim(); })()); });
 self.addEventListener('fetch', event => {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', event => {
     if(!res.ok||!type.includes('text/html')) return res;
     const html=await res.text();
     const hasNav=/id=["']yd-floating-nav["']/i.test(html)||/data-yd-global-nav/i.test(html);
-    const guard=/<script[^>]+account-access-guard\.js/i.test(html)?'':'<script src="/account-access-guard.js?v=1"></script>';
+    const guard=/<script[^>]+account-access-guard\.js/i.test(html)?'':'<script src="/account-access-guard.js?v=2"></script>';
     const tag=skipNavigation||skipSpecial||hasNav?'':'<script src="/floating-nav.js?v=8" defer data-yd-global-nav></script>';
     const withGuard=guard?(/<\/head\s*>/i.test(html)?html.replace(/<\/head\s*>/i,guard+'</head>'):guard+html):html;
     const rewritten=/<\/body\s*>/i.test(withGuard)?withGuard.replace(/<\/body\s*>/i,tag+'</body>'):withGuard+tag;
