@@ -23,6 +23,9 @@ main{padding:32px 0 64px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:
 .note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.footer{padding:22px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .overlay{position:fixed;inset:0;background:#07101c99;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.overlay.open{display:flex}.modal{width:min(420px,100%);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 24px 80px #0004}.modal h2{margin:0 0 8px}.modal p{color:var(--muted);font-size:13px;line-height:1.6}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:13px;font-weight:700}.field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);outline-color:var(--accent)}.modal-actions{display:flex;gap:9px;margin-top:18px}.modal-actions button{flex:1}.primary{background:var(--accent);color:white;border-color:var(--accent)}.status{padding:11px;border-radius:10px;background:var(--accent-soft);color:var(--text);font-size:12px;line-height:1.5;margin-top:12px}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.newsgrid{grid-template-columns:1fr}.wrap{width:min(100% - 24px,560px)}main{padding-top:22px}.card{padding:18px}.hero{padding-top:14px}.stats{gap:7px}.stat{padding:10px 8px}.actions .loginbtn{padding:9px 11px}}
+
+/* Youth Brief standalone page: explicitly disable the global floating navigation. */
+#yd-floating-nav,[data-yd-global-nav],script[data-yd-global-nav] + nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 </head>
 <body>
