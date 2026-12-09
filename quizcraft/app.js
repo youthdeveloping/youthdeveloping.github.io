@@ -112,10 +112,11 @@ renderLibrary();
 renderEditor();
 async function createRoom(){try{if(!authToken){pendingMode="host";return openAuth("login");}quiz=readEditor();localStorage.setItem("quizcraft.quiz",JSON.stringify(quiz));myName=$("#host-name").value.trim()||currentUser?.nickname||"진행자";const r=await fetch(API+"/api/rooms",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+authToken},body:JSON.stringify({hostName:myName,quiz})});const d=await r.json();if(!r.ok)throw Error(d.error||"방 생성 실패");roomCode=d.code;hostToken=d.hostToken;role="host";$("#host-pin").textContent=roomCode;$("#host-room").classList.remove("hidden");$("#host-players").textContent="참가자를 기다리는 중...";connect();toast("게임방이 만들어졌어!")}catch(e){toast(e.message.includes("Failed to fetch")?"실시간 서버에 연결할 수 없어. 서버 설정을 확인해 줘.":e.message)}}
 $("#create-room").onclick=createRoom;
-function connect(){if(socket)socket.close();const url=API.replace(/^http/,"ws")+"/api/rooms/"+roomCode+"?role="+role+"&name="+encodeURIComponent(myName)+(role==="host"?"&token="+encodeURIComponent(hostToken):"");socket=new WebSocket(url);socket.onopen=()=>{$("#game-status").textContent="● 서버 연결됨"};socket.onmessage=e=>{const m=JSON.parse(e.data);handleMessage(m)};socket.onclose=()=>{$("#game-status").textContent="연결 종료"};socket.onerror=()=>toast("서버 연결 오류")}
+let joinPending=false;function joinFailed(message){if(!joinPending)return;joinPending=false;const b=$("#join-room");if(b){b.disabled=false;b.innerHTML="게임 입장하기 <b>→</b>"}toast(message);$("#game-status").textContent="입장 실패"}function connect(){if(socket)socket.close();const url=API.replace(/^http/,"ws")+"/api/rooms/"+roomCode+"?role="+role+"&name="+encodeURIComponent(myName)+(role==="host"?"&token="+encodeURIComponent(hostToken):"");socket=new WebSocket(url);socket.onopen=()=>{$("#game-status").textContent="● 서버 연결됨"};socket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}handleMessage(m)};socket.onclose=()=>{$("#game-status").textContent="연결 종료";if(role==="player")joinFailed("방에 입장하지 못했어. PIN이 맞는지, 진행자가 방을 열어 둔 상태인지 확인해 줘.")};socket.onerror=()=>{if(role==="player")joinFailed("실시간 서버 연결에 실패했어. 잠시 후 다시 시도해 줘.");else toast("서버 연결 오류")}}
 function send(type,data={}){if(!socket||socket.readyState!==1)return toast("서버 연결을 기다려 줘.");socket.send(JSON.stringify({type,...data}))}
 function handleMessage(m){
  if(m.type==="lobby"){
+   if(role==="player"&&joinPending){joinPending=false;const b=$("#join-room");if(b){b.disabled=false;b.innerHTML="게임 입장하기 <b>→</b>"}}
   if(role==="host"){$("#host-player-count").textContent=m.players.length+"명 참가 중";$("#host-players").textContent=m.players.length?m.players.map(p=>"👤 "+p.name).join("  ·  "):"아직 참가자가 없어. 친구들을 초대해 봐!";$("#start-game").disabled=m.players.length===0;$("#start-game").textContent=m.players.length?"게임 시작하기 ("+m.players.length+"명)":"참가자 기다리는 중..."}
   else renderLobby(m);
  }
@@ -184,7 +185,7 @@ function renderFinal(m){launchConfetti();playTone(880,.18);setTimeout(()=>playTo
 
 $("#start-game").onclick=()=>send("start");$("#close-room").onclick=()=>{if(socket)socket.close();$("#host-room").classList.add("hidden");role=null;toast("방 연결을 종료했어.")};
 const invitedPin=new URLSearchParams(location.search).get("pin");if(invitedPin&&/^\d{6}$/.test(invitedPin))$("#join-pin").value=invitedPin;
-$("#join-room").onclick=()=>{roomCode=$("#join-pin").value.replace(/\D/g,"");myName=$("#player-name").value.trim()||"";if(roomCode.length!==6)return toast("6자리 PIN을 입력해 줘.");if(myName.length<2)return toast("닉네임을 2글자 이상 입력해 줘.");role="player";connect();showGame();$("#game-content").innerHTML='<div class="result-state"><h2>입장하는 중...</h2></div>'};
+$("#join-room").onclick=()=>{if(joinPending)return;roomCode=$("#join-pin").value.replace(/\D/g,"");myName=$("#player-name").value.trim()||"";if(roomCode.length!==6)return toast("6자리 PIN을 입력해 줘.");if(myName.length<2)return toast("닉네임을 2글자 이상 입력해 줘.");role="player";joinPending=true;const b=$("#join-room");b.disabled=true;b.textContent="입장 연결 중...";$("#game-status").textContent="서버 연결 중...";connect()};
 $("#leave-game").onclick=()=>{if(socket)socket.close();location.reload()};
 
 /* - by ChatGPT Ai: QuizCraft account lifecycle and role-first navigation */
