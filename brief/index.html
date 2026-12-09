@@ -42,6 +42,21 @@ main{padding:32px 0 64px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:
 <div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="modal"><h2 id="authTitle">Youth Brief 로그인</h2><p>계정 로그인 화면이야. 안전한 계정 인증 서버를 연결한 뒤 실제 가입과 로그인을 활성화할게.</p><div class="field"><label for="email">이메일</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" placeholder="비밀번호"></div><div class="status" id="authStatus">아직 인증 서버가 연결되지 않았어. 지금 입력한 정보는 전송하거나 저장하지 않아.</div><div class="modal-actions"><button class="secondary" id="closeAuth">닫기</button><button class="primary" id="authSubmit">로그인 준비 확인</button></div></div></div>
 <script>
 (()=>{'use strict';
+// Youth Brief is a focused standalone experience: hide the site's persistent global bottom dock.
+function removeGlobalDock(){
+  const labels=['YouthCraft','웹 도구','서버 도구','더보기'];
+  const candidates=[...document.querySelectorAll('nav,aside,div')].filter(el=>{
+    if(!el.isConnected) return false;
+    const txt=(el.innerText||'').replace(/\\s+/g,' ');
+    if(!labels.every(label=>txt.includes(label))) return false;
+    const s=getComputedStyle(el),r=el.getBoundingClientRect();
+    return (s.position==='fixed'||s.position==='sticky') && r.bottom>=innerHeight-8 && r.height>35 && r.height<220;
+  }).sort((a,b)=>a.getBoundingClientRect().height-b.getBoundingClientRect().height);
+  if(candidates[0]) candidates[0].remove();
+}
+removeGlobalDock();
+new MutationObserver(removeGlobalDock).observe(document.documentElement,{childList:true,subtree:true});
+
 const root=document.documentElement;
 const themeBtn=document.getElementById('themeBtn');
 const overlay=document.getElementById('authOverlay');
