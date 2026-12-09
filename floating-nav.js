@@ -1,4 +1,5 @@
 (() => {
+  if (window.__YD_ACCOUNT_SUSPENDED) return;
   if ('serviceWorker' in navigator && !window.__YD_NAV_SW_REGISTERED) {
     window.__YD_NAV_SW_REGISTERED = true;
     navigator.serviceWorker.register('/yd-global-nav-sw.js?v=7', { scope: '/', updateViaCache: 'none' }).catch(() => {});
