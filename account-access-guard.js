@@ -1,0 +1,13 @@
+(()=>{'use strict';
+const API='https://web.youthdeveloper-github.workers.dev/api/chat';
+const path=location.pathname;
+const isAccount=path==='/account/'||path==='/account/index.html';
+let token='';try{token=localStorage.getItem('yd_chat_token')||''}catch{}
+if(!token)return;
+const hideNav=()=>{document.getElementById('yd-floating-nav')?.remove();document.getElementById('yd-floating-nav-style')?.remove();document.body.style.paddingBottom='0';};
+fetch(API+'/me',{headers:{Authorization:'Bearer '+token},cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
+ const user=data?.user;if(!user?.suspended)return;
+ if(isAccount){hideNav();document.documentElement.classList.add('yd-account-restricted');return;}
+ location.replace('/account/?restricted=1');
+}).catch(()=>{});
+})();
