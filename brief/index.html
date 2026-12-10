@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f7fb">
 <meta name="description" content="Youth Brief — 오늘의 뉴스, 날씨, 일정과 하루 요약을 한곳에서.">
 <title>Youth Brief — 오늘을 브리핑하다</title>
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest?v=10">
 <link rel="icon" href="./icon.svg?v=2" type="image/svg+xml">
 <link rel="shortcut icon" href="./icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg?v=2">
@@ -112,7 +112,7 @@ try{const profile=JSON.parse(localStorage.getItem('youthbrief-profile')||'null')
 })();
 
 // Youth Brief install support and offline app shell.
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA service worker:',err)));}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=10').catch(err=>console.warn('PWA service worker:',err)));}
 let youthBriefInstallPrompt=null;const youthBriefInstallBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();youthBriefInstallPrompt=event;youthBriefInstallBtn.textContent='⬇️ 앱 설치';});youthBriefInstallBtn.addEventListener('click',async()=>{if(youthBriefInstallPrompt){youthBriefInstallPrompt.prompt();const choice=await youthBriefInstallPrompt.userChoice;youthBriefInstallPrompt=null;if(choice?.outcome==='accepted')youthBriefInstallBtn.textContent='설치 요청 완료';return;}const isSamsungBrowser=/SamsungBrowser/i.test(navigator.userAgent);const steps=isSamsungBrowser?'삼성 인터넷 오른쪽 아래 메뉴(≡)를 열고 “현재 페이지 추가” 또는 “페이지 추가” → “홈 화면”을 선택해 줘.':'브라우저 메뉴(⋮ 또는 ≡)를 열고 “앱 설치” 또는 “홈 화면에 추가”를 선택해 줘.';alert('Youth Brief 설치 방법\\n\\n1. '+steps+'\\n2. 추가/설치를 눌러 완료해.\\n\\n설치 메뉴가 보이지 않으면 페이지를 새로고침한 뒤 다시 확인해 줘.');});window.addEventListener('appinstalled',()=>{youthBriefInstallBtn.textContent='✅ 설치됨';});
 </script>
 </body></html>
