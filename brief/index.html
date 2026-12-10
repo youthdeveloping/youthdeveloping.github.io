@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f7fb">
 <meta name="description" content="Youth Brief — 오늘의 뉴스, 날씨, 일정과 하루 요약을 한곳에서.">
 <title>Youth Brief — 오늘을 브리핑하다</title>
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest">\n<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="./icon.svg">
 <style>
 :root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--surface2:#edf1f7;--text:#172033;--muted:#69758a;--line:#e2e7ef;--accent:#4769df;--accent-soft:#e9edff;--shadow:0 12px 34px #1b2b4a0c}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d1119;--surface:#151c28;--surface2:#1c2635;--text:#edf2fb;--muted:#9ba8bc;--line:#293447;--accent:#91a7ff;--accent-soft:#263354;--shadow:0 14px 38px #0004}
@@ -32,7 +32,7 @@ main{padding:32px 0 64px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:
 </head>
 <body>
 <div class="wrap">
-<header><a class="brand" href="./" aria-label="Youth Brief 홈"><span class="logo">Y</span><span>Youth Brief</span></a><div class="actions"><button class="iconbtn" id="themeBtn" aria-label="테마 전환" title="테마 전환">☀️</button><button class="loginbtn" id="loginBtn">로그인</button></div></header>
+<header><a class="brand" href="./" aria-label="Youth Brief 홈"><span class="logo">Y</span><span>Youth Brief</span></a><div class="actions"><button class="secondary" id="installBtn" type="button" hidden>⬇️ 앱 설치</button><button class="iconbtn" id="themeBtn" aria-label="테마 전환" title="테마 전환">☀️</button><button class="loginbtn" id="loginBtn">로그인</button></div></header>
 <main>
 <section class="hero"><div class="eyebrow">YOUR DAILY DASHBOARD</div><div class="date" id="today"></div><h1 id="greeting">좋은 아침이야.</h1><p>오늘 꼭 알아야 할 소식과 일정을 한곳에서 확인해 봐.<br>너의 하루를 가볍게 시작하는 개인 브리핑이야.</p></section>
 <div class="grid">
@@ -105,5 +105,9 @@ passwordInput.addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
 try{const profile=JSON.parse(localStorage.getItem('youthbrief-profile')||'null');if(profile&&profile.displayName){applyProfile(profile);document.getElementById('loginBtn').textContent='로그아웃';}}catch(e){}
 (async()=>{try{const token=localStorage.getItem('yd_chat_token');if(!token)return;const r=await fetch(API+'/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok){signOut();return;}const d=await r.json();if(d.user){const profile=d.user;applyProfile(profile);try{localStorage.setItem('youthbrief-profile',JSON.stringify(profile))}catch(e){}document.getElementById('loginBtn').textContent='로그아웃';}}catch(e){}})();
 })();
+
+// Youth Brief install support and offline app shell.
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA service worker:',err)));}
+let youthBriefInstallPrompt=null;const youthBriefInstallBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();youthBriefInstallPrompt=event;youthBriefInstallBtn.hidden=false;});youthBriefInstallBtn.addEventListener('click',async()=>{if(!youthBriefInstallPrompt){alert('브라우저 메뉴에서 “앱 설치” 또는 “홈 화면에 추가”를 선택해 줘.');return;}youthBriefInstallPrompt.prompt();await youthBriefInstallPrompt.userChoice;youthBriefInstallPrompt=null;youthBriefInstallBtn.hidden=true;});window.addEventListener('appinstalled',()=>{youthBriefInstallBtn.hidden=true;youthBriefInstallPrompt=null;});
 </script>
 </body></html>
