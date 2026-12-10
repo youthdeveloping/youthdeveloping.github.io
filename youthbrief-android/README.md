@@ -1,6 +1,6 @@
 # Youth Brief Android
 
-Android app shell for the Youth Brief dashboard.
+Android app shell for the Youth Brief dashboard.\n\nBuild workflow: `.github/workflows/build-youth-brief-android.yml`.
 
 - Application ID: `io.github.youthdeveloping.youthbrief`
 - Minimum Android: 6.0 (API 23)
