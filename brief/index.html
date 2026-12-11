@@ -258,6 +258,79 @@ requestAnimationFrame(()=>requestAnimationFrame(playBriefIntro));
 
 })();
 
-// Youth Brief offline app shell.\nif('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=12').catch(err=>console.warn('PWA service worker:',err)));}
+// Youth Brief offline app shell.
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=12').catch(err=>console.warn('PWA service worker:',err)));}
+</script>
+
+<script>
+/* Youth Brief intro fallback — by ChatGPT Ai
+   Runs independently from the dashboard script so one feature error cannot skip the intro. */
+(function () {
+  function playYouthBriefIntro() {
+    if (document.documentElement.dataset.briefIntroPlayed === 'true') return;
+    const hero = document.querySelector('.hero');
+    const greeting = document.getElementById('greeting');
+    if (!hero || !greeting || typeof Element.prototype.animate !== 'function') return;
+    document.documentElement.dataset.briefIntroPlayed = 'true';
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reduced ? 180 : 460;
+    const letterStep = reduced ? 14 : 46;
+    const cardStep = reduced ? 24 : 105;
+
+    const introLines = [
+      hero.querySelector('.eyebrow'),
+      document.getElementById('today'),
+      hero.querySelector('p')
+    ].filter(Boolean);
+    introLines.forEach((el, i) => {
+      el.getAnimations().forEach(animation => animation.cancel());
+      el.animate(
+        reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: 'translateY(13px)', filter: 'blur(3px)' },
+             { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }],
+        { duration: reduced ? 160 : 520, delay: i * (reduced ? 30 : 120), easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' }
+      );
+    });
+
+    let label = greeting.getAttribute('aria-label') || greeting.textContent || '';
+    label = label.trim();
+    greeting.setAttribute('aria-label', label);
+    const chars = [...label];
+    greeting.replaceChildren();
+    chars.forEach((character, i) => {
+      const span = document.createElement('span');
+      span.textContent = character === ' ' ? '\u00a0' : character;
+      span.style.display = 'inline-block';
+      span.style.whiteSpace = 'pre';
+      greeting.appendChild(span);
+      span.animate(
+        reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: 'translate3d(0,.42em,0) rotateX(-32deg)', filter: 'blur(4px)' },
+             { opacity: 1, transform: 'translate3d(0,0,0) rotateX(0)', filter: 'blur(0)' }],
+        { duration, delay: i * letterStep, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' }
+      );
+    });
+
+    document.querySelectorAll('.grid > .card').forEach((card, i) => {
+      card.getAnimations().forEach(animation => animation.cancel());
+      card.animate(
+        reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: 'translate3d(0,20px,0) scale(.985)', filter: 'blur(4px)' },
+             { opacity: 1, transform: 'translate3d(0,0,0) scale(1)', filter: 'blur(0)' }],
+        { duration: reduced ? 180 : 620, delay: (reduced ? 80 : 560) + i * cardStep, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' }
+      );
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => setTimeout(playYouthBriefIntro, 60)), { once: true });
+  } else {
+    requestAnimationFrame(() => setTimeout(playYouthBriefIntro, 60));
+  }
+})();
 </script>
 </body></html>
