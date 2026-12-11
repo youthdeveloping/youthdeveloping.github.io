@@ -16,7 +16,7 @@
 .workspace{flex:1;grid-template-columns:310px minmax(0,1fr);border-radius:10px}
 .sidebar{background:#101a2a}
 .profile-panel{min-height:92px;padding:16px 13px}
-.profile-panel .avatar{width:46px;height:46px}.profile-actions{display:flex;gap:5px}.profile-actions .btn{width:32px;height:32px;border-radius:8px;font-size:13px}
+.profile-panel .avatar{width:46px;height:46px}.profile-actions{display:flex;gap:5px}.notify-count{position:absolute;transform:translate(8px,-9px);background:#ff647d;color:#fff;border-radius:9px;padding:1px 4px;font-size:9px}.profile-actions label{display:grid;place-items:center;cursor:pointer}.profile-actions .btn{width:32px;height:32px;border-radius:8px;font-size:13px}
 .profile-copy strong{font-size:14px}
 .side-head{padding:15px 13px 13px}
 .side-title h1{font-size:17px}
@@ -43,6 +43,8 @@
   <div class="avatar me" id="myAvatar">?</div>
   <div class="profile-copy"><strong id="sideName">내 프로필</strong><span>● 온라인</span><div class="profile-tag">YOUTH TALK / USER</div></div>
   <div class="profile-actions">
+    <label class="btn ghost icon" title="프로필 사진 변경" aria-label="프로필 사진 변경">▧<input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+    <button class="btn ghost icon" id="notifyButton" type="button" title="알림" aria-label="알림">♧<span id="notifyCount" class="notify-count"></span></button>
     <button class="btn ghost icon" id="profileButton" type="button" title="프로필 설정" aria-label="프로필 설정">⚙</button>
     <a class="btn ghost icon" href="./chat-admin.html" title="관리자" aria-label="관리자">⌘</a>
     <button class="btn ghost icon" id="logout" type="button" title="로그아웃" aria-label="로그아웃">↪</button>
@@ -112,12 +114,12 @@ async function loadGroupMessages(scroll=false){if(!activeGroup)return;const r=aw
 $('#friendsButton').onclick=loadFriends;$('#requestsButton').onclick=loadRequests;$('#createGroupButton').onclick=createGroup;$('#createGroupMain').onclick=createGroup;
 $('#chatMembers').onclick=async()=>{if(!activeGroup)return;const add=prompt('초대할 회원의 닉네임을 입력해 줘.');if(!add)return;try{const r=await api('/users?q='+encodeURIComponent(add));const p=(r.users||[]).find(x=>x.nickname===add);if(!p){toast('회원을 찾을 수 없어.');return;}await api('/groups/'+encodeURIComponent(activeGroup)+'/members','POST',{userId:p.id});toast(p.nickname+'님을 초대했어!');}catch(e){toast(e.message);}};
 
-$('#profileButton').onclick=async()=>{if(!me)return;const nickname=prompt('변경할 닉네임을 입력해 줘.',me.nickname);if(!nickname||nickname===me.nickname)return;try{await api('/profile','PATCH',{nickname});me.nickname=nickname;$('#sideName').textContent=nickname;$('#myAvatar').textContent=nickname.slice(0,1);toast('프로필을 저장했어!');}catch(e){toast(e.message);}};
+async function refreshNotifications(){try{const r=await api('/notifications');const n=Number(r.unread||0);$('#notifyCount').textContent=n?String(n>9?'9+':n):'';}catch{}}$('#notifyButton').onclick=async()=>{try{const r=await api('/notifications'),items=r.notifications||[];if(!items.length){toast('새 알림이 없어.');return;}const text=items.slice(0,10).map((x,i)=>(i+1)+'. '+x.title+' — '+x.message).join('\n');alert(text);for(const x of items.filter(v=>!v.readAt))await api('/notifications/'+encodeURIComponent(x.id),'PATCH');await refreshNotifications();}catch(e){toast(e.message);}};$('#avatarInput').onchange=async()=>{const f=$('#avatarInput').files[0];if(!f)return;if(f.size>70*1024){toast('프로필 이미지는 70KB 이하로 선택해 줘.');return;}const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('이미지를 읽지 못했어.'));r.readAsDataURL(f)});try{await api('/profile','PATCH',{avatar:data});$('#myAvatar').style.backgroundImage='url('+JSON.stringify(data)+')';$('#myAvatar').textContent='';toast('프로필 사진을 바꿨어!');}catch(e){toast(e.message);}};$('#profileButton').onclick=async()=>{if(!me)return;const nickname=prompt('변경할 닉네임을 입력해 줘.',me.nickname);if(!nickname||nickname===me.nickname)return;try{await api('/profile','PATCH',{nickname});me.nickname=nickname;$('#sideName').textContent=nickname;$('#myAvatar').textContent=nickname.slice(0,1);toast('프로필을 저장했어!');}catch(e){toast(e.message);}};
 $('#directTab').onclick=()=>{setChatTab('direct');activeGroup=null;loadConversations();};$('#groupTab').onclick=()=>{setChatTab('group');loadGroups();};$('#groupBack').onclick=()=>$('#layout').classList.remove('chat-open');$('#profileButton').onclick=()=>toast('프로필 설정은 다음 단계에서 추가할게.');
 
-async function start(){if(!token){showAuth();return;}try{const result=await api('/me');me=result.user;showApp();await loadConversations();}catch{logout();}}
+async function start(){if(!token){showAuth();return;}try{const result=await api('/me');me=result.user;showApp();if(me.avatar){$('#myAvatar').style.backgroundImage='url('+JSON.stringify(me.avatar)+')';$('#myAvatar').textContent='';}await loadConversations();await refreshNotifications();}catch{logout();}}
 start();
-setInterval(async()=>{if(!token||!me||polling)return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){if(/로그인|인증/.test(error.message))logout();}finally{polling=false;}},2200);
+setInterval(async()=>{if(!token||!me||polling)return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){if(/로그인|인증/.test(error.message))logout();}finally{polling=false;}},2200);setInterval(refreshNotifications,12000);
 })();
 </script>
 </body></html>
