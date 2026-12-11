@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
@@ -27,8 +28,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         locationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-            val granted = grants.values.any { it }
-            geoCallback?.invoke(geoOrigin, granted, false)
+            val granted = hasLocationPermission() || grants.values.any { it }
+            val origin = geoOrigin
+            if (granted && origin != null) {
+                GeolocationPermissions.getInstance().allow(origin)
+            }
+            geoCallback?.invoke(origin, granted, false)
             geoCallback = null
             geoOrigin = null
         }
@@ -58,16 +63,21 @@ class MainActivity : ComponentActivity() {
         }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
-                if (origin != "https://youthdeveloping.github.io") {
+                val uri = Uri.parse(origin)
+                val trustedOrigin = uri.scheme == "https" && uri.host == "youthdeveloping.github.io"
+                if (!trustedOrigin) {
                     callback.invoke(origin, false, false)
                     return
                 }
                 if (hasLocationPermission()) {
+                    GeolocationPermissions.getInstance().allow(origin)
                     callback.invoke(origin, true, false)
                 } else {
                     geoOrigin = origin
                     geoCallback = callback
-                    locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    locationPermissionLauncher.launch(
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                    )
                 }
             }
         }
