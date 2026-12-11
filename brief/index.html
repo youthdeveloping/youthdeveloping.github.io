@@ -89,12 +89,14 @@ main{padding:26px 0 54px}.hero{padding:28px 4px 30px}.eyebrow{font-size:11px;let
 /* Daily Brief cards — by ChatGPT Ai */
 .brief-item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}.brief-item:last-child{border:0}.brief-item .brief-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);margin-top:6px;flex:none}.brief-item>div{min-width:0;flex:1}.brief-item b{display:block;font-size:14px}.brief-item small{display:block;color:var(--muted);margin-top:4px;line-height:1.5}.brief-delete{border:0;border-radius:10px;padding:7px 9px;background:var(--accent-soft);color:var(--text)}.goal-check{width:20px;height:20px;accent-color:var(--accent);flex:none;margin-top:2px}.goal-done b{text-decoration:line-through;opacity:.55}.dday-number{font-size:22px;font-weight:850;color:var(--accent);white-space:nowrap}.recommend-card{background:rgba(255,255,255,.4);border-radius:16px;padding:16px}.recommend-card b{display:block;margin-bottom:6px}.recommend-card p{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
  .optional-card[hidden]{display:none!important}.card-toggle{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:13px;background:var(--surface2);font-weight:700}.card-toggle input{width:20px;height:20px;accent-color:var(--accent)}.card select{padding:10px;border-radius:10px;background:var(--surface);color:var(--text);border:1px solid var(--line)}.breath-active{font-size:20px!important;color:var(--accent)!important;font-weight:800}@media(max-width:520px){#cardToggles{grid-template-columns:1fr}}\n
-/* by ChatGPT Ai — Youth Brief intro motion */
-@keyframes briefIntroRise{from{opacity:0;transform:translate3d(0,18px,0);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
-@keyframes briefIntroLetter{from{opacity:0;transform:translate3d(0,.42em,0) rotateX(-35deg);filter:blur(4px)}to{opacity:1;transform:translate3d(0,0,0) rotateX(0);filter:blur(0)}}
-.hero .intro-line{opacity:0;animation:briefIntroRise .72s cubic-bezier(.2,.75,.25,1) forwards}
-.hero #greeting .intro-char{display:inline-block;opacity:0;animation:briefIntroLetter .48s cubic-bezier(.2,.75,.25,1) forwards;animation-delay:var(--letter-delay,0ms);transform-origin:50% 100%}
-.grid>.card.intro-card{opacity:0;animation:briefIntroRise .68s cubic-bezier(.2,.75,.25,1) forwards;animation-delay:var(--card-delay,0ms)}
+/* by ChatGPT Ai — Youth Brief intro motion (fail-safe: content stays visible) */
+@keyframes briefIntroRise{from{opacity:.01;transform:translate3d(0,18px,0);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes briefIntroLetter{from{opacity:.01;transform:translate3d(0,.42em,0) rotateX(-35deg);filter:blur(4px)}to{opacity:1;transform:translate3d(0,0,0) rotateX(0);filter:blur(0)}}
+.hero .intro-line{animation:briefIntroRise .72s cubic-bezier(.2,.75,.25,1) both}
+.hero #greeting .intro-char{display:inline-block;animation:briefIntroLetter .48s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--letter-delay,0ms);transform-origin:50% 100%}
+.grid>.card.intro-card{animation:briefIntroRise .68s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--card-delay,0ms)}
+/* Animation failure or delayed script must never leave dashboard content invisible. */
+.hero .intro-line,.hero #greeting .intro-char,.grid>.card.intro-card{visibility:visible}
 @media(prefers-reduced-motion:reduce){.hero .intro-line,.hero #greeting .intro-char,.grid>.card.intro-card{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 
 </style>
