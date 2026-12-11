@@ -16,7 +16,7 @@
 .workspace{flex:1;grid-template-columns:310px minmax(0,1fr);border-radius:10px}
 .sidebar{background:#101a2a}
 .profile-panel{min-height:92px;padding:16px 13px}
-.profile-panel .avatar{width:46px;height:46px}
+.profile-panel .avatar{width:46px;height:46px}.profile-actions{display:flex;gap:5px}.profile-actions .btn{width:32px;height:32px;border-radius:8px;font-size:13px}
 .profile-copy strong{font-size:14px}
 .side-head{padding:15px 13px 13px}
 .side-title h1{font-size:17px}
@@ -34,7 +34,7 @@
 <div class="shell">
 <header class="topbar">
 <a class="brand" href="/"><span class="brand-mark">✦</span><span>YouthTalk<small>YOUTHDEVELOPER MESSENGER</small></span></a>
-<div class="top-actions"><span class="muted tiny" id="myName"></span><a class="btn ghost" href="./chat-admin.html" style="font-size:11px;padding:9px 11px">관리자</a><button class="btn ghost" id="logout" style="font-size:11px;padding:9px 11px">로그아웃</button></div>
+<div class="top-actions"><span class="muted tiny" id="myName"></span><a class="btn ghost" href="./chat-admin.html" style="font-size:11px;padding:9px 11px">관리자</a><button class="btn ghost" id="logoutTopbar" style="font-size:11px;padding:9px 11px">로그아웃</button></div>
 </header>
 <div id="alert" aria-live="polite"></div>
 <div class="workspace" id="layout">
@@ -42,8 +42,11 @@
 <div class="profile-panel">
   <div class="avatar me" id="myAvatar">?</div>
   <div class="profile-copy"><strong id="sideName">내 프로필</strong><span>● 온라인</span><div class="profile-tag">YOUTH TALK / USER</div></div>
-  <button class="btn ghost icon" id="profileButton" type="button" title="프로필 설정" aria-label="프로필 설정">⚙</button>
-  <button class="btn ghost icon" id="refresh" type="button" title="새로고침" aria-label="새로고침">↻</button>
+  <div class="profile-actions">
+    <button class="btn ghost icon" id="profileButton" type="button" title="프로필 설정" aria-label="프로필 설정">⚙</button>
+    <a class="btn ghost icon" href="./chat-admin.html" title="관리자" aria-label="관리자">⌘</a>
+    <button class="btn ghost icon" id="logout" type="button" title="로그아웃" aria-label="로그아웃">↪</button>
+  </div>
 </div>
 <div class="side-head"><div class="side-title"><h1>메시지</h1><span class="tiny muted"><i class="online-dot"></i>연결 준비</span></div><form class="search" id="searchForm"><input class="field" id="searchQuery" placeholder="닉네임으로 사람 찾기" maxlength="20" autocomplete="off" required><button class="btn">찾기</button></form></div>
 <div class="list-label" id="listLabel">최근 대화</div><div class="people" id="people"><div class="empty">로그인하면 대화 목록이 여기에 표시돼.</div></div>
