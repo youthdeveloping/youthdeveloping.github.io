@@ -1,4 +1,4 @@
-const CACHE='youth-brief-shell-v10';
+const CACHE='youth-brief-shell-v11';
 const SHELL=['/brief/','/brief/index.html','/brief/manifest.webmanifest','/brief/icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
