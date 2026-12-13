@@ -36,12 +36,12 @@
 .profile-copy strong{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-copy>span{display:block;white-space:nowrap;word-break:keep-all;line-height:1.5}
 .profile-tag{display:block;white-space:nowrap;word-break:keep-all;overflow:visible;font-size:10px;letter-spacing:.02em;line-height:1.4}
-.profile-actions{grid-area:actions;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%;min-width:0}
+.profile-actions{grid-area:actions;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;min-width:0}
 .profile-actions .btn{width:100%;min-width:0;height:34px;padding:0;font-size:14px}
 .search{align-items:stretch;min-width:0}
 .search .field{flex:1 1 auto;min-width:0}
 .search .btn{flex:0 0 54px;min-width:54px;padding:0 8px;white-space:nowrap;word-break:keep-all;writing-mode:horizontal-tb}
-@media(max-width:760px){.profile-panel{grid-template-columns:42px minmax(0,1fr);padding:12px;row-gap:9px}.profile-panel>.avatar{width:42px;height:42px}.profile-actions{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.profile-actions .btn{height:33px}.profile-tag{font-size:9px}}
+@media(max-width:760px){.profile-panel{grid-template-columns:42px minmax(0,1fr);padding:12px;row-gap:9px}.profile-panel>.avatar{width:42px;height:42px}.profile-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.profile-actions .btn{height:33px}.profile-tag{font-size:9px}}
 
 /* Composer controls: vertically center attachment and send controls; prevent send label wrapping. */
 .composer{display:flex;align-items:center;gap:10px;min-width:0}
@@ -63,13 +63,11 @@
 <div class="profile-panel">
   <div class="avatar me" id="myAvatar">?</div>
   <div class="profile-copy"><strong id="sideName">내 프로필</strong><span>● 온라인</span><div class="profile-tag">YOUTH TALK / USER</div></div>
-  <div class="profile-actions">
-    <label class="btn ghost icon" title="프로필 사진 변경" aria-label="프로필 사진 변경">▧<input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
-    <button class="btn ghost icon" id="notifyButton" type="button" title="알림" aria-label="알림">♧<span id="notifyCount" class="notify-count"></span></button>
-    <button class="btn ghost icon" id="profileButton" type="button" title="프로필 설정" aria-label="프로필 설정">⚙</button>
-    <a class="btn ghost icon" href="./chat-admin.html" title="관리자" aria-label="관리자">⌘</a>
-    <button class="btn ghost icon" id="logout" type="button" title="로그아웃" aria-label="로그아웃">↪</button>
-    <button class="btn ghost icon" id="refresh" type="button" title="새로고침" aria-label="새로고침">↻</button>
+  <div class="profile-actions" aria-label="빠른 메뉴">
+    <button class="btn ghost icon" id="profileSearchButton" type="button" title="검색" aria-label="검색">⌕</button>
+    <button class="btn ghost icon" id="friendsQuickButton" type="button" title="친구 추가" aria-label="친구 추가">♙＋</button>
+    <button class="btn ghost icon" id="giftButton" type="button" title="선물하기" aria-label="선물하기">🎁</button>
+    <button class="btn ghost icon" id="profileButton" type="button" title="설정" aria-label="설정">⚙</button>
   </div>
 </div>
 <div class="side-head"><div class="side-title"><h1>메시지</h1><span class="tiny muted"><i class="online-dot"></i>연결 준비</span></div><form class="search" id="searchForm"><input class="field" id="searchQuery" placeholder="닉네임으로 사람 찾기" maxlength="20" autocomplete="off" required><button class="btn">찾기</button></form></div>
