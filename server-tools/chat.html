@@ -54,6 +54,21 @@
 .profile-actions .btn>span{font-size:15px;line-height:1}
 .profile-actions .btn>small{font-size:9px;font-weight:700;white-space:nowrap;word-break:keep-all;line-height:1.2}
 @media(max-width:760px){.profile-actions .btn{height:42px}.profile-actions .btn>small{font-size:9px}}
+
+.global-search{position:fixed;inset:0;z-index:40;background:#050a13d9;backdrop-filter:blur(9px);display:grid;place-items:start center;padding:7vh 18px 24px}
+.global-search-card{width:min(920px,100%);max-height:86vh;overflow:hidden;display:flex;flex-direction:column;background:#101a2a;border:1px solid #30415e;border-radius:18px;box-shadow:0 30px 100px #000a}
+.global-search-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px}
+.global-search-head strong{display:block;font-size:19px}.global-search-head span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.search-categories{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:0 20px 13px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.search-category{flex:none;border:1px solid #2b3b54;background:#17243a;color:#aebdd5;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:750;white-space:nowrap}
+.search-category.active{background:#718df5;border-color:#829eff;color:#081126}
+.global-search-form{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}.global-search-form>span{font-size:24px;color:#91a9ff}.global-search-form .field{height:48px}.global-search-form .btn{height:48px;min-width:76px}
+.global-search-status{padding:5px 22px 10px;color:#8fa1bd;font-size:11px}
+.global-search-results{overflow:auto;padding:0 14px 18px;min-height:120px}
+.global-result{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:11px;background:transparent;color:var(--text);text-align:left}
+.global-result:hover{background:#1b2b45}.global-result-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#203454;color:#cbd9ff;flex:none}
+.global-result-copy{min-width:0;flex:1}.global-result-copy strong{display:block;font-size:13px}.global-result-copy span{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.global-result-type{font-size:10px;color:#8fa5cf}
+@media(max-width:760px){.global-search{padding:10px}.global-search-card{max-height:94vh}.global-search-head{padding:15px}.search-categories{padding:0 14px 11px}.global-search-form{padding:12px}.global-search-status{padding:4px 14px 9px}}
 </style>
 </head>
 <body>
@@ -95,6 +110,17 @@
 </div>
 </div>
 <div class="auth-wrap" id="authWrap"><form class="auth-card" id="authForm"><div class="auth-kicker">YOUTHDEVELOPER · MESSENGER</div><h1 id="authTitle">다시 만나서 반가워!</h1><p id="authDesc">YouthTalk에 로그인하고 대화를 이어가 봐.</p><div id="authError" class="notice error hidden"></div><label for="authNickname">닉네임</label><input class="field" id="authNickname" maxlength="20" minlength="2" placeholder="2~20자 닉네임" autocomplete="username" required><label for="authPassword">비밀번호</label><input class="field" id="authPassword" type="password" minlength="8" maxlength="128" placeholder="8자 이상" autocomplete="current-password" required><button class="btn" id="authSubmit" type="button">로그인</button><button class="auth-switch" type="button" id="authSwitch">처음이야? 새 계정 만들기</button><div class="auth-foot">계정과 메시지는 기존 YouthDeveloper 서버에 저장돼. 비밀번호는 서버에서 PBKDF2 방식으로 해시 처리돼.</div></form></div>
+<section id="globalSearch" class="global-search hidden" aria-label="통합 검색">
+  <div class="global-search-card">
+    <div class="global-search-head"><div><strong>통합 검색</strong><span>친구, 대화, 메시지를 한곳에서 찾아봐.</span></div><button type="button" class="btn ghost icon" id="closeGlobalSearch" aria-label="검색 닫기">×</button></div>
+    <nav class="search-categories" id="searchCategories" aria-label="검색 범위">
+      <button type="button" class="search-category active" data-category="전체">전체</button><button type="button" class="search-category" data-category="친구">친구</button><button type="button" class="search-category" data-category="채팅방">채팅방</button><button type="button" class="search-category" data-category="메시지">메시지</button><button type="button" class="search-category" data-category="설정">설정</button><button type="button" class="search-category" data-category="프로필">프로필</button><button type="button" class="search-category" data-category="채널">채널</button><button type="button" class="search-category" data-category="예약">예약</button><button type="button" class="search-category" data-category="쇼핑">쇼핑</button><button type="button" class="search-category" data-category="주문하기">주문하기</button><button type="button" class="search-category" data-category="오픈채팅">오픈채팅</button><button type="button" class="search-category" data-category="이모티콘">이모티콘</button>
+    </nav>
+    <form id="globalSearchForm" class="global-search-form"><span>⌕</span><input id="globalSearchInput" class="field" type="search" placeholder="무엇이든 검색해 봐..." autocomplete="off"><button class="btn">검색</button></form>
+    <div class="global-search-status" id="globalSearchStatus">검색어를 입력하면 전체 결과를 찾아줄게.</div>
+    <div class="global-search-results" id="globalSearchResults"></div>
+  </div>
+</section>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (()=>{'use strict';
@@ -114,7 +140,7 @@ async function submitAuth(e){if(e)e.preventDefault();const btn=$('#authSubmit'),
 $('#authForm').addEventListener('submit',submitAuth);
 $('#authSubmit').addEventListener('click',submitAuth);
 function logout(){token='';me=null;current=null;lastMessageId='';localStorage.removeItem('yd_chat_token');$('#layout').classList.remove('chat-open');$('#chatArea').classList.add('hidden');$('#groupEmpty').classList.add('hidden');$('#welcome').classList.remove('hidden');showAuth();setMode('login');}
-$('#logout').onclick=logout;
+
 function personRow(person,last='',active=false){const name=person.nickname||'알 수 없는 사용자',unread=Number(person.unreadCount||0);return '<button class="person '+(active?'active':'')+'" data-user="'+esc(person.userId||person.id)+'"><span class="avatar">'+esc(name.slice(0,1).toUpperCase())+'</span><span class="person-copy"><div class="person-name">'+esc(name)+'</div><div class="person-last">'+esc(last||'대화를 시작해 봐')+'</div></span>'+(unread?'<b class="unread-pill">'+(unread>99?'99+':unread)+'</b>':'')+'<span class="person-add" data-add="'+esc(person.userId||person.id)+'" title="친구 추가">＋</span></button>';}
 async function loadConversations(){const result=await api('/conversations');if($('#directTab').classList.contains('active'))$('#listLabel').textContent='DIRECT MESSAGES';searchMode=false;const list=result.conversations||[];$('#people').innerHTML=list.length?list.map(c=>personRow(c,c.lastMessage,c.userId===current?.id)).join(''):'<div class="empty">아직 대화가 없어.<br>닉네임을 검색해서 첫 대화를 시작해 봐.</div>';bindPeople();}
 function bindPeople(){$('#people').querySelectorAll('[data-user]').forEach(button=>button.onclick=e=>{if(e.target.closest('[data-add]')){e.stopPropagation();addFriend(button.dataset.user);return;}openChat(button.dataset.user,button.querySelector('.person-name').textContent);});}
@@ -125,7 +151,7 @@ function renderMessages(messages){let previousDay='';return messages.map(message
 async function loadMessages(scroll=false){if(!current)return;const result=await api('/messages?with='+encodeURIComponent(current.id));const messages=result.messages||[],latest=messages.length?messages[messages.length-1].id:'';const changed=latest!==lastMessageId;lastMessageId=latest;$('#messages').innerHTML=messages.length?renderMessages(messages):'<div class="empty">아직 메시지가 없어.<br>첫 인사를 보내 봐 👋</div>';bindFileLinks();if(scroll||changed)$('#messages').scrollTop=$('#messages').scrollHeight;}
 $('#sendForm').onsubmit=async e=>{e.preventDefault();const input=$('#messageInput'),message=input.value.trim(),button=e.submitter||$('#sendForm button');if(!message&&!$('#fileInput').files[0])return;button.disabled=true;try{let attachment=null;const file=$('#fileInput').files[0];if(file){if(file.size>5*1024*1024)throw Error('파일은 5MB 이하로 올려 줘.');const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('파일을 읽지 못했어.'));reader.readAsDataURL(file)});const up=await api('/attachments','POST',{name:file.name,type:file.type,data});attachment=up.attachment;}if($('#sendForm').dataset.kind==='group'&&activeGroup)await api('/groups/'+encodeURIComponent(activeGroup)+'/messages','POST',{message,attachment});else if(current)await api('/messages','POST',{with:current.id,message,attachment});else return;input.value='';$('#fileInput').value='';if(activeGroup)await loadGroupMessages(true);else{await loadMessages(true);if(!searchMode)await loadConversations();}}catch(error){alertMsg(error.message,true);}finally{button.disabled=false;input.focus();}};
 $('#back').onclick=()=>$('#layout').classList.remove('chat-open');
-$('#refresh').onclick=()=>{if(current)loadMessages(true);else loadConversations();};
+
 function setChatTab(tab){const groups=tab==='group';if(groups)$('#layout').classList.add('chat-open');$('#directTab').classList.toggle('active',!groups);$('#groupTab').classList.toggle('active',groups);$('#directTab').setAttribute('aria-selected',String(!groups));$('#groupTab').setAttribute('aria-selected',String(groups));$('#chatArea').classList.add('hidden');$('#welcome').classList.toggle('hidden',groups||!!current);$('#groupEmpty').classList.toggle('hidden',!groups);$('#listLabel').textContent=groups?'GROUP CHATS':'DIRECT MESSAGES';if(!groups){if(current){$('#welcome').classList.add('hidden');$('#chatArea').classList.remove('hidden');}else $('#welcome').classList.remove('hidden');}}
 
 let activeGroup=null,groupPolling=false,notifiedIds=new Set();
@@ -139,10 +165,44 @@ async function loadGroupMessages(scroll=false){if(!activeGroup)return;const r=aw
 $('#friendsButton').onclick=loadFriends;$('#requestsButton').onclick=loadRequests;$('#createGroupButton').onclick=createGroup;$('#createGroupMain').onclick=createGroup;
 $('#chatMembers').onclick=async()=>{if(!activeGroup)return;const add=prompt('초대할 회원의 닉네임을 입력해 줘.');if(!add)return;try{const r=await api('/users?q='+encodeURIComponent(add));const p=(r.users||[]).find(x=>x.nickname===add);if(!p){toast('회원을 찾을 수 없어.');return;}await api('/groups/'+encodeURIComponent(activeGroup)+'/members','POST',{userId:p.id});toast(p.nickname+'님을 초대했어!');}catch(e){toast(e.message);}};
 
-async function refreshNotifications(){try{const r=await api('/notifications');const n=Number(r.unread||0);$('#notifyCount').textContent=n?String(n>9?'9+':n):'';}catch{}}$('#notifyButton').onclick=async()=>{try{const r=await api('/notifications'),items=r.notifications||[];if(!items.length){toast('새 알림이 없어.');return;}const text=items.slice(0,10).map((x,i)=>(i+1)+'. '+x.title+' — '+x.message).join('\n');alert(text);for(const x of items.filter(v=>!v.readAt))await api('/notifications/'+encodeURIComponent(x.id),'PATCH');await refreshNotifications();}catch(e){toast(e.message);}};$('#avatarInput').onchange=async()=>{const f=$('#avatarInput').files[0];if(!f)return;if(f.size>70*1024){toast('프로필 이미지는 70KB 이하로 선택해 줘.');return;}const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('이미지를 읽지 못했어.'));r.readAsDataURL(f)});try{await api('/profile','PATCH',{avatar:data});$('#myAvatar').style.backgroundImage='url('+JSON.stringify(data)+')';$('#myAvatar').textContent='';toast('프로필 사진을 바꿨어!');}catch(e){toast(e.message);}};$('#profileButton').onclick=async()=>{if(!me)return;const nickname=prompt('변경할 닉네임을 입력해 줘.',me.nickname);if(!nickname||nickname===me.nickname)return;try{await api('/profile','PATCH',{nickname});me.nickname=nickname;$('#sideName').textContent=nickname;$('#myAvatar').textContent=nickname.slice(0,1);toast('프로필을 저장했어!');}catch(e){toast(e.message);}};
-$('#directTab').onclick=()=>{setChatTab('direct');activeGroup=null;loadConversations();};$('#groupTab').onclick=()=>{setChatTab('group');loadGroups();};$('#groupBack').onclick=()=>$('#layout').classList.remove('chat-open');$('#profileButton').onclick=()=>toast('프로필 설정은 다음 단계에서 추가할게.');
+$('#profileButton').onclick=async()=>{if(!me)return;const nickname=prompt('변경할 닉네임을 입력해 줘.',me.nickname);if(!nickname||nickname===me.nickname)return;try{await api('/profile','PATCH',{nickname});me.nickname=nickname;$('#sideName').textContent=nickname;$('#myAvatar').textContent=nickname.slice(0,1);toast('프로필을 저장했어!');}catch(e){toast(e.message);}};
+$('#directTab').onclick=()=>{setChatTab('direct');activeGroup=null;loadConversations();};$('#groupTab').onclick=()=>{setChatTab('group');loadGroups();};$('#groupBack').onclick=()=>$('#layout').classList.remove('chat-open');
 
 async function start(){if(!token){showAuth();return;}try{const result=await api('/me');me=result.user;showApp();if(me.avatar){$('#myAvatar').style.backgroundImage='url('+JSON.stringify(me.avatar)+')';$('#myAvatar').textContent='';}await loadConversations();await refreshNotifications();}catch{logout();}}
+
+let searchCategory='전체',searchTimer=0;
+const searchCategories=['전체','친구','채팅방','메시지','설정','프로필','채널','예약','쇼핑','주문하기','오픈채팅','이모티콘'];
+function openGlobalSearch(){if(!me){toast('먼저 로그인해 줘.');return;}$('#globalSearch').classList.remove('hidden');$('#globalSearchInput').focus();}
+function closeGlobalSearch(){$('#globalSearch').classList.add('hidden');}
+function setSearchCategory(category){searchCategory=category;$('#searchCategories').querySelectorAll('[data-category]').forEach(b=>{const active=b.dataset.category===category;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});const q=$('#globalSearchInput').value.trim();if(q)runGlobalSearch(q);}
+function searchResult(type,title,detail,icon,action){return {type,title,detail,icon,action};}
+function renderGlobalSearchResults(items){$('#globalSearchResults').innerHTML=items.length?items.map((x,i)=>'<button type="button" class="global-result" data-result="'+i+'"><span class="global-result-icon">'+esc(x.icon)+'</span><span class="global-result-copy"><strong>'+esc(x.title)+'</strong><span>'+esc(x.detail)+'</span></span><span class="global-result-type">'+esc(x.type)+'</span></button>').join(''):'<div class="empty">검색 결과가 없어. 다른 검색어를 입력해 봐.</div>';$('#globalSearchResults').querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>{const item=items[Number(b.dataset.result)];if(item?.action)item.action();});}
+async function runGlobalSearch(query){
+  $('#globalSearchStatus').textContent='검색 중…';
+  const results=[];
+  try{
+    const tasks=[];
+    if(['전체','친구','프로필'].includes(searchCategory))tasks.push(api('/users?q='+encodeURIComponent(query)).then(r=>(r.users||[]).forEach(p=>results.push(searchResult('친구',p.nickname,'회원 프로필 · 친구 추가 또는 대화하기','♙',()=>{closeGlobalSearch();openChat(p.id||p.userId,p.nickname);})))));
+    if(['전체','친구'].includes(searchCategory))tasks.push(api('/friends').then(r=>(r.friends||[]).filter(p=>(p.nickname||'').toLowerCase().includes(query.toLowerCase())).forEach(p=>results.push(searchResult('친구',p.nickname,'내 친구','♙',()=>{closeGlobalSearch();openChat(p.id||p.userId,p.nickname);})))));
+    if(['전체','채팅방','메시지'].includes(searchCategory))tasks.push(api('/conversations').then(r=>(r.conversations||[]).forEach(p=>{if((p.nickname||'').toLowerCase().includes(query.toLowerCase()))results.push(searchResult('채팅방',p.nickname,p.lastMessage||'1:1 대화','▤',()=>{closeGlobalSearch();openChat(p.userId,p.nickname);}));})));
+    if(['전체','채팅방'].includes(searchCategory))tasks.push(api('/groups').then(r=>(r.groups||[]).filter(g=>(g.name||'').toLowerCase().includes(query.toLowerCase())).forEach(g=>results.push(searchResult('채팅방',g.name,(g.memberCount||0)+'명 · 그룹 채팅','⌘',()=>{closeGlobalSearch();openGroup(g.id,g.name);})))));
+    if(['전체','프로필','설정'].includes(searchCategory)&&me&&(me.nickname||'').toLowerCase().includes(query.toLowerCase()))results.push(searchResult('프로필',me.nickname,'내 YouthTalk 프로필','●',()=>{closeGlobalSearch();$('#profileButton').click();}));
+    await Promise.allSettled(tasks);
+    const unique=results.filter((x,i)=>results.findIndex(y=>y.type===x.type&&y.title===x.title&&y.detail===x.detail)===i);
+    $('#globalSearchStatus').textContent='검색어 “'+query+'” · '+unique.length+'개 결과';
+    renderGlobalSearchResults(unique);
+  }catch(error){$('#globalSearchStatus').textContent='검색에 실패했어: '+error.message;renderGlobalSearchResults([]);}
+}
+$('#profileSearchButton').onclick=openGlobalSearch;
+$('#closeGlobalSearch').onclick=closeGlobalSearch;
+$('#globalSearch').addEventListener('click',e=>{if(e.target===$('#globalSearch'))closeGlobalSearch();});
+$('#searchCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b)setSearchCategory(b.dataset.category);});
+$('#globalSearchForm').onsubmit=e=>{e.preventDefault();const q=$('#globalSearchInput').value.trim();if(q)runGlobalSearch(q);};
+$('#globalSearchInput').addEventListener('input',()=>{clearTimeout(searchTimer);const q=$('#globalSearchInput').value.trim();if(!q){$('#globalSearchStatus').textContent='검색어를 입력하면 전체 결과를 찾아줄게.';$('#globalSearchResults').innerHTML='';return;}searchTimer=setTimeout(()=>runGlobalSearch(q),250);});
+$('#friendsQuickButton').onclick=()=>{closeGlobalSearch();$('#searchQuery').focus();toast('닉네임을 검색해서 친구를 찾아봐.');};
+$('#giftButton').onclick=()=>toast('선물하기 기능은 아직 연결되지 않았어.');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGlobalSearch();});
+
 start();
 setInterval(async()=>{if(!token||!me||polling)return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){if(/로그인|인증/.test(error.message))logout();}finally{polling=false;}},2200);setInterval(refreshNotifications,12000);
 })();
