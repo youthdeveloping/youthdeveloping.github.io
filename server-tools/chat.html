@@ -109,6 +109,7 @@
 #installAppButton[hidden]{display:none!important}
 #installAppButton small{font-size:9px;line-height:1.1;margin:0;color:inherit}
 @media(max-width:760px){.profile-actions{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.auth-install{width:100%;margin:0 0 12px;height:42px}.auth-install[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -150,7 +151,7 @@
 </main>
 </div>
 </div>
-<div class="auth-wrap" id="authWrap"><form class="auth-card" id="authForm"><div class="auth-kicker">YOUTHDEVELOPER · MESSENGER</div><h1 id="authTitle">다시 만나서 반가워!</h1><p id="authDesc">YouthTalk에 로그인하고 대화를 이어가 봐.</p><div id="authError" class="notice error hidden"></div><label for="authNickname">닉네임</label><input class="field" id="authNickname" maxlength="20" minlength="2" placeholder="2~20자 닉네임" autocomplete="username" required><label for="authPassword">비밀번호</label><input class="field" id="authPassword" type="password" minlength="8" maxlength="128" placeholder="8자 이상" autocomplete="current-password" required><button class="btn" id="authSubmit" type="button">로그인</button><button class="auth-switch" type="button" id="authSwitch">처음이야? 새 계정 만들기</button><div class="friend-search-overlay hidden" id="friendSearchOverlay" role="dialog" aria-modal="true" aria-label="친구 추가"><section class="friend-search-card"><header class="friend-search-head"><div><strong>친구 추가</strong><span>닉네임으로 회원을 찾아 친구 요청을 보내 봐.</span></div><button type="button" class="btn ghost icon" id="closeFriendSearch" aria-label="닫기">×</button></header><form id="friendSearchForm" class="friend-search-form"><input class="field" id="friendSearchInput" maxlength="20" placeholder="친구 닉네임 검색" autocomplete="off" required><button class="btn" type="submit">검색</button></form><div id="friendSearchStatus" class="friend-search-status">친구의 닉네임을 입력해 줘.</div><div id="friendSearchResults" class="friend-search-results"></div></section></div>
+<div class="auth-wrap" id="authWrap"><form class="auth-card" id="authForm"><div class="auth-kicker">YOUTHDEVELOPER · MESSENGER</div><h1 id="authTitle">다시 만나서 반가워!</h1><p id="authDesc">YouthTalk에 로그인하고 대화를 이어가 봐.</p><button class="btn ghost auth-install" id="authInstallButton" type="button">⬇ 앱 설치</button><div id="authError" class="notice error hidden"></div><label for="authNickname">닉네임</label><input class="field" id="authNickname" maxlength="20" minlength="2" placeholder="2~20자 닉네임" autocomplete="username" required><label for="authPassword">비밀번호</label><input class="field" id="authPassword" type="password" minlength="8" maxlength="128" placeholder="8자 이상" autocomplete="current-password" required><button class="btn" id="authSubmit" type="button">로그인</button><button class="auth-switch" type="button" id="authSwitch">처음이야? 새 계정 만들기</button><div class="friend-search-overlay hidden" id="friendSearchOverlay" role="dialog" aria-modal="true" aria-label="친구 추가"><section class="friend-search-card"><header class="friend-search-head"><div><strong>친구 추가</strong><span>닉네임으로 회원을 찾아 친구 요청을 보내 봐.</span></div><button type="button" class="btn ghost icon" id="closeFriendSearch" aria-label="닫기">×</button></header><form id="friendSearchForm" class="friend-search-form"><input class="field" id="friendSearchInput" maxlength="20" placeholder="친구 닉네임 검색" autocomplete="off" required><button class="btn" type="submit">검색</button></form><div id="friendSearchStatus" class="friend-search-status">친구의 닉네임을 입력해 줘.</div><div id="friendSearchResults" class="friend-search-results"></div></section></div>
 <div class="auth-foot">계정과 메시지는 기존 YouthDeveloper 서버에 저장돼. 비밀번호는 서버에서 PBKDF2 방식으로 해시 처리돼.</div></form></div>
 <section id="globalSearch" class="global-search hidden" aria-label="통합 검색">
   <div class="global-search-card">
@@ -322,13 +323,16 @@ $('#giftButton').onclick=()=>toast('선물하기 기능은 아직 연결되지 �
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();closeFriendSearch();}});
 
 let youthTalkInstallPrompt=null;
-const youthTalkInstallButton=document.querySelector('#installAppButton');
+const youthTalkInstallButtons=[...document.querySelectorAll('#installAppButton,#authInstallButton')];
 function updateYouthTalkInstallButton(){
-  if(!youthTalkInstallButton)return;
   const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-  youthTalkInstallButton.hidden=installed;
-  youthTalkInstallButton.querySelector('small').textContent=youthTalkInstallPrompt?'앱 설치':'설치 안내';
-  youthTalkInstallButton.title=youthTalkInstallPrompt?'YouthTalk 앱 설치':'홈 화면에 추가 안내';
+  youthTalkInstallButtons.forEach(button=>{
+    button.hidden=installed;
+    const label=button.querySelector('small')||button;
+    if(button.id==='installAppButton')label.textContent=youthTalkInstallPrompt?'앱 설치':'설치 안내';
+    else button.textContent=youthTalkInstallPrompt?'⬇ 앱 설치':'⬇ 설치 안내';
+    button.title=youthTalkInstallPrompt?'YouthTalk 앱 설치':'홈 화면에 추가 안내';
+  });
 }
 window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
@@ -340,7 +344,7 @@ window.addEventListener('appinstalled',()=>{
   updateYouthTalkInstallButton();
   toast('YouthTalk 설치가 완료됐어!');
 });
-youthTalkInstallButton?.addEventListener('click',async()=>{
+async function installYouthTalkApp(){
   if(youthTalkInstallPrompt){
     youthTalkInstallPrompt.prompt();
     const choice=await youthTalkInstallPrompt.userChoice;
@@ -351,7 +355,8 @@ youthTalkInstallButton?.addEventListener('click',async()=>{
   }
   const isApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   toast(isApple?'Safari 공유 버튼을 누른 뒤 “홈 화면에 추가”를 선택해 줘.':'브라우저 메뉴(⋮)에서 “앱 설치” 또는 “홈 화면에 추가”를 선택해 줘.');
-});
+}
+youthTalkInstallButtons.forEach(button=>button.addEventListener('click',installYouthTalkApp));
 updateYouthTalkInstallButton();
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
@@ -360,7 +365,6 @@ if('serviceWorker' in navigator){
       .catch(error=>console.warn('YouthTalk PWA registration failed',error));
   });
 }
-
 start();
 setInterval(async()=>{if(!token||!me||polling)return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){if(/로그인|인증/.test(error.message))logout();}finally{polling=false;}},2200);setInterval(refreshNotifications,12000);
 })();
