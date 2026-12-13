@@ -102,6 +102,13 @@
 .all-settings-account{padding:13px 12px 14px;border-bottom:1px solid #2a3850;margin-bottom:10px}.all-settings-account-title{font-size:13px;font-weight:850;color:#f0f4ff;margin-bottom:12px}.all-settings-account-email{display:flex;align-items:center;gap:12px}.all-settings-account-email>span:first-child{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#203454;font-size:16px}.all-settings-account-email>span:last-child{display:flex;flex-direction:column;gap:4px}.all-settings-account-email b{font-size:12px;color:#e2eaff}
 .all-settings-group{border-top:1px solid #2a3850;border-bottom:1px solid #2a3850;margin:10px 0;background:#111d2d;border-radius:12px;overflow:hidden}.all-settings-row{width:100%;min-height:48px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;border-bottom:1px solid #24334a;background:transparent;color:#e5ecfa;text-align:left}.all-settings-row:last-child{border-bottom:0}.all-settings-row b,.all-settings-app-row b{font-size:13px;font-weight:650;flex:1}.all-settings-icon{width:27px;flex:0 0 27px;text-align:center;font-size:17px}.all-settings-arrow{color:#8293ad;font-size:22px;font-weight:300}.all-settings-row:active{background:#1b2a40}.all-settings-app{border-top:1px solid #2a3850;margin:12px 0 4px;padding:13px 12px 18px}.all-settings-app-row{display:flex;align-items:center;gap:13px;color:#e5ecfa}.all-settings-app>small{display:block;margin:7px 0 0 40px;font-size:11px;color:#93a3bc}
 #settingsAll{padding-bottom:12px}#settingsAll>.settings-back{margin-bottom:2px}
+
+/* PWA install action */
+.profile-actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+#installAppButton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#installAppButton[hidden]{display:none!important}
+#installAppButton small{font-size:9px;line-height:1.1;margin:0;color:inherit}
+@media(max-width:760px){.profile-actions{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -119,6 +126,7 @@
   <div class="profile-actions" aria-label="빠른 메뉴">
     <button class="btn ghost icon" id="profileSearchButton" type="button" title="검색" aria-label="검색"><span aria-hidden="true">⌕</span><small>검색</small></button>
     <button class="btn ghost icon" id="friendsQuickButton" type="button" title="친구 추가" aria-label="친구 추가"><span aria-hidden="true">♙＋</span><small>친구 추가</small></button>
+    <button class="btn ghost icon" id="installAppButton" type="button" title="앱 설치" aria-label="앱 설치"><span aria-hidden="true">⬇</span><small>앱 설치</small></button>
     <button class="btn ghost icon" id="giftButton" type="button" title="선물하기" aria-label="선물하기"><span aria-hidden="true">🎁</span><small>선물하기</small></button>
     <button class="btn ghost icon" id="profileButton" type="button" title="설정" aria-label="설정"><span aria-hidden="true">⚙</span><small>설정</small></button>
   </div>
@@ -312,6 +320,46 @@ async function searchPeopleToAdd(query){$('#friendSearchStatus').textContent='�
 $('#friendSearchForm').onsubmit=e=>{e.preventDefault();const q=$('#friendSearchInput').value.trim();if(q.length<2){$('#friendSearchStatus').textContent='닉네임을 2글자 이상 입력해 줘.';return;}searchPeopleToAdd(q);};
 $('#giftButton').onclick=()=>toast('선물하기 기능은 아직 연결되지 않았어.');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();closeFriendSearch();}});
+
+let youthTalkInstallPrompt=null;
+const youthTalkInstallButton=document.querySelector('#installAppButton');
+function updateYouthTalkInstallButton(){
+  if(!youthTalkInstallButton)return;
+  const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  youthTalkInstallButton.hidden=installed;
+  youthTalkInstallButton.querySelector('small').textContent=youthTalkInstallPrompt?'앱 설치':'설치 안내';
+  youthTalkInstallButton.title=youthTalkInstallPrompt?'YouthTalk 앱 설치':'홈 화면에 추가 안내';
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  youthTalkInstallPrompt=event;
+  updateYouthTalkInstallButton();
+});
+window.addEventListener('appinstalled',()=>{
+  youthTalkInstallPrompt=null;
+  updateYouthTalkInstallButton();
+  toast('YouthTalk 설치가 완료됐어!');
+});
+youthTalkInstallButton?.addEventListener('click',async()=>{
+  if(youthTalkInstallPrompt){
+    youthTalkInstallPrompt.prompt();
+    const choice=await youthTalkInstallPrompt.userChoice;
+    youthTalkInstallPrompt=null;
+    updateYouthTalkInstallButton();
+    if(choice?.outcome==='accepted')toast('YouthTalk 설치를 시작했어!');
+    return;
+  }
+  const isApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  toast(isApple?'Safari 공유 버튼을 누른 뒤 “홈 화면에 추가”를 선택해 줘.':'브라우저 메뉴(⋮)에서 “앱 설치” 또는 “홈 화면에 추가”를 선택해 줘.');
+});
+updateYouthTalkInstallButton();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js',{scope:'/'})
+      .then(()=>console.info('YouthTalk PWA service worker ready'))
+      .catch(error=>console.warn('YouthTalk PWA registration failed',error));
+  });
+}
 
 start();
 setInterval(async()=>{if(!token||!me||polling)return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){if(/로그인|인증/.test(error.message))logout();}finally{polling=false;}},2200);setInterval(refreshNotifications,12000);
