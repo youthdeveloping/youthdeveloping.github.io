@@ -9,9 +9,9 @@
   "theme_color": "#0a1020",
   "icons": [
     {
-      "src": "/assets/youthtalk-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/assets/youthtalk-icon.webp",
+      "sizes": "256x256",
+      "type": "image/webp",
       "purpose": "any"
     }
   ]
