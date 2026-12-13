@@ -1,15 +1,20 @@
 {
   "name": "YouthTalk",
   "short_name": "YouthTalk",
+  "id": "/server-tools/chat.html",
   "description": "YouthDeveloper의 메신저",
   "start_url": "/server-tools/chat.html",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#080d18",
   "theme_color": "#0a1020",
   "icons": [
     {
-      "src": "/assets/youthtalk-icon.svg?v=4",
+      "src": "/assets/youthtalk-icon.svg?v=5",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
