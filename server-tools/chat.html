@@ -157,14 +157,13 @@
 @media(max-width:760px){.profile-actions .btn{height:54px!important;min-height:54px!important}.profile-actions .btn>span{font-size:20px!important}.profile-actions .btn>small{font-size:10px!important}.chat-tabs{padding:9px 10px calc(9px + env(safe-area-inset-bottom))!important;gap:6px!important}.chat-tab{min-height:52px;font-size:12px!important}}
 
 
-/* Scroll only the conversation history; keep the app frame and composer fixed. */
-@media(max-width:760px){
- .workspace.chat-open{height:100%;min-height:0;overflow:hidden}
- .workspace.chat-open>.main{display:flex;flex:1 1 0;min-width:0;min-height:0;height:100%;overflow:hidden}
- .workspace.chat-open .chat-area{display:flex;flex:1 1 0;flex-direction:column;min-height:0;height:100%;overflow:hidden}
- .workspace.chat-open .chat-head{flex:0 0 auto}
- .workspace.chat-open .messages{display:flex;flex:1 1 0;min-height:0;height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
- .workspace.chat-open .composer-wrap{flex:0 0 auto;flex-shrink:0;position:relative;z-index:2}
+/* Desktop: constrain the chat column; only the message history scrolls. */
+@media(min-width:761px){
+ .workspace>.main{min-width:0;min-height:0;overflow:hidden}
+ .workspace>.main>.chat-area{display:flex;flex:1 1 0;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden}
+ .workspace>.main>.chat-area>.chat-head{flex:0 0 76px}
+ .workspace>.main>.chat-area>.messages{display:flex;flex:1 1 0;min-height:0;height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+ .workspace>.main>.chat-area>.composer-wrap{flex:0 0 auto;position:relative;z-index:2}
 }
 </style>
 </head>
