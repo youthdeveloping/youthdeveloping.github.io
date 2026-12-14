@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/youthtalk-icon.svg?v=4">
 <link rel="apple-touch-icon" href="/assets/youthtalk-icon.svg?v=4">
 <link rel="manifest" href="/server-tools/youthtalk.webmanifest">
-<script src="/device-layout.js" defer></script>
+
 <link rel="stylesheet" href="/assets/portal-premium.css?v=2">
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#25334a;--text:#edf3ff;--muted:#91a0b8;--blue:#7c9cff;--blue2:#5c7df2;--green:#5fe0b0;--danger:#ff8794}
@@ -141,6 +141,9 @@
 
 /* Critical mobile fix: hidden modal must stay hidden and must not live inside auth form */
 .friend-search-overlay.hidden{display:none!important}
+
+/* YouthTalk owns its own mobile layout; do not inherit site-wide fixed sidebar rules */
+@media(max-width:760px){html,body{width:100%;height:100%;min-height:100%;overflow:hidden}.shell{height:100dvh;min-height:0;padding:0;display:flex;flex-direction:column;overflow:hidden}.workspace{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;height:100%;min-height:0;flex:1;border:0;border-radius:0;overflow:hidden}.workspace>.sidebar{position:relative!important;inset:auto!important;z-index:auto!important;width:auto!important;height:100%!important;max-height:none!important;min-height:0;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden!important;border-top:0!important;border-right:1px solid var(--line)!important;padding:0!important}.workspace>.main{position:relative!important;display:none;min-width:0;min-height:0;height:100%;padding:0!important;overflow:hidden}.workspace.chat-open>.sidebar{display:none!important}.workspace.chat-open>.main{display:flex!important;flex-direction:column!important}.people{min-height:0;overflow-y:auto}.chat-area,.messages{min-height:0}.friend-search-overlay.hidden,.global-search.hidden,.settings-overlay.hidden{display:none!important}}
 </style>
 </head>
 <body>
