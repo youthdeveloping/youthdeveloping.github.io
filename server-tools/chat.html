@@ -144,6 +144,17 @@
 
 /* YouthTalk owns its own mobile layout; do not inherit site-wide fixed sidebar rules */
 @media(max-width:760px){html,body{width:100%;height:100%;min-height:100%;overflow:hidden}.shell{height:100dvh;min-height:0;padding:0;display:flex;flex-direction:column;overflow:hidden}.workspace{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;height:100%;min-height:0;flex:1;border:0;border-radius:0;overflow:hidden}.workspace>.sidebar{position:relative!important;inset:auto!important;z-index:auto!important;width:auto!important;height:100%!important;max-height:none!important;min-height:0;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden!important;border-top:0!important;border-right:1px solid var(--line)!important;padding:0!important}.workspace>.main{position:relative!important;display:none;min-width:0;min-height:0;height:100%;padding:0!important;overflow:hidden}.workspace.chat-open>.sidebar{display:none!important}.workspace.chat-open>.main{display:flex!important;flex-direction:column!important}.people{min-height:0;overflow-y:auto}.chat-area,.messages{min-height:0}.friend-search-overlay.hidden,.global-search.hidden,.settings-overlay.hidden{display:none!important}}
+
+/* YouthTalk quick actions and bottom navigation alignment refresh */
+.profile-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;align-items:stretch;justify-items:stretch;width:100%;}
+.profile-actions .btn{width:100%!important;min-width:0;height:58px!important;min-height:58px!important;padding:6px 3px!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:5px!important;border-radius:12px!important;text-align:center!important;}
+.profile-actions .btn>span{font-size:21px!important;line-height:1!important;display:block;}
+.profile-actions .btn>small{font-size:11px!important;line-height:1.2!important;white-space:nowrap!important;}
+.chat-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;}
+.chat-tab{min-width:0;min-height:54px;padding:9px 4px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px!important;text-align:center;white-space:nowrap;}
+.chat-tab span{font-size:10px!important;margin:0!important;}
+.side-tools{display:none!important;}
+@media(max-width:760px){.profile-actions .btn{height:54px!important;min-height:54px!important}.profile-actions .btn>span{font-size:20px!important}.profile-actions .btn>small{font-size:10px!important}.chat-tabs{padding:9px 10px calc(9px + env(safe-area-inset-bottom))!important;gap:6px!important}.chat-tab{min-height:52px;font-size:12px!important}}
 </style>
 </head>
 <body>
@@ -167,11 +178,12 @@
   </div>
 </div>
 <div class="side-head"><div class="side-title"><h1>메시지</h1><span class="tiny muted"><i class="online-dot"></i>연결됨</span></div></div>
-<div class="side-tools"><button type="button" id="friendsButton">♙ 친구</button></div>
+
 <div class="list-label" id="listLabel">최근 대화</div><div class="people" id="people"><div class="empty">로그인하면 대화 목록이 여기에 표시돼.</div></div>
 <nav class="chat-tabs" aria-label="채팅 종류">
-  <button class="chat-tab active" id="directTab" type="button" aria-selected="true">◉ 1:1 채팅<span>개인 대화</span></button>
-  <button class="chat-tab" id="groupTab" type="button" aria-selected="false">⌘ 그룹 채팅<span>함께 대화하기</span></button>
+  <button class="chat-tab" id="friendsTab" type="button" aria-selected="false">♙ 친구<span>친구 목록</span></button>
+  <button class="chat-tab active" id="directTab" type="button" aria-selected="true">◉ 1:1<span>개인 대화</span></button>
+  <button class="chat-tab" id="groupTab" type="button" aria-selected="false">⌘ 그룹<span>함께 대화</span></button>
 </nav>
 </aside>
 <main class="main">
@@ -294,7 +306,7 @@ async function createGroup(){const name=prompt('새 그룹 이름을 입력해 �
 async function loadGroups(){const r=await api('/groups');$('#people').innerHTML=(r.groups||[]).length?r.groups.map(g=>'<button class="person" data-group="'+esc(g.id)+'"><span class="avatar">⌘</span><span class="person-copy"><div class="person-name">'+esc(g.name)+'</div><div class="person-last">'+g.memberCount+'명 · '+esc(g.lastMessage||'새 그룹 채팅')+'</div></span></button>').join(''):'<div class="empty">그룹이 아직 없어.<br>아래 버튼으로 만들어 봐.</div>';$('#people').querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>openGroup(b.dataset.group,b.querySelector('.person-name').textContent));}
 async function openGroup(id,name){activeGroup=id;current=null;lastMessageId='';$('#layout').classList.add('chat-open');$('#groupEmpty').classList.add('hidden');$('#welcome').classList.add('hidden');$('#chatArea').classList.remove('hidden');$('#chatName').textContent=name;$('#chatAvatar').textContent='⌘';$('#chatSubtitle').textContent='그룹 채팅';$('#sendForm').dataset.kind='group';await loadGroupMessages(true);}
 async function loadGroupMessages(scroll=false){if(!activeGroup)return;const r=await api('/groups/'+encodeURIComponent(activeGroup)+'/messages');const ms=r.messages||[];$('#messages').innerHTML=ms.length?ms.map(m=>'<div class="bubble-row '+(m.senderId===me.id?'mine':'')+'"><div class="bubble"><small>'+esc(m.senderNickname||'회원')+'</small><br>'+esc(m.message||'')+(m.attachment?'<a class="bubble-file" href="#" data-file="'+esc(m.attachment.id)+'" data-name="'+esc(m.attachment.name||'첨부 파일')+'">📎 '+esc(m.attachment.name||'첨부 파일')+'</a>':'')+'</div></div>').join(''):'<div class="empty">첫 메시지를 보내 봐 👋</div>';bindFileLinks();if(scroll)$('#messages').scrollTop=$('#messages').scrollHeight;}
-$('#friendsButton').onclick=loadFriends;$('#requestsButton').onclick=loadRequests;$('#createGroupButton').onclick=createGroup;$('#createGroupMain').onclick=createGroup;
+$('#friendsTab').onclick=()=>{setChatTab('friends');activeGroup=null;loadFriends();};$('#directTab').onclick=()=>{setChatTab('direct');activeGroup=null;loadConversations();};$('#groupTab').onclick=()=>{setChatTab('group');loadGroups();};$('#requestsButton').onclick=loadRequests;$('#createGroupButton').onclick=createGroup;$('#createGroupMain').onclick=createGroup;
 $('#chatMembers').onclick=async()=>{if(!activeGroup)return;const add=prompt('초대할 회원의 닉네임을 입력해 줘.');if(!add)return;try{const r=await api('/users?q='+encodeURIComponent(add));const p=(r.users||[]).find(x=>x.nickname===add);if(!p){toast('회원을 찾을 수 없어.');return;}await api('/groups/'+encodeURIComponent(activeGroup)+'/members','POST',{userId:p.id});toast(p.nickname+'님을 초대했어!');}catch(e){toast(e.message);}};
 
 
