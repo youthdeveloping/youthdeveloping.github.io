@@ -368,28 +368,7 @@ $('#friendSearchForm').onsubmit=e=>{e.preventDefault();const q=$('#friendSearchI
 $('#giftButton').onclick=()=>toast('선물하기 기능은 아직 연결되지 않았어.');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();closeFriendSearch();}});
 
-/* 앱 설치 UI는 YouthTalk 화면에서 제거했어. PWA/홈 화면 설치 지원 자체는 유지해. */
-
-});
-window.addEventListener('appinstalled',()=>{
-  youthTalkInstallPrompt=null;
-  updateYouthTalkInstallButton();
-  toast('YouthTalk 설치가 완료됐어!');
-});
-async function installYouthTalkApp(){
-  if(youthTalkInstallPrompt){
-    youthTalkInstallPrompt.prompt();
-    const choice=await youthTalkInstallPrompt.userChoice;
-    youthTalkInstallPrompt=null;
-    updateYouthTalkInstallButton();
-    if(choice?.outcome==='accepted')toast('YouthTalk 설치를 시작했어!');
-    return;
-  }
-  const isApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  toast(isApple?'Safari 공유 버튼을 누른 뒤 “홈 화면에 추가”를 선택해 줘.':'브라우저 메뉴(⋮)에서 “앱 설치” 또는 “홈 화면에 추가”를 선택해 줘.');
-}
-youthTalkInstallButtons.forEach(button=>button.addEventListener('click',installYouthTalkApp));
-updateYouthTalkInstallButton();
+/* YouthTalk 설치 버튼 UI와 이벤트 핸들러는 제거했어. 앱 설치 지원(PWA)은 유지해. */
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('/sw.js',{scope:'/'})
