@@ -50,7 +50,28 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
+                // Keep Android Back inside the authenticated YouthTalk screen.
+                // WebView history may contain an earlier document load; navigating
+                // to it can recreate the page and incorrectly show the login screen.
+                webView.evaluateJavascript(
+                    """(function(){
+                        const visible = (id) => {
+                            const el = document.getElementById(id);
+                            return !!el && !el.classList.contains('hidden');
+                        };
+                        if (visible('settingsPopup')) { document.getElementById('closeSettings')?.click(); return 'handled'; }
+                        if (visible('friendSearchOverlay')) { document.getElementById('closeFriendSearch')?.click(); return 'handled'; }
+                        if (visible('globalSearch')) { document.getElementById('closeGlobalSearch')?.click(); return 'handled'; }
+                        if (document.getElementById('layout')?.classList.contains('chat-open')) {
+                            document.getElementById('back')?.click();
+                            document.getElementById('groupBack')?.click();
+                            return 'handled';
+                        }
+                        return 'exit';
+                    })();"""
+                ) { result ->
+                    if (result == "\"exit\"") finish()
+                }
             }
         })
     }
