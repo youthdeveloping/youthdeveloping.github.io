@@ -248,7 +248,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (()=>{'use strict';
-const API='https://web.youthdeveloper-github.workers.dev/api/chat';
+const API='https://youthtalk-api.youthdeveloper-github.workers.dev/api/chat';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=localStorage.getItem('yd_chat_token')||'',me=null,current=null,mode='login',searchMode=false,lastMessageId='',polling=false,toastTimer=0;
