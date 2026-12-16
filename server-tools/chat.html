@@ -306,6 +306,21 @@
 (()=>{'use strict';
 const API='https://youthtalk-api.youthdeveloper-github.workers.dev/api/chat';
 const $=s=>document.querySelector(s);
+/* Centralized close/back handling: keep navigation usable even if a later initializer fails. */
+document.addEventListener('click',function(e){
+ const b=e.target.closest('#closeFriendSearch,#closeGlobalSearch,#closeSettings,#closeGift,#back,#groupBack,.settings-back');
+ if(!b)return;
+ if(b.id==='closeFriendSearch'){e.preventDefault();closeFriendSearch();}
+ else if(b.id==='closeGlobalSearch'){e.preventDefault();closeGlobalSearch();}
+ else if(b.id==='closeSettings'){e.preventDefault();closeSettings();}
+ else if(b.id==='closeGift'){e.preventDefault();closeGift();}
+ else if(b.id==='back'||b.id==='groupBack'){e.preventDefault();$('#layout').classList.remove('chat-open');}
+ else if(b.classList.contains('settings-back')){
+  e.preventDefault();
+  document.querySelectorAll('.settings-subpage').forEach(x=>x.classList.add('hidden'));
+  document.querySelectorAll('.settings-body>.settings-entry').forEach(x=>x.classList.remove('hidden'));
+ }
+},true);
 /* Keep the four profile quick actions responsive even if later page setup fails. */
 document.addEventListener('click',function(e){
  const button=e.target.closest('#profileSearchButton,#friendsQuickButton,#giftButton,#profileButton');
