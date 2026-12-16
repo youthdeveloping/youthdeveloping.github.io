@@ -306,6 +306,17 @@
 (()=>{'use strict';
 const API='https://youthtalk-api.youthdeveloper-github.workers.dev/api/chat';
 const $=s=>document.querySelector(s);
+/* Keep the four profile quick actions responsive even if later page setup fails. */
+document.addEventListener('click',function(e){
+ const button=e.target.closest('#profileSearchButton,#friendsQuickButton,#giftButton,#profileButton');
+ if(!button)return;
+ e.preventDefault();
+ if(button.id==='profileSearchButton')openGlobalSearch();
+ else if(button.id==='friendsQuickButton')openFriendSearch();
+ else if(button.id==='giftButton')openGift();
+ else if(button.id==='profileButton')openSettings();
+});
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=localStorage.getItem('yd_chat_token')||'',me=null,current=null,mode='login',searchMode=false,lastMessageId='',polling=false,toastTimer=0,pendingReply=null;
 const headers=()=>({'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
@@ -363,7 +374,7 @@ function renderMultiProfiles(){let list=[];try{list=JSON.parse(localStorage.getI
 async function loadFriendEditList(){try{const r=await api('/friends');const list=r.friends||[];$('#friendEditList').innerHTML=list.length?list.map(p=>'<label class="settings-friend-row"><span>'+esc(p.nickname||'회원')+'</span><input type="checkbox" value="'+esc(p.id||p.userId)+'" aria-label="'+esc(p.nickname||'친구')+' 선택"></label>').join(''):'<div class="empty">친구가 아직 없어.</div>';}catch(e){$('#friendEditList').innerHTML='<div class="empty">'+esc(e.message)+'</div>';}}
 
 document.querySelector('#settingsAll').addEventListener('click',e=>{const b=e.target.closest('[data-settings-topic]');if(!b)return;const topic=b.dataset.settingsTopic;if(topic==='친구'){settingsPage('friends');return;}if(topic==='프로필 관리'){toast('프로필 관리 기능은 다음 단계에서 연결할게.');return;}toast(topic+' 메뉴를 선택했어. 세부 설정은 순서대로 연결할게.');});
-$('#profileButton').onclick=openSettings;$('#closeSettings').onclick=closeSettings;$('#settingsPopup').addEventListener('click',e=>{if(e.target===$('#settingsPopup'))closeSettings();});
+$('#closeSettings').onclick=closeSettings;$('#settingsPopup').addEventListener('click',e=>{if(e.target===$('#settingsPopup'))closeSettings();});
 document.querySelectorAll('[data-settings-page]').forEach(b=>b.addEventListener('click',()=>settingsPage(b.dataset.settingsPage)));
 $('#settingsInfoList').addEventListener('click',e=>{const b=e.target.closest('[data-restore-friend]');if(!b)return;const key=b.dataset.restoreKind==='hidden'?'yd_chat_hidden_friends':'yd_chat_blocked_friends';let ids=[];try{ids=JSON.parse(localStorage.getItem(key)||'[]')}catch{}localStorage.setItem(key,JSON.stringify(ids.filter(id=>id!==b.dataset.restoreFriend)));toast(b.dataset.restoreKind==='hidden'?'숨긴 친구를 복원했어.':'차단을 해제했어.');settingsPage(b.dataset.restoreKind);loadFriends().catch(()=>{});});
 document.querySelectorAll('.settings-back').forEach(b=>b.onclick=()=>{document.querySelectorAll('.settings-subpage').forEach(x=>x.classList.add('hidden'));document.querySelectorAll('.settings-body>.settings-entry').forEach(x=>x.classList.remove('hidden'));});
@@ -399,7 +410,6 @@ async function runGlobalSearch(query){
     renderGlobalSearchResults(unique);
   }catch(error){$('#globalSearchStatus').textContent='검색에 실패했어: '+error.message;renderGlobalSearchResults([]);}
 }
-$('#profileSearchButton').onclick=openGlobalSearch;
 $('#closeGlobalSearch').onclick=closeGlobalSearch;
 $('#globalSearch').addEventListener('click',e=>{if(e.target===$('#globalSearch'))closeGlobalSearch();});
 $('#searchCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b)setSearchCategory(b.dataset.category);});
@@ -411,7 +421,7 @@ function setFriendAddTab(tab){document.querySelectorAll('[data-friend-tab]').for
 function closeFriendSearch(){stopQrScan();$('#friendSearchOverlay').classList.add('hidden');}
 function stopQrScan(){if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null;}const v=$('#friendQrVideo');if(v){v.pause();v.srcObject=null;v.style.display='none';}}
 document.querySelectorAll('[data-friend-tab]').forEach(b=>b.onclick=()=>setFriendAddTab(b.dataset.friendTab));
-$('#friendsQuickButton').onclick=openFriendSearch;$('#closeFriendSearch').onclick=closeFriendSearch;
+$('#closeFriendSearch').onclick=closeFriendSearch;
 $('#friendSearchOverlay').addEventListener('click',e=>{if(e.target===$('#friendSearchOverlay'))closeFriendSearch();});
 async function openUserFromLookup(user){const uid=user.id||user.userId;if(!uid)return;try{closeFriendSearch();await openChat(uid,user.nickname||'YouthTalk 사용자',user.avatar||user.avatarUrl||'');}catch(e){toast(e.message);}}
 async function loadRecommendedFriends(){const box=$('#recommendFriends');box.innerHTML='<div class="empty">추천 친구를 불러오는 중…</div>';try{const r=await api('/recommendations');const list=r.users||r.recommendations||[];box.innerHTML=list.length?list.map(p=>'<div class="friend-search-result"><span class="avatar">'+(p.avatar?'<img src="'+esc(p.avatar)+'" alt="">':esc((p.nickname||'?').slice(0,1)))+'</span><span class="friend-search-result-copy"><strong>'+esc(p.nickname||'YouthTalk 사용자')+'</strong><span>'+esc(p.youthTalkId||'YouthTalk 사용자')+(p.mutualFriends?' · 공통 친구 '+p.mutualFriends+'명':'')+'</span></span><button class="btn ghost" data-rec-chat="'+esc(p.id)+'" type="button">메시지</button><button class="btn" data-rec-add="'+esc(p.id)+'" type="button">친구 추가</button></div>').join(''):'<div class="empty">아직 추천 친구가 없어.</div>';box.querySelectorAll('[data-rec-chat]').forEach(b=>b.onclick=()=>openUserFromLookup(list.find(p=>p.id===b.dataset.recChat)));box.querySelectorAll('[data-rec-add]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('/friends','POST',{userId:b.dataset.recAdd});b.textContent='요청 보냄';toast('친구 요청을 보냈어!');}catch(e){b.disabled=false;toast(e.message);}});}catch(e){box.innerHTML='<div class="empty">추천 친구를 불러오지 못했어. 잠시 후 다시 시도해 줘.</div>';}}
@@ -422,7 +432,7 @@ async function searchPeopleToAdd(query){$('#friendSearchStatus').textContent='Yo
 $('#friendSearchForm').onsubmit=e=>{e.preventDefault();const q=$('#friendSearchInput').value.trim();if(q.length<2){$('#friendSearchStatus').textContent='YouthTalk ID를 2글자 이상 입력해 줘.';return;}searchPeopleToAdd(q);};
 function openGift(){if(!current&&!activeGroup){toast('먼저 선물을 보낼 채팅방을 열어 줘.');return;}$('#giftOverlay').classList.remove('hidden');}
 function closeGift(){$('#giftOverlay').classList.add('hidden');}
-$('#giftButton').onclick=openGift;
+
 $('#closeGift').onclick=closeGift;
 $('#giftOverlay').addEventListener('click',e=>{if(e.target===$('#giftOverlay'))closeGift();});
 $('#giftGrid').addEventListener('click',async e=>{const b=e.target.closest('[data-gift]');if(!b)return;if(!current&&!activeGroup){closeGift();toast('먼저 채팅방을 열어 줘.');return;}const message=b.dataset.emoji+' '+b.dataset.gift+' 선물을 보냈어! 🎁';b.disabled=true;try{if(activeGroup)await api('/groups/'+encodeURIComponent(activeGroup)+'/messages','POST',{message});else await api('/messages','POST',{with:current.id,message});closeGift();if(activeGroup)await loadGroupMessages(true);else{await loadMessages(true);if(!searchMode)await loadConversations();}toast('선물을 보냈어! 🎁');}catch(error){toast(error.message||'선물을 보내지 못했어.');}finally{b.disabled=false;}});
