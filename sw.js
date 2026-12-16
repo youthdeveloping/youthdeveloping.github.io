@@ -1,4 +1,4 @@
-const CACHE_NAME='youthtalk-pwa-v2';
+const CACHE_NAME='youthtalk-pwa-v3';
 const APP_SHELL=[
   '/server-tools/chat.html',
   '/server-tools/youthtalk.webmanifest',
@@ -30,7 +30,7 @@ self.addEventListener('fetch',event=>{
         if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
         return response;
       }).catch(()=>cached);
-      return cached||network;
+      return network;
     }));
   }
 });
