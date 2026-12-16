@@ -377,6 +377,8 @@ document.addEventListener('submit',function(e){
 
 /* Capture search actions before other page handlers; no native form submission/reload. */
 document.addEventListener('click',function(e){
+ const category=e.target.closest('#searchCategories [data-category]');
+ if(category){e.preventDefault();e.stopImmediatePropagation();setSearchCategory(category.dataset.category);return;}
  const b=e.target.closest('#globalSearchSubmit');
  if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -426,6 +428,7 @@ document.addEventListener('click',function(e){
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=localStorage.getItem('yd_chat_token')||'',me=null,current=null,mode='login',searchMode=false,lastMessageId='',polling=false,toastTimer=0,pendingReply=null;
 const headers=()=>({'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
+let searchCategory='전체',searchTimer=0;
 async function api(path,method='GET',body){let response;try{response=await fetch(API+path,{method,headers:headers(),body:body===undefined?undefined:JSON.stringify(body)});}catch{throw Error('서버에 연결할 수 없어. 네트워크를 확인해 줘.');}const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'요청에 실패했어.');return data;}
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
 function alertMsg(message,error=false){$('#alert').innerHTML=message?'<div class="notice '+(error?'error':'')+'">'+esc(message)+'</div>':'';}
@@ -495,7 +498,6 @@ $('#directTab').onclick=()=>{setChatTab('direct');activeGroup=null;loadConversat
 
 async function start(){if(!token){showAuth();return;}try{const result=await api('/me');me=result.user;showApp();if(me.avatar){$('#myAvatar').style.backgroundImage='url('+JSON.stringify(me.avatar)+')';$('#myAvatar').textContent='';}await loadConversations();}catch{logout();}}
 
-let searchCategory='전체',searchTimer=0;
 const searchCategories=['전체','친구','채팅방','메시지','설정','프로필','채널','예약','쇼핑','주문하기','오픈채팅','이모티콘'];
 function openGlobalSearch(){if(!me){toast('먼저 로그인해 줘.');return;}$('#globalSearch').classList.remove('hidden');$('#globalSearchInput').focus();}
 function closeGlobalSearch(){$('#globalSearch').classList.add('hidden');}
@@ -514,13 +516,13 @@ async function runGlobalSearch(query){
     if(['전체','프로필','설정'].includes(searchCategory)&&me&&(me.nickname||'').toLowerCase().includes(query.toLowerCase()))results.push(searchResult('프로필',me.nickname,'내 YouthTalk 프로필','●',()=>{closeGlobalSearch();$('#profileButton').click();}));
     await Promise.allSettled(tasks);
     const unique=results.filter((x,i)=>results.findIndex(y=>y.type===x.type&&y.title===x.title&&y.detail===x.detail)===i);
-    $('#globalSearchStatus').textContent='검색어 “'+query+'” · '+unique.length+'개 결과';
+    $('#globalSearchStatus').textContent=unique.length?'검색어 “'+query+'” · '+unique.length+'개 결과':'검색 결과가 없어. 다른 검색어를 입력해 봐.';
     renderGlobalSearchResults(unique);
   }catch(error){$('#globalSearchStatus').textContent='검색에 실패했어: '+error.message;renderGlobalSearchResults([]);}
 }
 $('#closeGlobalSearch').onclick=closeGlobalSearch;
 $('#globalSearch').addEventListener('click',e=>{if(e.target===$('#globalSearch'))closeGlobalSearch();});
-$('#searchCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b)setSearchCategory(b.dataset.category);});
+// Category clicks are handled by the document capture listener above.
 function submitGlobalSearch(){const q=$('#globalSearchInput').value.trim();if(!q){$('#globalSearchStatus').textContent='검색어를 입력해 줘.';$('#globalSearchInput').focus();return;}runGlobalSearch(q);}
 $('#globalSearchInput').addEventListener('input',()=>{const q=$('#globalSearchInput').value.trim();if(!q){$('#globalSearchStatus').textContent='검색어를 입력하면 전체 결과를 찾아줄게.';$('#globalSearchResults').innerHTML='';}});
 let qrStream=null;
