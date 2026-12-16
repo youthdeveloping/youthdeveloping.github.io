@@ -358,6 +358,65 @@ const API='https://youthtalk-api.youthdeveloper-github.workers.dev/api/chat';
 const $=s=>document.querySelector(s);
 let giftDraft={emoji:'',name:'',recipient:null,card:'따뜻한 마음',note:''};
 let searchCategory='전체',searchTimer=0;
+/* Settings navigation is handled early in capture phase so every visible setting opens a real panel. */
+const settingsTopicOptions={
+ '패밀리 계정':[['familyInvite','가족 초대 알림 받기'],['familyShare','가족 프로필 공유']],
+ '개인/보안':[['loginNotice','새 기기 로그인 알림'],['profileSearch','전화번호로 내 프로필 검색 허용'],['readReceiptPrivacy','읽음 상태 표시']],
+ '알림':[['pushNotice','메시지 알림'],['friendNotice','친구 요청 알림'],['soundNotice','알림 소리'],['previewNotice','알림 미리보기']],
+ '채팅':[['enterSend','Enter 키로 메시지 전송'],['autoDownload','이미지 자동 다운로드'],['linkPreview','링크 미리보기'],['readMark','읽음 표시']],
+ '백업':[['backupNotice','백업 안내 알림'],['wifiBackup','Wi-Fi에서만 백업']],
+ '데이터 및 저장공간':[['dataSaver','데이터 절약 모드'],['imageQuality','이미지 원본 화질 유지']],
+ '화면':[['compactChat','채팅 목록 간격 좁게'],['showAvatars','프로필 사진 표시'],['animations','화면 애니메이션']],
+ '테마':[['darkTheme','어두운 테마 사용'],['systemTheme','기기 설정 따라가기']],
+ '이모티콘':[['emojiSuggestions','이모티콘 추천'],['recentEmoji','최근 사용 이모티콘 저장']],
+ '통화':[['callNotice','통화 알림'],['callWifi','Wi-Fi 통화 우선']],
+ '언어':[['koreanLanguage','한국어 사용']],
+ '실험실':[['labNewUI','새로운 화면 실험 기능'],['labPreview','실험 기능 미리보기']],
+ '기타':[['autoUpdate','앱 업데이트 안내'],['usageStats','사용 통계 공유']]
+};
+function openSettingsTopic(topic){
+ const body=$('.settings-body');if(!body)return;
+ let page=$('#settingsTopicPage');
+ if(!page){page=document.createElement('section');page.id='settingsTopicPage';page.className='settings-subpage';body.appendChild(page);}
+ document.querySelectorAll('.settings-body>.settings-entry,.settings-subpage').forEach(el=>el.classList.add('hidden'));
+ const prefs=readSettings();
+ const rows=settingsTopicOptions[topic];
+ let content='';
+ if(topic==='프로필 관리'){
+  content='<p>내 프로필 정보를 확인하고 관리해.</p><div class="settings-list"><div class="settings-friend-row"><span>닉네임</span><b>'+esc(me?.nickname||'미등록')+'</b></div><div class="settings-friend-row"><span>전화번호</span><b>'+esc(me?.phone||me?.phoneNumber||'미등록')+'</b></div><div class="settings-friend-row"><span>이메일</span><b>'+esc(me?.email||'미등록')+'</b></div></div><p class="settings-note">프로필 정보 변경은 계정 서버 기능 연결이 필요해.</p>';
+ }else if(topic==='공지사항'){
+  content='<p>현재 등록된 공지사항이 없어.</p><div class="settings-note">새 공지사항이 등록되면 여기에 표시할게.</div>';
+ }else if(topic==='유스톡 안녕가이드'){
+  content='<p>YouthTalk 사용 가이드</p><div class="settings-list"><div class="settings-friend-row">친구 추가: 친구 메뉴에서 요청을 보내고 상대방의 수락을 기다려.</div><div class="settings-friend-row">채팅: 친구 또는 기존 대화방을 선택해 메시지를 보내.</div><div class="settings-friend-row">선물: 선물을 고른 뒤 받을 사람과 카드 디자인을 선택해.</div><div class="settings-friend-row">설정: 각 항목을 열어 이 기기의 환경설정을 변경할 수 있어.</div></div>';
+ }else if(topic==='고객센터'){
+  content='<p>도움이 필요한 항목을 확인해 봐.</p><div class="settings-list"><div class="settings-friend-row">로그인이나 계정 문제는 로그아웃 후 다시 로그인해 봐.</div><div class="settings-friend-row">메시지 전송 문제가 계속되면 네트워크 연결을 확인해.</div><div class="settings-friend-row">오류 화면과 발생한 동작을 함께 기록하면 문제를 확인하기 쉬워.</div></div>';
+ }else if(topic==='패밀리 계정'){
+  content='<p>패밀리 계정 기능은 현재 계정 서버 연결이 준비되지 않았어.</p><div class="settings-note">가족 구성원 초대나 공유 기능은 아직 활성화하지 않았어.</div>';
+ }else if(rows){
+  content='<p>'+esc(topic)+' 관련 설정이야. 변경하면 이 기기에 저장돼.</p><div class="settings-toggle-list">'+rows.map(([key,label])=>'<label>'+esc(label)+'<input type="checkbox" data-topic-toggle="'+key+'" '+(prefs[key]?'checked':'')+'></label>').join('')+'</div><div class="settings-note">이 항목은 현재 기기에 저장되는 환경설정이야.</div>';
+ }else{
+  content='<p>이 메뉴에 표시할 항목이 아직 없어.</p>';
+ }
+ page.innerHTML='<button class="settings-back" type="button">‹ 전체 설정</button><h3>'+esc(topic)+'</h3>'+content;
+ page.classList.remove('hidden');
+}
+document.addEventListener('click',function(e){
+ const pageButton=e.target.closest&&e.target.closest('[data-settings-page]');
+ if(pageButton){e.preventDefault();e.stopImmediatePropagation();settingsPage(pageButton.dataset.settingsPage);return;}
+ const topicButton=e.target.closest&&e.target.closest('[data-settings-topic]');
+ if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;if(topic==='친구')settingsPage('friends');else openSettingsTopic(topic);return;}
+ const back=e.target.closest&&e.target.closest('#settingsTopicPage .settings-back');
+ if(back){e.preventDefault();e.stopImmediatePropagation();$('#settingsTopicPage').classList.add('hidden');document.querySelectorAll('.settings-body>.settings-entry').forEach(el=>el.classList.remove('hidden'));$('#settingsAll').classList.remove('hidden');return;}
+ const refresh=e.target.closest&&e.target.closest('#refreshContacts');
+ if(refresh){e.preventDefault();e.stopImmediatePropagation();if(typeof loadFriends==='function')loadFriends().then(()=>toast('친구 목록을 새로고침했어.')).catch(err=>toast(err.message||'새로고침에 실패했어.'));else toast('친구 목록을 새로고침할 수 없어.');return;}
+},true);
+document.addEventListener('change',function(e){
+ const toggle=e.target.closest&&e.target.closest('[data-topic-toggle]');
+ if(!toggle)return;
+ const prefs=readSettings();prefs[toggle.dataset.topicToggle]=toggle.checked;
+ localStorage.setItem('yd_chat_settings',JSON.stringify(prefs));
+ toast('설정을 저장했어.');
+},true);
 /* Friend-add controls use capture delegation so they keep working even if a later initializer fails. */
 document.addEventListener('click',function(e){
  const tab=e.target.closest('[data-friend-tab]');
