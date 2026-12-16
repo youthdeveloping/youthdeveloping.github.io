@@ -413,7 +413,7 @@ async function runGlobalSearch(query){
 $('#closeGlobalSearch').onclick=closeGlobalSearch;
 $('#globalSearch').addEventListener('click',e=>{if(e.target===$('#globalSearch'))closeGlobalSearch();});
 $('#searchCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b)setSearchCategory(b.dataset.category);});
-$('#globalSearchForm').onsubmit=e=>{e.preventDefault();const q=$('#globalSearchInput').value.trim();if(q)runGlobalSearch(q);};
+$('#globalSearchForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const q=$('#globalSearchInput').value.trim();if(q)runGlobalSearch(q);});
 $('#globalSearchInput').addEventListener('input',()=>{clearTimeout(searchTimer);const q=$('#globalSearchInput').value.trim();if(!q){$('#globalSearchStatus').textContent='검색어를 입력하면 전체 결과를 찾아줄게.';$('#globalSearchResults').innerHTML='';return;}searchTimer=setTimeout(()=>runGlobalSearch(q),250);});
 let qrStream=null;
 function openFriendSearch(){if(!me){toast('먼저 로그인해 줘.');return;}me.youthTalkId=me.youthTalkId||('YT'+String(me.id||'').replace(/-/g,'').slice(0,10).toUpperCase());$('#friendSearchOverlay').classList.remove('hidden');$('#myQrNickname').textContent=me.nickname||'내 프로필';$('#myQrId').textContent='YouthTalk ID: '+me.youthTalkId;$('#myQrAvatar').innerHTML=me.avatar?'<img src="'+esc(me.avatar)+'" alt="">':esc((me.nickname||'?').slice(0,1).toUpperCase());$('#myQrCode').innerHTML='';const payload='https://youthdeveloping.github.io/server-tools/chat.html?add='+encodeURIComponent(me.youthTalkId);if(window.QRCode)new QRCode($('#myQrCode'),{text:payload,width:200,height:200,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});else $('#myQrCode').textContent='QR 코드를 불러오지 못했어.';setFriendAddTab('qr');loadRecommendedFriends();}
@@ -447,7 +447,7 @@ if('serviceWorker' in navigator){
   });
 }
 start();
-setInterval(async()=>{if(!token||!me||polling||!$('#globalSearch').classList.contains('hidden'))return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){if(/로그인|인증/.test(error.message))logout();}finally{polling=false;}},2200);/* Notification polling is disabled until its API handler is implemented. */
+setInterval(async()=>{if(!token||!me||polling||!$('#globalSearch').classList.contains('hidden'))return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){console.warn('YouthTalk background refresh failed:',error);}finally{polling=false;}},2200);/* Notification polling is disabled until its API handler is implemented. */
 })();
 </script>
 </body></html>
