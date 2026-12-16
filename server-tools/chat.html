@@ -320,6 +320,14 @@ document.addEventListener('keydown',function(e){
   submitGlobalSearch();
  }
 },true);
+/* Make the gift shortcut respond independently of later click initializers. */
+ document.addEventListener('click',function(e){
+  const button=e.target.closest('#giftButton');
+  if(!button)return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  openGift();
+ },true);
 /* Centralized close/back handling: keep navigation usable even if a later initializer fails. */
 document.addEventListener('click',function(e){
  const b=e.target.closest('#closeFriendSearch,#closeGlobalSearch,#closeSettings,#closeGift,#back,#groupBack,.settings-back');
@@ -459,12 +467,12 @@ $('#pickContacts').onclick=async()=>{if(!('contacts'in navigator&&'select'in nav
 function renderLookupUsers(users,box){box=box||$('#friendSearchResults');box.innerHTML=users.length?users.map(p=>{const uid=p.id||p.userId,avatar=p.avatar||'';return '<div class="friend-search-result"><span class="avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':esc((p.nickname||'?').slice(0,1)))+'</span><span class="friend-search-result-copy"><strong>'+esc(p.nickname||'YouthTalk 사용자')+'</strong><span>YouthTalk ID: '+esc(p.youthTalkId||'YT'+String(uid).replace(/-/g,'').slice(0,10).toUpperCase())+'</span></span><button type="button" class="btn ghost" data-open-user="'+esc(uid)+'">메시지</button><button type="button" class="btn" data-friend-add="'+esc(uid)+'">친구 추가</button></div>';}).join(''):'<div class="empty">일치하는 YouthTalk 회원을 찾지 못했어.</div>';box.querySelectorAll('[data-open-user]').forEach(b=>b.onclick=()=>openUserFromLookup(users.find(p=>(p.id||p.userId)===b.dataset.openUser)));box.querySelectorAll('[data-friend-add]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('/friends','POST',{userId:b.dataset.friendAdd});b.textContent=r.alreadyFriend?'친구':'요청 보냄';toast(r.alreadyFriend?'이미 친구인 회원이야.':r.already?'이미 요청을 보냈어.':'친구 요청을 보냈어!');}catch(e){b.disabled=false;toast(e.message);}});}
 async function searchPeopleToAdd(query){$('#friendSearchStatus').textContent='YouthTalk ID 검색 중…';$('#friendSearchResults').innerHTML='';try{const ur=await api('/users?q='+encodeURIComponent(query));let users=ur.users||[];const exact=users.filter(p=>String(p.youthTalkId||p.id||p.userId||'').toLowerCase()===query.toLowerCase());if(exact.length)users=exact;$('#friendSearchStatus').textContent='검색 결과 '+users.length+'명';renderLookupUsers(users);}catch(e){$('#friendSearchStatus').textContent=e.message;}}
 $('#friendSearchForm').onsubmit=e=>{e.preventDefault();const q=$('#friendSearchInput').value.trim();if(q.length<2){$('#friendSearchStatus').textContent='YouthTalk ID를 2글자 이상 입력해 줘.';return;}searchPeopleToAdd(q);};
-function openGift(){if(!current&&!activeGroup){toast('먼저 선물을 보낼 채팅방을 열어 줘.');return;}$('#giftOverlay').classList.remove('hidden');}
+function openGift(){const overlay=$('#giftOverlay');if(!overlay){toast('선물 창을 불러오지 못했어.');return;}overlay.classList.remove('hidden');}
 function closeGift(){$('#giftOverlay').classList.add('hidden');}
 
 $('#closeGift').onclick=closeGift;
 $('#giftOverlay').addEventListener('click',e=>{if(e.target===$('#giftOverlay'))closeGift();});
-$('#giftGrid').addEventListener('click',async e=>{const b=e.target.closest('[data-gift]');if(!b)return;if(!current&&!activeGroup){closeGift();toast('먼저 채팅방을 열어 줘.');return;}const message=b.dataset.emoji+' '+b.dataset.gift+' 선물을 보냈어! 🎁';b.disabled=true;try{if(activeGroup)await api('/groups/'+encodeURIComponent(activeGroup)+'/messages','POST',{message});else await api('/messages','POST',{with:current.id,message});closeGift();if(activeGroup)await loadGroupMessages(true);else{await loadMessages(true);if(!searchMode)await loadConversations();}toast('선물을 보냈어! 🎁');}catch(error){toast(error.message||'선물을 보내지 못했어.');}finally{b.disabled=false;}});
+$('#giftGrid').addEventListener('click',async e=>{const b=e.target.closest('[data-gift]');if(!b)return;if(!current&&!activeGroup){toast('선물을 보낼 채팅방을 먼저 열어 줘.');return;}const message=b.dataset.emoji+' '+b.dataset.gift+' 선물을 보냈어! 🎁';b.disabled=true;try{if(activeGroup)await api('/groups/'+encodeURIComponent(activeGroup)+'/messages','POST',{message});else await api('/messages','POST',{with:current.id,message});closeGift();if(activeGroup)await loadGroupMessages(true);else{await loadMessages(true);if(!searchMode)await loadConversations();}toast('선물을 보냈어! 🎁');}catch(error){toast(error.message||'선물을 보내지 못했어.');}finally{b.disabled=false;}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();closeFriendSearch();}});
 
 /* YouthTalk 설치 버튼 UI와 이벤트 핸들러는 제거했어. 앱 설치 지원(PWA)은 유지해. */
