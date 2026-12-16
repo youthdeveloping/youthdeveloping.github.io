@@ -175,6 +175,18 @@
 .reply-composer-copy{min-width:0;flex:1}.reply-composer-copy b{display:block;font-size:10px;color:#9fb5ff}.reply-composer-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#b7c5dc;margin-top:3px}
 .reply-composer button{border:0;background:transparent;color:#aebdd5;font-size:17px;padding:2px 6px}
 @media(max-width:760px){.message-reply{padding:5px 7px}.reply-quote span{max-width:220px}}
+
+/* Free digital gifts */
+.gift-overlay{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:#050a13df;backdrop-filter:blur(9px)}
+.gift-card{width:min(560px,100%);max-height:84vh;overflow:auto;background:#101a2a;border:1px solid #30415e;border-radius:18px;box-shadow:0 30px 100px #000a;padding:20px}
+.gift-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.gift-head strong{font-size:19px}.gift-subtitle{color:var(--muted);font-size:11px;line-height:1.6;margin:0 0 16px}
+.gift-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.gift-choice{min-width:0;min-height:104px;border:1px solid #2b3b54;border-radius:13px;background:#17243a;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 5px}
+.gift-choice:hover,.gift-choice:focus-visible{border-color:var(--blue);background:#203454;outline:none}
+.gift-choice .gift-emoji{font-size:29px}.gift-choice strong{font-size:11px}
+.gift-note{margin-top:14px;color:#8fa1bd;font-size:10px;line-height:1.6}
+@media(max-width:760px){.gift-overlay{padding:10px}.gift-card{max-height:92vh;padding:15px}.gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -282,6 +294,7 @@
   </div>
  </div>
 </section>
+<div class="gift-overlay hidden" id="giftOverlay" role="dialog" aria-modal="true" aria-label="무료 선물 보내기"><section class="gift-card"><header class="gift-head"><strong>🎁 무료 선물 보내기</strong><button class="btn ghost" id="closeGift" type="button" aria-label="닫기">✕</button></header><p class="gift-subtitle">마음에 드는 선물을 골라 채팅으로 보내 봐. 모든 선물은 무료야.</p><div class="gift-grid" id="giftGrid"><button class="gift-choice" type="button" data-gift="꽃다발" data-emoji="💐"><span class="gift-emoji">💐</span><strong>꽃다발</strong></button><button class="gift-choice" type="button" data-gift="응원 쿠폰" data-emoji="💌"><span class="gift-emoji">💌</span><strong>응원 쿠폰</strong></button><button class="gift-choice" type="button" data-gift="커피 한 잔" data-emoji="☕"><span class="gift-emoji">☕</span><strong>커피 한 잔</strong></button><button class="gift-choice" type="button" data-gift="달콤한 케이크" data-emoji="🍰"><span class="gift-emoji">🍰</span><strong>케이크</strong></button><button class="gift-choice" type="button" data-gift="귀여운 곰인형" data-emoji="🧸"><span class="gift-emoji">🧸</span><strong>곰인형</strong></button><button class="gift-choice" type="button" data-gift="반짝 별" data-emoji="🌟"><span class="gift-emoji">🌟</span><strong>반짝 별</strong></button><button class="gift-choice" type="button" data-gift="행운 네잎클로버" data-emoji="🍀"><span class="gift-emoji">🍀</span><strong>네잎클로버</strong></button><button class="gift-choice" type="button" data-gift="축하 폭죽" data-emoji="🎉"><span class="gift-emoji">🎉</span><strong>축하 폭죽</strong></button></div><p class="gift-note">선물을 선택하면 현재 열려 있는 대화로 전송돼. 유료 결제나 실제 상품 구매는 없어.</p></section></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -402,7 +415,12 @@ $('#pickContacts').onclick=async()=>{if(!('contacts'in navigator&&'select'in nav
 function renderLookupUsers(users,box){box=box||$('#friendSearchResults');box.innerHTML=users.length?users.map(p=>{const uid=p.id||p.userId,avatar=p.avatar||'';return '<div class="friend-search-result"><span class="avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':esc((p.nickname||'?').slice(0,1)))+'</span><span class="friend-search-result-copy"><strong>'+esc(p.nickname||'YouthTalk 사용자')+'</strong><span>YouthTalk ID: '+esc(p.youthTalkId||'YT'+String(uid).replace(/-/g,'').slice(0,10).toUpperCase())+'</span></span><button type="button" class="btn ghost" data-open-user="'+esc(uid)+'">메시지</button><button type="button" class="btn" data-friend-add="'+esc(uid)+'">친구 추가</button></div>';}).join(''):'<div class="empty">일치하는 YouthTalk 회원을 찾지 못했어.</div>';box.querySelectorAll('[data-open-user]').forEach(b=>b.onclick=()=>openUserFromLookup(users.find(p=>(p.id||p.userId)===b.dataset.openUser)));box.querySelectorAll('[data-friend-add]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('/friends','POST',{userId:b.dataset.friendAdd});b.textContent=r.alreadyFriend?'친구':'요청 보냄';toast(r.alreadyFriend?'이미 친구인 회원이야.':r.already?'이미 요청을 보냈어.':'친구 요청을 보냈어!');}catch(e){b.disabled=false;toast(e.message);}});}
 async function searchPeopleToAdd(query){$('#friendSearchStatus').textContent='YouthTalk ID 검색 중…';$('#friendSearchResults').innerHTML='';try{const ur=await api('/users?q='+encodeURIComponent(query));let users=ur.users||[];const exact=users.filter(p=>String(p.youthTalkId||p.id||p.userId||'').toLowerCase()===query.toLowerCase());if(exact.length)users=exact;$('#friendSearchStatus').textContent='검색 결과 '+users.length+'명';renderLookupUsers(users);}catch(e){$('#friendSearchStatus').textContent=e.message;}}
 $('#friendSearchForm').onsubmit=e=>{e.preventDefault();const q=$('#friendSearchInput').value.trim();if(q.length<2){$('#friendSearchStatus').textContent='YouthTalk ID를 2글자 이상 입력해 줘.';return;}searchPeopleToAdd(q);};
-$('#giftButton').onclick=()=>toast('선물하기 기능은 아직 연결되지 않았어.');
+function openGift(){if(!current&&!activeGroup){toast('먼저 선물을 보낼 채팅방을 열어 줘.');return;}$('#giftOverlay').classList.remove('hidden');}
+function closeGift(){$('#giftOverlay').classList.add('hidden');}
+$('#giftButton').onclick=openGift;
+$('#closeGift').onclick=closeGift;
+$('#giftOverlay').addEventListener('click',e=>{if(e.target===$('#giftOverlay'))closeGift();});
+$('#giftGrid').addEventListener('click',async e=>{const b=e.target.closest('[data-gift]');if(!b)return;if(!current&&!activeGroup){closeGift();toast('먼저 채팅방을 열어 줘.');return;}const message=b.dataset.emoji+' '+b.dataset.gift+' 선물을 보냈어! 🎁';b.disabled=true;try{if(activeGroup)await api('/groups/'+encodeURIComponent(activeGroup)+'/messages','POST',{message});else await api('/messages','POST',{with:current.id,message});closeGift();if(activeGroup)await loadGroupMessages(true);else{await loadMessages(true);if(!searchMode)await loadConversations();}toast('선물을 보냈어! 🎁');}catch(error){toast(error.message||'선물을 보내지 못했어.');}finally{b.disabled=false;}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();closeFriendSearch();}});
 
 /* YouthTalk 설치 버튼 UI와 이벤트 핸들러는 제거했어. 앱 설치 지원(PWA)은 유지해. */
