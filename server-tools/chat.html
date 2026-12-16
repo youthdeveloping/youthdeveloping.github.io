@@ -385,7 +385,7 @@ $('#refreshContacts').onclick=()=>toast('연락처 동기화 기능은 연락처
 
 $('#directTab').onclick=()=>{setChatTab('direct');activeGroup=null;loadConversations();};$('#groupTab').onclick=()=>{setChatTab('group');loadGroups();};$('#groupBack').onclick=()=>$('#layout').classList.remove('chat-open');
 
-async function start(){if(!token){showAuth();return;}try{const result=await api('/me');me=result.user;showApp();if(me.avatar){$('#myAvatar').style.backgroundImage='url('+JSON.stringify(me.avatar)+')';$('#myAvatar').textContent='';}await loadConversations();await refreshNotifications();}catch{logout();}}
+async function start(){if(!token){showAuth();return;}try{const result=await api('/me');me=result.user;showApp();if(me.avatar){$('#myAvatar').style.backgroundImage='url('+JSON.stringify(me.avatar)+')';$('#myAvatar').textContent='';}await loadConversations();}catch{logout();}}
 
 let searchCategory='전체',searchTimer=0;
 const searchCategories=['전체','친구','채팅방','메시지','설정','프로필','채널','예약','쇼핑','주문하기','오픈채팅','이모티콘'];
@@ -447,7 +447,7 @@ if('serviceWorker' in navigator){
   });
 }
 start();
-setInterval(async()=>{if(!token||!me||polling)return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){if(/로그인|인증/.test(error.message))logout();}finally{polling=false;}},2200);setInterval(refreshNotifications,12000);
+setInterval(async()=>{if(!token||!me||polling||!$('#globalSearch').classList.contains('hidden'))return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){if(/로그인|인증/.test(error.message))logout();}finally{polling=false;}},2200);/* Notification polling is disabled until its API handler is implemented. */
 })();
 </script>
 </body></html>
