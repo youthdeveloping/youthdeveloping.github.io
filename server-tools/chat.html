@@ -570,7 +570,43 @@ async function loadGiftRecipients(){
 }function updateGiftSendButton(){const b=$('#sendGiftNow');if(b)b.disabled=!giftDraft.recipient;}
 $('#closeGift').onclick=closeGift;
 $('#giftOverlay').addEventListener('click',e=>{if(e.target===$('#giftOverlay'))closeGift();});
-document.addEventListener('click',async e=>{const gift=e.target.closest('#giftGrid [data-gift]');if(gift){e.preventDefault();e.stopImmediatePropagation();giftDraft.emoji=gift.dataset.emoji||'🎁';giftDraft.name=gift.dataset.gift||'선물';giftDraft.recipient=null;giftDraft.card='따뜻한 마음';giftDraft.note='';$('#giftNoteInput').value='';$('#giftGrid').querySelectorAll('[data-gift]').forEach(b=>b.classList.toggle('selected',b===gift));$('#giftSelectedSummary').innerHTML='<span style="font-size:26px">'+esc(giftDraft.emoji)+'</span><strong>'+esc(giftDraft.name)+'</strong>';$('#giftFlow').classList.remove('hidden');$('#giftCardOptions').classList.add('hidden');await loadGiftRecipients();return;}const recipient=e.target.closest('#giftRecipients [data-gift-recipient]');if(recipient){e.preventDefault();e.stopImmediatePropagation();giftDraft.recipient={id:recipient.dataset.giftRecipient,name:recipient.dataset.recipientName,avatar:recipient.dataset.recipientAvatar||'',kind:recipient.dataset.recipientKind||'friend'};$('#giftRecipients').querySelectorAll('[data-gift-recipient]').forEach(b=>b.classList.toggle('selected',b===recipient));$('#giftCardOptions').classList.remove('hidden');updateGiftSendButton();return;}const card=e.target.closest('[data-gift-card]');if(card){e.preventDefault();e.stopImmediatePropagation();giftDraft.card=card.dataset.giftCard;$('#giftCardOptions').querySelectorAll('[data-gift-card]').forEach(b=>b.classList.toggle('selected',b===card));return;}const send=e.target.closest('#sendGiftNow');if(send){e.preventDefault();e.stopImmediatePropagation();if(!giftDraft.recipient){toast('받을 사람을 먼저 선택해 줘.');return;}giftDraft.note=$('#giftNoteInput').value.trim();const payload={emoji:giftDraft.emoji,name:giftDraft.name,card:giftDraft.card,note:giftDraft.note};const message='[[YT_GIFT:'+encodeURIComponent(JSON.stringify(payload))+']]';send.disabled=true;send.textContent='보내는 중…';try{if(giftDraft.recipient.kind==='group'){await api('/groups/'+encodeURIComponent(giftDraft.recipient.id)+'/messages','POST',{message});}else{await api('/messages','POST',{with:giftDraft.recipient.id,message});}const recipientName=giftDraft.recipient.name;closeGift();toast('🎁 '+recipientName+'에게 선물을 보냈어!');if(current&&current.id===giftDraft.recipient.id)await loadMessages(true);if(activeGroup&&activeGroup===giftDraft.recipient.id)await loadGroupMessages(true);if(!searchMode)await loadConversations().catch(()=>{});}catch(error){toast(error.message||'선물을 보내지 못했어.');}finally{send.disabled=false;send.textContent='🎁 선물 보내기';}}},true);
+$('#giftGrid').addEventListener('click',async e=>{
+ const gift=e.target.closest('[data-gift]');if(!gift)return;
+ e.preventDefault();giftDraft.emoji=gift.dataset.emoji||'🎁';giftDraft.name=gift.dataset.gift||'선물';giftDraft.recipient=null;giftDraft.card='따뜻한 마음';giftDraft.note='';
+ $('#giftNoteInput').value='';
+ $('#giftGrid').querySelectorAll('[data-gift]').forEach(b=>b.classList.toggle('selected',b===gift));
+ $('#giftSelectedSummary').innerHTML='<span style="font-size:26px">'+esc(giftDraft.emoji)+'</span><strong>'+esc(giftDraft.name)+'</strong>';
+ $('#giftFlow').classList.remove('hidden');$('#giftCardOptions').classList.add('hidden');
+ await loadGiftRecipients();
+});
+$('#giftRecipients').addEventListener('click',e=>{
+ const recipient=e.target.closest('[data-gift-recipient]');if(!recipient)return;
+ e.preventDefault();giftDraft.recipient={id:recipient.dataset.giftRecipient,name:recipient.dataset.recipientName,avatar:recipient.dataset.recipientAvatar||'',kind:recipient.dataset.recipientKind||'friend'};
+ $('#giftRecipients').querySelectorAll('[data-gift-recipient]').forEach(b=>b.classList.toggle('selected',b===recipient));
+ $('#giftCardOptions').classList.remove('hidden');updateGiftSendButton();
+});
+$('#giftCardOptions').addEventListener('click',e=>{
+ const card=e.target.closest('[data-gift-card]');if(!card)return;
+ e.preventDefault();giftDraft.card=card.dataset.giftCard;
+ $('#giftCardOptions').querySelectorAll('[data-gift-card]').forEach(b=>b.classList.toggle('selected',b===card));
+});
+$('#sendGiftNow').addEventListener('click',async e=>{
+ const send=e.currentTarget;if(!giftDraft.recipient){toast('받을 사람을 먼저 선택해 줘.');return;}
+ giftDraft.note=$('#giftNoteInput').value.trim();
+ const payload={emoji:giftDraft.emoji,name:giftDraft.name,card:giftDraft.card,note:giftDraft.note};
+ const message='[[YT_GIFT:'+encodeURIComponent(JSON.stringify(payload))+']]';
+ send.disabled=true;send.textContent='보내는 중…';
+ try{
+  if(giftDraft.recipient.kind==='group')await api('/groups/'+encodeURIComponent(giftDraft.recipient.id)+'/messages','POST',{message});
+  else await api('/messages','POST',{with:giftDraft.recipient.id,message});
+  const recipientName=giftDraft.recipient.name,recipientId=giftDraft.recipient.id,kind=giftDraft.recipient.kind;
+  closeGift();toast('🎁 '+recipientName+'에게 선물을 보냈어!');
+  if(kind!=='group'&&current&&current.id===recipientId)await loadMessages(true);
+  if(kind==='group'&&activeGroup===recipientId)await loadGroupMessages(true);
+  if(!searchMode)await loadConversations().catch(()=>{});
+ }catch(error){toast(error.message||'선물을 보내지 못했어.');}
+ finally{send.disabled=!giftDraft.recipient;send.textContent='🎁 선물 보내기';}
+});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='giftNoteInput')giftDraft.note=e.target.value;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();closeFriendSearch();}});
 
