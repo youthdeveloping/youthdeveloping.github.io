@@ -166,6 +166,11 @@
  .workspace>.main>.chat-area>.composer-wrap{flex:0 0 auto;position:relative;z-index:2}
 }
 
+/* Mobile send button: restore the hidden submit control in the composer. */
+@media(max-width:760px){
+ .composer-send{display:grid!important;place-items:center!important;flex:0 0 43px!important;width:43px!important;min-width:43px!important;height:43px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#ffe500!important;color:#171717!important;font-size:24px!important;font-weight:900!important;line-height:1!important;opacity:1!important;overflow:visible!important;visibility:visible!important}
+}
+ 
 /* Message replies */
 .reply-quote{display:flex;flex-direction:column;gap:3px;padding:7px 9px;margin:0 0 7px;border-left:3px solid #829eff;border-radius:5px;background:#0b142266;max-width:100%;min-width:150px}
 .reply-quote b{font-size:10px;color:#c8d6ff}.reply-quote span{font-size:11px;opacity:.88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:360px}
