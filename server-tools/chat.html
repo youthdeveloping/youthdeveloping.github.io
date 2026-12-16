@@ -791,6 +791,32 @@ if('serviceWorker' in navigator){
       .catch(error=>console.warn('YouthTalk PWA registration failed',error));
   });
 }
+/* Settings navigation priority: handle taps at window capture before any other delegated listener can swallow them. */
+window.addEventListener('click',function(e){
+ const target=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement;
+ const topicButton=target&&target.closest('[data-settings-topic]');
+ const pageButton=target&&target.closest('[data-settings-page]');
+ const backButton=target&&target.closest('#settingsTopicPage .settings-back');
+ if(!topicButton&&!pageButton&&!backButton)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ try{
+  if(topicButton){
+   const topic=topicButton.dataset.settingsTopic;
+   if(topic==='친구')settingsPage('friends');
+   else openSettingsTopic(topic);
+  }else if(pageButton){
+   settingsPage(pageButton.dataset.settingsPage);
+  }else{
+   const page=document.getElementById('settingsTopicPage');
+   const all=document.getElementById('settingsAll');
+   if(page){page.classList.add('hidden');page.style.display='none';}
+   if(all){all.classList.remove('hidden');all.style.display='block';}
+  }
+ }catch(error){
+  console.error('YouthTalk settings tap failed:',error);
+  toast('설정 메뉴 오류: '+String(error&&error.message||error).slice(0,100));
+ }
+},true);
 applyYouthTheme(localStorage.getItem('yd_chat_theme')||'youthdeveloper',false);
 start();
 setInterval(async()=>{if(!token||!me||polling||!$('#globalSearch').classList.contains('hidden'))return;polling=true;try{if(activeGroup){await loadGroupMessages(false);}else if(current){await loadMessages(false);if(!searchMode)await loadConversations();}}catch(error){console.warn('YouthTalk background refresh failed:',error);}finally{polling=false;}},2200);/* Notification polling is disabled until its API handler is implemented. */
