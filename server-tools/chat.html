@@ -242,7 +242,7 @@
     <nav class="search-categories" id="searchCategories" aria-label="검색 범위">
       <button type="button" class="search-category active" data-category="전체">전체</button><button type="button" class="search-category" data-category="친구">친구</button><button type="button" class="search-category" data-category="채팅방">채팅방</button><button type="button" class="search-category" data-category="메시지">메시지</button><button type="button" class="search-category" data-category="설정">설정</button><button type="button" class="search-category" data-category="프로필">프로필</button><button type="button" class="search-category" data-category="채널">채널</button><button type="button" class="search-category" data-category="예약">예약</button><button type="button" class="search-category" data-category="쇼핑">쇼핑</button><button type="button" class="search-category" data-category="주문하기">주문하기</button><button type="button" class="search-category" data-category="오픈채팅">오픈채팅</button><button type="button" class="search-category" data-category="이모티콘">이모티콘</button>
     </nav>
-    <form id="globalSearchForm" class="global-search-form"><span>⌕</span><input id="globalSearchInput" class="field" type="search" placeholder="무엇이든 검색해 봐..." autocomplete="off"><button class="btn">검색</button></form>
+    <form id="globalSearchForm" class="global-search-form"><span>⌕</span><input id="globalSearchInput" class="field" type="search" placeholder="무엇이든 검색해 봐..." autocomplete="off"><button class="btn" id="globalSearchSubmit" type="button">검색</button></form>
     <div class="global-search-status" id="globalSearchStatus">검색어를 입력하면 전체 결과를 찾아줄게.</div>
     <div class="global-search-results" id="globalSearchResults"></div>
   </div>
@@ -413,8 +413,10 @@ async function runGlobalSearch(query){
 $('#closeGlobalSearch').onclick=closeGlobalSearch;
 $('#globalSearch').addEventListener('click',e=>{if(e.target===$('#globalSearch'))closeGlobalSearch();});
 $('#searchCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b)setSearchCategory(b.dataset.category);});
-$('#globalSearchForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const q=$('#globalSearchInput').value.trim();if(q)runGlobalSearch(q);});
-$('#globalSearchInput').addEventListener('input',()=>{clearTimeout(searchTimer);const q=$('#globalSearchInput').value.trim();if(!q){$('#globalSearchStatus').textContent='검색어를 입력하면 전체 결과를 찾아줄게.';$('#globalSearchResults').innerHTML='';return;}searchTimer=setTimeout(()=>runGlobalSearch(q),250);});
+function submitGlobalSearch(){const q=$('#globalSearchInput').value.trim();if(!q){$('#globalSearchStatus').textContent='검색어를 입력해 줘.';$('#globalSearchInput').focus();return;}runGlobalSearch(q);}
+$('#globalSearchSubmit').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();submitGlobalSearch();});
+$('#globalSearchForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();submitGlobalSearch();});
+$('#globalSearchInput').addEventListener('input',()=>{const q=$('#globalSearchInput').value.trim();if(!q){$('#globalSearchStatus').textContent='검색어를 입력하면 전체 결과를 찾아줄게.';$('#globalSearchResults').innerHTML='';}});
 let qrStream=null;
 function openFriendSearch(){if(!me){toast('먼저 로그인해 줘.');return;}me.youthTalkId=me.youthTalkId||('YT'+String(me.id||'').replace(/-/g,'').slice(0,10).toUpperCase());$('#friendSearchOverlay').classList.remove('hidden');$('#myQrNickname').textContent=me.nickname||'내 프로필';$('#myQrId').textContent='YouthTalk ID: '+me.youthTalkId;$('#myQrAvatar').innerHTML=me.avatar?'<img src="'+esc(me.avatar)+'" alt="">':esc((me.nickname||'?').slice(0,1).toUpperCase());$('#myQrCode').innerHTML='';const payload='https://youthdeveloping.github.io/server-tools/chat.html?add='+encodeURIComponent(me.youthTalkId);if(window.QRCode)new QRCode($('#myQrCode'),{text:payload,width:200,height:200,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});else $('#myQrCode').textContent='QR 코드를 불러오지 못했어.';setFriendAddTab('qr');loadRecommendedFriends();}
 function setFriendAddTab(tab){document.querySelectorAll('[data-friend-tab]').forEach(b=>b.classList.toggle('active',b.dataset.friendTab===tab));document.querySelectorAll('[data-friend-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.friendPanel!==tab));}
