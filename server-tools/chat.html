@@ -304,7 +304,7 @@
    <button class="settings-entry" type="button" data-settings-page="multi"><span class="settings-entry-icon">👥</span><span><b>멀티프로필</b><small>멀티프로필 목록 · 만들기 · 친구 관리</small></span><span>›</span></button>
    <button class="settings-entry" type="button" data-settings-page="edit"><span class="settings-entry-icon">☑</span><span><b>친구 목록 편집</b><small>친구 숨기기 · 삭제 · 차단</small></span><span>›</span></button>
    <button class="settings-entry" type="button" data-settings-page="friends"><span class="settings-entry-icon">♙</span><span><b>친구 관리</b><small>연락처 동기화와 친구 추천 설정</small></span><span>›</span></button>
-   <button class="settings-entry" type="button" data-settings-page="all"><span class="settings-entry-icon">⚙</span><span><b>전체 설정</b><small>추가 설정은 다음 단계에서 구성할게.</small></span><span>›</span></button>
+   <button class="settings-entry" type="button" data-settings-page="all"><span class="settings-entry-icon">⚙</span><span><b>전체 설정</b><small>계정, 채팅, 알림과 앱 환경을 관리해.</small></span><span>›</span></button>
    <section class="settings-subpage hidden" id="settingsMulti"><button class="settings-back" type="button">‹ 설정</button><h3>멀티프로필</h3><p>프로필을 여러 개 만들어 친구별로 보여줄 프로필을 관리해.</p><div id="multiProfileList" class="settings-list"></div><button class="btn settings-primary" id="createMultiProfile" type="button">＋ 멀티프로필 만들기</button><div class="settings-note">현재는 이 기기에 프로필 초안이 저장돼. 친구별 공개 적용은 서버 기능 연결이 필요해.</div></section>
    <section class="settings-subpage hidden" id="settingsEdit"><button class="settings-back" type="button">‹ 설정</button><h3>친구 목록 편집</h3><p>편집할 친구를 선택해. 선택한 친구에게 아래 작업을 적용할 수 있어.</p><div id="friendEditList" class="settings-list"><div class="empty">친구 목록을 불러오는 중…</div></div><div class="settings-actionbar"><button type="button" data-friend-action="hide">숨기기</button><button type="button" data-friend-action="delete">삭제</button><button type="button" data-friend-action="block">차단</button></div><div class="settings-note">숨김·삭제·차단의 서버 동기화는 별도 API 연결이 필요해. 지금은 실제 계정 관계를 변경하지 않아.</div></section>
    <section class="settings-subpage hidden" id="settingsFriends"><button class="settings-back" type="button">‹ 설정</button><h3>친구 관리</h3><p>친구 추가와 연락처 기반 기능을 관리해.</p><div class="settings-toggle-list">
@@ -344,7 +344,7 @@
 <button type="button" class="all-settings-row" data-settings-topic="유스톡 안녕가이드"><span class="all-settings-icon">📖</span><b>유스톡 안녕가이드</b><span class="all-settings-arrow">›</span></button>
 <button type="button" class="all-settings-row" data-settings-topic="고객센터"><span class="all-settings-icon">🎧</span><b>고객센터</b><span class="all-settings-arrow">›</span></button>
 </div>
-<div class="all-settings-app"><div class="all-settings-app-row"><span class="all-settings-icon">📲</span><b>앱 관리</b></div><small>버전 <span id="allSettingsVersion">1.0.0</span></small></div>
+<div class="all-settings-app"><button type="button" class="all-settings-row" data-settings-topic="앱 관리"><span class="all-settings-icon">📲</span><b>앱 관리</b><span class="all-settings-arrow">›</span></button><small>버전 <span id="allSettingsVersion">1.0.0</span></small></div>
 </section>
 <section class="settings-subpage hidden" id="settingsTheme">
 <button class="settings-back" type="button">‹ 전체 설정</button>
@@ -374,19 +374,19 @@ let giftDraft={emoji:'',name:'',recipient:null,card:'따뜻한 마음',note:''};
 let searchCategory='전체',searchTimer=0;
 /* Settings navigation is handled early in capture phase so every visible setting opens a real panel. */
 const settingsTopicOptions={
- '패밀리 계정':[['familyInvite','가족 초대 알림 받기'],['familyShare','가족 프로필 공유']],
- '개인/보안':[['loginNotice','새 기기 로그인 알림'],['profileSearch','전화번호로 내 프로필 검색 허용'],['readReceiptPrivacy','읽음 상태 표시']],
- '알림':[['pushNotice','메시지 알림'],['friendNotice','친구 요청 알림'],['soundNotice','알림 소리'],['previewNotice','알림 미리보기']],
- '채팅':[['enterSend','Enter 키로 메시지 전송'],['autoDownload','이미지 자동 다운로드'],['linkPreview','링크 미리보기'],['readMark','읽음 표시']],
- '백업':[['backupNotice','백업 안내 알림'],['wifiBackup','Wi-Fi에서만 백업']],
- '데이터 및 저장공간':[['dataSaver','데이터 절약 모드'],['imageQuality','이미지 원본 화질 유지']],
- '화면':[['compactChat','채팅 목록 간격 좁게'],['showAvatars','프로필 사진 표시'],['animations','화면 애니메이션']],
+ '패밀리 계정':[['familyInvite','가족 초대 알림 받기'],['familyShare','가족 프로필 공유'],['familyNotice','가족 계정 소식 알림']],
+ '개인/보안':[['loginNotice','새 기기 로그인 알림'],['profileSearch','전화번호로 내 프로필 검색 허용'],['readReceiptPrivacy','읽음 상태 표시'],['onlineStatus','접속 상태 표시'],['profileVisibility','프로필 공개 허용'],['linkAccountNotice','계정 연결 알림']],
+ '알림':[['pushNotice','메시지 알림'],['friendNotice','친구 요청 알림'],['groupNotice','그룹 채팅 알림'],['soundNotice','알림 소리'],['vibrationNotice','알림 진동'],['previewNotice','알림 미리보기'],['quietHours','방해 금지 시간 알림 끄기']],
+ '채팅':[['enterSend','Enter 키로 메시지 전송'],['autoDownload','이미지 자동 다운로드'],['linkPreview','링크 미리보기'],['readMark','읽음 표시'],['saveGallery','받은 사진 갤러리에 저장'],['chatFontLarge','채팅 글자 크게 보기'],['messageDraft','작성 중인 메시지 임시 저장']],
+ '백업':[['backupNotice','백업 안내 알림'],['wifiBackup','Wi-Fi에서만 백업'],['backupImages','이미지 포함 백업'],['backupVideos','동영상 포함 백업'],['autoBackup','자동 백업 알림']],
+ '데이터 및 저장공간':[['dataSaver','데이터 절약 모드'],['imageQuality','이미지 원본 화질 유지'],['videoAutoPlay','동영상 자동 재생'],['cacheNotice','캐시 정리 알림'],['mobileDownload','모바일 데이터에서 파일 다운로드 허용']],
+ '화면':[['compactChat','채팅 목록 간격 좁게'],['showAvatars','프로필 사진 표시'],['animations','화면 애니메이션'],['showMessageTime','메시지 시간 표시'],['showOnlineBadge','온라인 표시'],['reduceMotion','움직임 줄이기']],
  '테마':[],
- '이모티콘':[['emojiSuggestions','이모티콘 추천'],['recentEmoji','최근 사용 이모티콘 저장']],
- '통화':[['callNotice','통화 알림'],['callWifi','Wi-Fi 통화 우선']],
- '언어':[['koreanLanguage','한국어 사용']],
- '실험실':[['labNewUI','새로운 화면 실험 기능'],['labPreview','실험 기능 미리보기']],
- '기타':[['autoUpdate','앱 업데이트 안내'],['usageStats','사용 통계 공유']]
+ '이모티콘':[['emojiSuggestions','이모티콘 추천'],['recentEmoji','최근 사용 이모티콘 저장'],['emojiAnimation','움직이는 이모티콘 자동 재생'],['emojiSound','이모티콘 효과음']],
+ '통화':[['callNotice','통화 알림'],['callWifi','Wi-Fi 통화 우선'],['callVibration','통화 진동'],['callPreview','전화 수신 미리보기']],
+ '언어':[['koreanLanguage','한국어 사용'],['autoLanguage','기기 언어 자동 적용']],
+ '실험실':[['labNewUI','새로운 화면 실험 기능'],['labPreview','실험 기능 미리보기'],['labFastSearch','빠른 검색 실험 기능']],
+ '기타':[['autoUpdate','앱 업데이트 안내'],['usageStats','사용 통계 공유'],['startupNotice','앱 시작 알림'],['diagnosticData','오류 진단 정보 전송']]
 };
 const youthThemes={
  youthdeveloper:{name:'youthdeveloper',bg:'#0b1020',panel:'#141b31',panel2:'#1b2540',line:'#303d61',text:'#f1f4ff',muted:'#a3afd0',accent:'#5f7fff',accent2:'#7c91ff',chat:'#101a30',bubble:'#202d4b',mine:'#5f7fff',light:false},
@@ -449,6 +449,8 @@ function openSettingsTopic(topic){
  let content='';
  if(topic==='프로필 관리'){
   content='<p>내 프로필 정보를 확인하고 관리해.</p><div class="settings-list"><div class="settings-friend-row"><span>닉네임</span><b>'+esc(me?.nickname||'미등록')+'</b></div><div class="settings-friend-row"><span>전화번호</span><b>'+esc(me?.phone||me?.phoneNumber||'미등록')+'</b></div><div class="settings-friend-row"><span>이메일</span><b>'+esc(me?.email||'미등록')+'</b></div></div><p class="settings-note">프로필 정보 변경은 계정 서버 기능 연결이 필요해.</p>';
+ }else if(topic==='앱 관리'){
+  content='<p>YouthTalk 앱 환경과 버전 정보를 확인해.</p><div class="settings-list"><div class="settings-friend-row"><span>앱 이름</span><b>YouthTalk</b></div><div class="settings-friend-row"><span>현재 버전</span><b>1.0.0</b></div><div class="settings-friend-row"><span>업데이트 안내</span><b>최신 배포 확인은 공지사항을 참고해.</b></div></div><div class="settings-note">자동 업데이트는 웹앱 배포 시 적용돼. 이 화면에서 앱을 강제로 업데이트하거나 설치 파일을 변경하지는 않아.</div>';
  }else if(topic==='공지사항'){
   content='<p>현재 등록된 공지사항이 없어.</p><div class="settings-note">새 공지사항이 등록되면 여기에 표시할게.</div>';
  }else if(topic==='유스톡 안녕가이드'){
@@ -460,7 +462,7 @@ function openSettingsTopic(topic){
   const cards=[['youthdeveloper','youthdeveloper','기본 브랜드 컬러'],['white','화이트','밝고 깔끔한 화면'],['black','블랙','차분한 올블랙'],['blue','블루','현재 채팅방 블루']];
   content='<p>홈 화면부터 채팅방, 말풍선, 버튼까지 YouthTalk 전체 색상을 바꿔.</p><div class="theme-choice-grid">'+cards.map(([id,name,desc])=>'<button type="button" class="theme-choice '+(active===id?'selected':'')+'" data-youth-theme-choice="'+id+'"><span class="theme-swatch theme-swatch-'+id+'"></span><strong>'+name+'</strong><small>'+desc+'</small>'+(active===id?'<b class="theme-current">적용 중</b>':'')+'</button>').join('')+'</div><h4 class="theme-season-title">시즌 테마</h4><div class="theme-season-card"><span>🎉</span><div><b>시즌 테마</b><small>특별한 시즌마다 새로운 테마를 추가할 예정이야.</small></div><em>출시 예정</em></div><div class="settings-note">선택하면 홈과 채팅방 전체에 바로 적용되고 이 기기에 저장돼.</div>';
  }else if(topic==='패밀리 계정'){
-  content='<p>패밀리 계정 기능은 현재 계정 서버 연결이 준비되지 않았어.</p><div class="settings-note">가족 구성원 초대나 공유 기능은 아직 활성화하지 않았어.</div>';
+  content='<p>가족 계정 관련 알림과 공유 환경을 관리해. 실제 가족 초대와 계정 연결은 서버 기능이 연결된 뒤 사용할 수 있어.</p><div class="settings-toggle-list">'+settingsTopicOptions[topic].map(([key,label])=>'<label>'+esc(label)+'<input type="checkbox" data-topic-toggle="'+key+'" '+(prefs[key]?'checked':'')+'></label>').join('')+'</div><div class="settings-note">현재 토글은 이 기기에 저장돼. 가족 구성원 초대·공유는 아직 서버에 연결되지 않았어.</div>';
  }else if(rows){
   content='<p>'+esc(topic)+' 관련 설정이야. 변경하면 이 기기에 저장돼.</p><div class="settings-toggle-list">'+rows.map(([key,label])=>'<label>'+esc(label)+'<input type="checkbox" data-topic-toggle="'+key+'" '+(prefs[key]?'checked':'')+'></label>').join('')+'</div><div class="settings-note">이 항목은 현재 기기에 저장되는 환경설정이야.</div>';
  }else{
