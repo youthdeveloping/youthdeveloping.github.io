@@ -1,9 +1,462 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
+<meta name="description" content="YouthTalk — YouthDeveloper의 새로운 메신저">
+<title>YouthTalk | YouthDeveloper</title>
+<link rel="icon" type="image/svg+xml" href="/assets/youthtalk-icon.svg?v=4">
+<link rel="apple-touch-icon" href="/assets/youthtalk-icon.svg?v=4">
+<link rel="manifest" href="/server-tools/youthtalk.webmanifest">
+
+<link rel="stylesheet" href="/assets/portal-premium.css?v=2">
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#25334a;--text:#edf3ff;--muted:#91a0b8;--blue:#7c9cff;--blue2:#5c7df2;--green:#5fe0b0;--danger:#ff8794}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+.topbar{display:none!important}
+.shell{max-width:none;padding:12px;height:100dvh;gap:0}
+.workspace{flex:1;grid-template-columns:310px minmax(0,1fr);border-radius:10px}
+.sidebar{background:#101a2a}
+.profile-panel{min-height:92px;padding:16px 13px}
+.profile-panel .avatar{width:46px;height:46px}.profile-actions{display:flex;gap:5px}.notify-count{position:absolute;transform:translate(8px,-9px);background:#ff647d;color:#fff;border-radius:9px;padding:1px 4px;font-size:9px}.profile-actions label{display:grid;place-items:center;cursor:pointer}.profile-actions .btn{width:32px;height:32px;border-radius:8px;font-size:13px}
+.profile-copy strong{font-size:14px}
+.side-head{padding:15px 13px 13px}
+.side-title h1{font-size:17px}
+.list-label{padding:15px 17px 8px}
+.people{padding:0 8px 12px}
+.chat-tabs{grid-template-columns:1fr 1fr;padding:11px 9px}
+.chat-tab{border-radius:8px;font-size:11px}
+.main{background:#0b1321}
+.chat-head{background:#111b2b}
+@media(max-width:760px){.shell{padding:0}.workspace{border-radius:0;grid-template-columns:1fr}.profile-panel{min-height:76px}.chat-tabs{padding:8px}.side-head{padding:14px 12px 12px}}body{font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif;background:radial-gradient(ellipse at 8% 0,#17274a 0,transparent 35rem),var(--bg);color:var(--text)}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}a{color:inherit;text-decoration:none}.shell{height:100dvh;max-width:1500px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:12px}.topbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;flex:none}.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.5px;font-size:19px}.brand-mark{width:36px;height:36px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#83a2ff,#5c6ee8);box-shadow:0 7px 22px #637ff044;font-size:18px}.brand-mark img{width:100%;height:100%;object-fit:cover}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:2px}.top-actions{display:flex;align-items:center;gap:9px}.muted{color:var(--muted)}.tiny{font-size:12px}.btn{border:1px solid transparent;border-radius:11px;padding:10px 14px;background:linear-gradient(135deg,#819eff,#617cf1);color:#081126;font-weight:800}.btn.ghost{background:#182338;border-color:#2b3a53;color:#dce7ff}.btn.icon{width:39px;height:39px;padding:0;display:grid;place-items:center;font-size:17px}.workspace{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(0,1fr);border:1px solid #25334a;border-radius:22px;overflow:hidden;background:#0d1524;box-shadow:0 24px 80px #0005}.sidebar{min-width:0;display:flex;flex-direction:column;background:#101a2a;border-right:1px solid var(--line)}.profile-panel{padding:19px 17px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#121f32,#101a2a)}.profile-panel .avatar{width:48px;height:48px;border-radius:16px}.profile-copy{flex:1;min-width:0}.profile-copy strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-copy span{font-size:10px;color:var(--green)}.profile-tag{font:10px ui-monospace,monospace;color:#7f94b8;margin-top:4px}.side-head{padding:17px 17px 14px;border-bottom:1px solid var(--line)}.side-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.side-title h1{font-size:22px;margin:0;letter-spacing:-.7px}.online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #5fe0b088;margin-right:6px}.search{display:flex;gap:8px}.field{min-width:0;width:100%;border:1px solid #2b3b54;border-radius:12px;background:#0b1422;color:var(--text);padding:12px 13px;outline:none}.field:focus{border-color:#7c9cff;box-shadow:0 0 0 3px #7c9cff20}.search .btn{padding:0 14px}.list-label{padding:16px 20px 9px;color:#8292ac;font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}.people{overflow:auto;flex:1;padding:0 9px 12px}.person{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:0;border-radius:14px;background:transparent;color:inherit}.person:hover,.person.active{background:#1a2941}.avatar{width:44px;height:44px;flex:none;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#334c79,#253455);color:#dce7ff;font-weight:850;font-size:16px}.avatar.me{background:linear-gradient(145deg,#5e7bea,#4057b8)}.person-copy{min-width:0;flex:1}.person-name{font-size:13px;font-weight:800;margin-bottom:5px}.person-last{font-size:11px;color:#91a0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person-time{font-size:10px;color:#7586a2;align-self:flex-start}.side-foot{display:none}.chat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;border-top:1px solid var(--line);background:#0b1422}.chat-tab{border:1px solid transparent;border-radius:11px;background:transparent;color:#8393ad;padding:11px 8px;font-size:11px;font-weight:800}.chat-tab.active{background:#1a2a45;border-color:#31496e;color:#dce7ff}.chat-tab span{display:block;font-size:9px;font-weight:500;color:#7185a6;margin-top:3px}.group-empty{margin:auto;text-align:center;padding:24px;max-width:350px}.group-empty .welcome-icon{width:64px;height:64px;font-size:27px}.group-empty h3{font-size:17px;margin:0 0 8px}.group-empty p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}.side-foot .avatar{width:36px;height:36px;border-radius:12px;font-size:13px}.side-user{min-width:0;flex:1}.side-user strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.side-user span{font-size:10px;color:var(--muted)}.main{display:flex;flex-direction:column;min-width:0;background:radial-gradient(ellipse at 50% 0,#16233a 0,transparent 50%),#0b1321}.welcome{margin:auto;text-align:center;padding:30px;max-width:420px}.welcome-icon{width:76px;height:76px;margin:0 auto 20px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(145deg,#233d6b,#182744);font-size:34px;box-shadow:0 15px 40px #0004}.welcome h2{font-size:24px;margin:0 0 9px;letter-spacing:-.7px}.welcome p{font-size:13px;color:var(--muted);line-height:1.8;margin:0}.chat-area{display:flex;flex-direction:column;min-height:0;flex:1}.chat-head{height:76px;flex:none;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid var(--line);background:#111b2b}.chat-head .avatar{width:42px;height:42px}.chat-person{flex:1;min-width:0}.chat-person strong{display:block;font-size:14px}.chat-person span{font-size:11px;color:var(--muted)}.mobile-back{display:none}.messages{flex:1;min-height:0;overflow:auto;padding:24px clamp(14px,4vw,48px);display:flex;flex-direction:column;gap:12px}.dayline{text-align:center;color:#7789a7;font-size:10px;padding:10px}.bubble-row{display:flex;align-items:flex-end;gap:8px;max-width:min(78%,620px)}.bubble-row.mine{align-self:flex-end;flex-direction:row-reverse}.bubble{padding:11px 14px;border-radius:5px 17px 17px 17px;background:#1b2940;border:1px solid #2a3b55;color:#eaf0ff;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.mine .bubble{background:linear-gradient(145deg,#819eff,#6e86f0);border-color:#829eff;color:#081126;border-radius:17px 5px 17px 17px}.bubble-meta{font-size:9px;color:#8091ad;white-space:nowrap}.mine .bubble-meta{color:#8192b0}.composer-wrap{padding:14px 20px 18px;border-top:1px solid var(--line);background:#101a2a}.composer{display:flex;gap:9px;align-items:center}.composer .field{background:#0b1422;padding:14px 15px}.composer .btn{height:45px;padding:0 19px}.hint{text-align:right;font-size:10px;color:#72839e;margin-top:8px}.empty{padding:24px 15px;text-align:center;color:#8d9bb2;font-size:12px;line-height:1.8}.notice{padding:11px 14px;border-radius:12px;background:#1b2b49;color:#cbd9ff;font-size:12px;margin:0 0 10px}.notice.error{background:#3a202b;color:#ffb5bd}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#eaf0ff;color:#101a2a;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:750;transition:.2s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}.auth-wrap{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0,#243d70 0,transparent 55%),#080d18}.auth-card{width:min(430px,100%);padding:30px;border-radius:23px;border:1px solid #2a3b58;background:#111b2b;box-shadow:0 28px 90px #0008}.auth-kicker{font-size:10px;color:#9bb3ff;font-weight:900;letter-spacing:.2em}.auth-card h1{font-size:28px;letter-spacing:-1px;margin:13px 0 7px}.auth-card>p{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 20px}.auth-card label{display:block;font-size:11px;font-weight:800;color:#b8c5db;margin:14px 0 7px}.auth-card .btn{width:100%;margin-top:17px;height:45px}.auth-switch{width:100%;border:0;background:transparent;color:#a9bcff;padding:15px 0 0;font-size:12px;font-weight:750}.auth-foot{font-size:10px;color:#7788a3;line-height:1.7;margin-top:15px}.hidden{display:none!important}
+@media(max-width:760px){.shell{padding:8px;gap:7px}.topbar{height:45px;padding:0 4px}.brand{font-size:16px}.brand-mark{width:32px;height:32px}.top-actions .muted{display:none}.workspace{grid-template-columns:1fr;border-radius:17px}.sidebar{border:0}.main{display:none}.workspace.chat-open .sidebar{display:none}.workspace.chat-open .main{display:flex}.side-head{padding:17px 15px 13px}.side-title h1{font-size:20px}.people{padding:0 7px 10px}.chat-head{height:65px;padding:0 12px}.mobile-back{display:grid}.messages{padding:15px 12px}.bubble-row{max-width:91%}.composer-wrap{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}.composer .btn{padding:0 14px}.hint{display:none}.welcome{padding:20px}.side-foot{display:none}.profile-panel{padding:13px 12px}.chat-tabs{padding:8px}.chat-tab{padding:10px 6px}}
+.unread-pill{background:var(--blue2);color:#fff;border-radius:10px;padding:2px 6px;font-size:10px;margin-left:auto}.side-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 10px}.side-tools button{background:#17243a;border:1px solid var(--line);border-radius:8px;color:#b9c9e5;padding:9px 4px;font-size:11px;cursor:pointer}.side-tools button:hover{border-color:var(--blue);color:white}.side-tools b{color:var(--green)}.attach-button{position:relative;cursor:pointer;flex:0 0 42px}.attach-button input{display:none}.bubble-file{display:block;color:#b9c9ff;margin-top:8px;text-decoration:none}.bubble-attachment{display:block;margin-top:7px;max-width:min(320px,65vw);border-radius:10px}.bubble-attachment img{max-width:100%;max-height:240px;border-radius:10px;display:block}.bubble-meta .read-state{color:var(--green);margin-left:5px}.chat-head #chatMembers{margin-left:auto}
+/* Profile header: keep identity text readable and move actions to their own row. */
+.profile-panel{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-areas:"avatar copy" "actions actions";align-items:center;column-gap:12px;row-gap:10px;padding:15px 13px 13px;min-height:0}
+.profile-panel>.avatar{grid-area:avatar;width:48px;height:48px}
+.profile-panel>.profile-copy{grid-area:copy;min-width:0;width:100%;overflow:visible}
+.profile-copy strong{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-copy>span{display:block;white-space:nowrap;word-break:keep-all;line-height:1.5}
+.profile-tag{display:block;white-space:nowrap;word-break:keep-all;overflow:visible;font-size:10px;letter-spacing:.02em;line-height:1.4}
+.profile-actions{grid-area:actions;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;min-width:0}
+.profile-actions .btn{width:100%;min-width:0;height:34px;padding:0;font-size:14px}
+.search{align-items:stretch;min-width:0}
+.search .field{flex:1 1 auto;min-width:0}
+.search .btn{flex:0 0 54px;min-width:54px;padding:0 8px;white-space:nowrap;word-break:keep-all;writing-mode:horizontal-tb}
+@media(max-width:760px){.profile-panel{grid-template-columns:42px minmax(0,1fr);padding:12px;row-gap:9px}.profile-panel>.avatar{width:42px;height:42px}.profile-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.profile-actions .btn{height:33px}.profile-tag{font-size:9px}}
+
+/* Composer controls: vertically center attachment and send controls; prevent send label wrapping. */
+.composer{display:flex;align-items:center;gap:10px;min-width:0}
+.composer .attach-button{flex:0 0 68px;width:68px;height:56px;min-width:68px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:24px}
+.composer .field{flex:1 1 auto;min-width:0;height:64px;align-self:center}
+.composer>button.btn{flex:0 0 100px;width:100px;height:56px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;word-break:keep-all;writing-mode:horizontal-tb;padding:0 12px;line-height:1;font-size:16px}
+@media(max-width:760px){.composer{gap:7px}.composer .attach-button{flex-basis:48px;width:48px;min-width:48px;height:48px}.composer .field{height:48px}.composer>button.btn{flex-basis:70px;width:70px;height:48px;padding:0 8px;font-size:14px}}
+
+.profile-actions .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:46px;line-height:1}
+.profile-actions .btn>span{font-size:15px;line-height:1}
+.profile-actions .btn>small{font-size:9px;font-weight:700;white-space:nowrap;word-break:keep-all;line-height:1.2}
+@media(max-width:760px){.profile-actions .btn{height:42px}.profile-actions .btn>small{font-size:9px}}
+
+.global-search{position:fixed;inset:0;z-index:40;background:#050a13d9;backdrop-filter:blur(9px);display:grid;place-items:start center;padding:7vh 18px 24px}
+.global-search-card{width:min(920px,100%);max-height:86vh;overflow:hidden;display:flex;flex-direction:column;background:#101a2a;border:1px solid #30415e;border-radius:18px;box-shadow:0 30px 100px #000a}
+.global-search-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px}
+.global-search-head strong{display:block;font-size:19px}.global-search-head span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.search-categories{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:0 20px 13px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.search-category{flex:none;border:1px solid #2b3b54;background:#17243a;color:#aebdd5;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:750;white-space:nowrap}
+.search-category.active{background:#718df5;border-color:#829eff;color:#081126}
+.global-search-form{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}.global-search-form>span{font-size:24px;color:#91a9ff}.global-search-form .field{height:48px}.global-search-form .btn{height:48px;min-width:76px}
+.global-search-status{padding:5px 22px 10px;color:#8fa1bd;font-size:11px}
+.global-search-results{overflow:auto;padding:0 14px 18px;min-height:120px}
+.global-result{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:11px;background:transparent;color:var(--text);text-align:left}
+.global-result:hover{background:#1b2b45}.global-result-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#203454;color:#cbd9ff;flex:none}
+.global-result-copy{min-width:0;flex:1}.global-result-copy strong{display:block;font-size:13px}.global-result-copy span{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.global-result-type{font-size:10px;color:#8fa5cf}
+@media(max-width:760px){.global-search{padding:10px}.global-search-card{max-height:94vh}.global-search-head{padding:15px}.search-categories{padding:0 14px 11px}.global-search-form{padding:12px}.global-search-status{padding:4px 14px 9px}}
+
+/* Mobile viewport anchoring: keep the app and its controls at the top of the screen. */
+@media(max-width:760px){
+ html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+ body{position:relative}
+ .shell{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;max-width:none;margin:0;padding:0;gap:0;display:flex;flex-direction:column}
+ .workspace{position:relative;flex:1 1 0;height:100%;width:100%;min-height:0;margin:0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+ .sidebar{width:100%;height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+ .profile-panel,.side-head,.side-tools,.list-label,.chat-tabs{flex-shrink:0}
+ .people{flex:1 1 0;min-height:0;overflow-y:auto}
+ .main{min-height:0;height:100%;overflow:hidden}
+ .global-search{position:fixed;inset:0;z-index:100;padding: max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));align-items:start;overflow:hidden}
+ .global-search-card{width:100%;max-height:100%;height:auto;margin:0;border-radius:14px}
+ .global-search-head{flex:none}
+ .search-categories{flex:none;min-height:42px;overflow-x:auto;overflow-y:hidden;align-items:center;justify-content:flex-start;touch-action:pan-x}
+ .global-search-form{flex:none}
+ .global-search-status{flex:none}
+ .global-search-results{flex:1 1 auto;min-height:0;overflow-y:auto}
+}
+.friend-search-overlay{position:fixed;inset:0;z-index:1000;background:#050a13dc;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;pointer-events:auto}.friend-search-card{width:min(560px,100%);max-height:82vh;display:flex;flex-direction:column;overflow:hidden;background:#101a2a;border:1px solid #30415e;border-radius:18px;box-shadow:0 30px 100px #000a}.friend-search-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:19px 20px 14px;pointer-events:auto}.friend-search-head #closeFriendSearch{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation;cursor:pointer;flex:0 0 38px;min-width:38px;min-height:38px}.friend-search-head strong{display:block;font-size:18px}.friend-search-head span{display:block;color:var(--muted);font-size:11px;margin-top:4px}.friend-search-form{display:flex;gap:8px;padding:0 18px 12px}.friend-search-form .field{height:46px}.friend-search-form .btn{min-width:72px}.friend-search-status{padding:5px 20px 10px;color:#91a0b8;font-size:11px}.friend-search-results{overflow:auto;padding:0 12px 15px;min-height:90px}.friend-search-result{display:flex;align-items:center;gap:11px;padding:11px 9px;border-radius:11px}.friend-search-result:hover{background:#1a2941}.friend-search-result .avatar{width:40px;height:40px}.friend-search-result-copy{min-width:0;flex:1}.friend-search-result-copy strong{display:block;font-size:13px}.friend-search-result-copy span{display:block;color:var(--muted);font-size:10px;margin-top:3px}.friend-search-result .btn{padding:8px 11px;font-size:11px}.friend-search-result .btn:disabled{opacity:.7;cursor:default}@media(max-width:760px){.friend-search-overlay{padding:10px;align-items:start}.friend-search-card{max-height:calc(100dvh - 20px);margin-top:8vh}}
+.settings-overlay{position:fixed;inset:0;z-index:120;background:#050a13df;backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px}.settings-card{width:min(620px,100%);max-height:min(88vh,820px);display:flex;flex-direction:column;overflow:hidden;background:#101a2a;border:1px solid #30415e;border-radius:18px;box-shadow:0 30px 100px #000b}.settings-head{display:flex;align-items:center;justify-content:space-between;padding:19px 21px;border-bottom:1px solid var(--line)}.settings-head strong{font-size:19px}.settings-head span{display:block;color:var(--muted);font-size:11px;margin-top:4px}.settings-body{padding:13px;overflow:auto}.settings-entry{width:100%;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--text);text-align:left}.settings-entry:hover{background:#1a2941;border-color:#2d4263}.settings-entry>span:nth-child(2){flex:1;min-width:0}.settings-entry b{display:block;font-size:13px}.settings-entry small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.settings-entry-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#203454;font-size:18px}.settings-subpage{padding:4px 5px 10px}.settings-subpage h3{font-size:19px;margin:14px 8px 5px}.settings-subpage>p{font-size:11px;color:var(--muted);margin:0 8px 14px;line-height:1.7}.settings-back{border:0;background:transparent;color:#a9bcff;padding:8px;font-weight:800}.settings-list{max-height:38vh;overflow:auto}.settings-profile-row,.settings-friend-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #26354c}.settings-profile-row>span:nth-child(2),.settings-friend-row>span{flex:1;min-width:0;font-size:12px}.settings-profile-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.settings-friend-row input{width:18px;height:18px;accent-color:#819eff}.settings-primary{width:100%;margin-top:12px}.settings-note{font-size:10px;color:#91a0b8;line-height:1.7;padding:10px;margin-top:8px;background:#0b1422;border-radius:9px}.settings-actionbar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0;background:#101a2a}.settings-actionbar button{flex:1;border:1px solid #354661;border-radius:9px;background:#1b2940;color:#eaf0ff;padding:11px;font-weight:800}.settings-actionbar button:last-child{color:#ffabb5}.settings-toggle-list>label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 10px;border-bottom:1px solid #26354c;color:#dce7ff;font-size:12px}.settings-toggle-list input{width:19px;height:19px;accent-color:#819eff}.settings-refresh{border-bottom:1px solid #26354c;border-radius:0}.settings-profile-row button{border:1px solid #354661;background:#1b2940;color:#dce7ff;border-radius:8px;padding:7px 10px;font-size:11px}@media(max-width:760px){.settings-overlay{padding:10px;align-items:start}.settings-card{max-height:calc(100dvh - 20px);margin-top:4vh;border-radius:14px}.settings-body{padding:9px}.settings-list{max-height:34vh}}
+
+/* YouthTalk 전체 설정 화면 */
+.all-settings-profile{display:flex;align-items:center;gap:13px;padding:18px 12px 17px;border-bottom:1px solid #2a3850;margin:2px 0 10px}
+.all-settings-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#667eea,#7b62d9);font-size:20px;font-weight:900;color:white}
+.all-settings-profile-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.all-settings-profile-copy b{font-size:15px;color:#f2f5ff}.all-settings-profile-copy small,.all-settings-account-email small{font-size:11px;color:#9aa9c1}
+.all-settings-manage{border:1px solid #52658a;background:#1b2940;color:#dce7ff;border-radius:9px;padding:8px 15px;font-size:12px;font-weight:800}
+.all-settings-account{padding:13px 12px 14px;border-bottom:1px solid #2a3850;margin-bottom:10px}.all-settings-account-title{font-size:13px;font-weight:850;color:#f0f4ff;margin-bottom:12px}.all-settings-account-email{display:flex;align-items:center;gap:12px}.all-settings-account-email>span:first-child{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#203454;font-size:16px}.all-settings-account-email>span:last-child{display:flex;flex-direction:column;gap:4px}.all-settings-account-email b{font-size:12px;color:#e2eaff}
+.all-settings-group{border-top:1px solid #2a3850;border-bottom:1px solid #2a3850;margin:10px 0;background:#111d2d;border-radius:12px;overflow:hidden}.all-settings-row{width:100%;min-height:48px;display:flex;align-items:center;gap:13px;padding:8px 13px;border:0;border-bottom:1px solid #24334a;background:transparent;color:#e5ecfa;text-align:left}.all-settings-row:last-child{border-bottom:0}.all-settings-row b,.all-settings-app-row b{font-size:13px;font-weight:650;flex:1}.all-settings-icon{width:27px;flex:0 0 27px;text-align:center;font-size:17px}.all-settings-arrow{color:#8293ad;font-size:22px;font-weight:300}.all-settings-row:active{background:#1b2a40}.all-settings-app{border-top:1px solid #2a3850;margin:12px 0 4px;padding:13px 12px 18px}.all-settings-app-row{display:flex;align-items:center;gap:13px;color:#e5ecfa}.all-settings-app>small{display:block;margin:7px 0 0 40px;font-size:11px;color:#93a3bc}
+#settingsAll{padding-bottom:12px}#settingsAll>.settings-back{margin-bottom:2px}
+
+/* PWA install action */
+.profile-actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+#installAppButton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#installAppButton[hidden]{display:none!important}
+#installAppButton small{font-size:9px;line-height:1.1;margin:0;color:inherit}
+@media(max-width:760px){.profile-actions{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.auth-install{width:100%;margin:0 0 12px;height:42px}.auth-install[hidden]{display:none!important}
+
+/* Kakao-inspired conversation layout requested by the user */
+.chat-head{background:#a9c1d2!important;color:#253746;border-bottom:1px solid #91adbf}
+.chat-head .avatar{background:#8ed3df;color:#fff;overflow:hidden;border-radius:18px}
+.avatar img,.message-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.messages{background:#a9c1d2!important;gap:14px;padding:22px clamp(14px,4vw,42px)}
+.dayline{color:#526d80;background:#9bb7c9;border-radius:20px;padding:6px 12px;align-self:center}
+.bubble-row{max-width:min(82%,680px);gap:8px;align-items:flex-end}
+.bubble-row.received{align-self:flex-start}.bubble-row.mine{align-self:flex-end}
+.message-stack{display:flex;flex-direction:column;gap:4px;min-width:0}.message-content{display:flex;align-items:flex-end;gap:8px}
+.message-identity{display:flex;align-items:center;gap:8px;color:#425b6d;font-size:12px;font-weight:700;padding-left:2px}
+.message-avatar{width:32px;height:32px;border-radius:11px;background:#82cedb;color:#fff;display:grid;place-items:center;overflow:hidden;font-size:13px}
+.bubble{background:#fff!important;color:#171717!important;border:0!important;border-radius:18px 18px 18px 5px!important;padding:13px 16px;font-size:15px;box-shadow:0 1px 1px #526b7a12}
+.mine .bubble{background:#ffe500!important;color:#171717!important;border:0!important;border-radius:18px 5px 18px 18px!important}
+.bubble-meta,.mine .bubble-meta{color:#526d80;font-size:10px}
+.composer-wrap{background:#fff!important;border-top:1px solid #e7e7e7;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+.composer{gap:10px}.composer-plus,.composer-hash{border:0;background:#f1f1f1;color:#171717;width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;font-size:27px;font-weight:500;cursor:pointer}
+.composer-plus input{display:none}.composer-input-wrap{position:relative;flex:1;min-width:0}
+.composer-input-wrap .field{height:54px;border:0!important;border-radius:30px;background:#f1f1f1!important;color:#222;padding:0 56px 0 18px;font-size:16px;box-shadow:none!important}
+.composer-input-wrap .field::placeholder{color:#9b9b9b}
+.composer-emoji{position:absolute;right:8px;top:7px;width:40px;height:40px;border:0;border-radius:50%;background:#e5e5e5;color:#222;font-size:23px;cursor:pointer}
+.composer-send{width:0;flex:0 0 0;padding:0;border:0;overflow:hidden;opacity:0}
+.composer-hash{font-size:28px}
+@media(max-width:760px){.messages{padding:16px 12px}.bubble-row{max-width:90%}.message-avatar{width:30px;height:30px}.bubble{font-size:14px;padding:11px 14px}.composer-wrap{padding:9px 10px calc(10px + env(safe-area-inset-bottom))}.composer{gap:7px}.composer-plus,.composer-hash{width:43px;height:43px;flex-basis:43px;font-size:25px}.composer-input-wrap .field{height:49px;font-size:15px;padding-left:15px;padding-right:48px}.composer-emoji{width:36px;height:36px;top:6px;right:6px;font-size:21px}}
+
+.friend-add-tabs{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto}.friend-add-tabs button{white-space:nowrap;border:1px solid var(--line);background:#0b1422;color:var(--muted);border-radius:20px;padding:8px 11px;font-size:11px}.friend-add-tabs button.active{background:#304a78;color:#fff;border-color:#5475b7}.friend-add-panel{padding:4px 16px 18px;overflow:auto}.my-qr-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px}.my-qr-code{width:220px;min-height:220px;background:#fff;border-radius:12px;padding:10px;display:grid;place-items:center}.my-qr-code img,.my-qr-code canvas{max-width:100%;height:auto!important}.my-qr-card small{color:var(--muted);text-align:center}.friend-add-panel video{width:100%;max-height:300px;background:#05080d;border-radius:12px;display:none;margin:8px 0}.friend-add-panel .friend-search-form{padding:8px 0}.friend-add-panel .friend-search-results{padding:0;max-height:38vh}.friend-search-result .btn{white-space:nowrap}
+
+.friend-add-tabs{display:flex;gap:6px;overflow-x:auto;padding:0 18px 13px;border-bottom:1px solid var(--line)}.friend-add-tabs button{flex:none;border:1px solid #2b3b54;background:#17243a;color:#aebdd5;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:750}.friend-add-tabs button.active{background:#718df5;color:#081126;border-color:#829eff}.friend-add-panel{padding:16px 18px;overflow:auto}.my-qr-card{display:flex;align-items:center;flex-direction:column;gap:8px;text-align:center}.my-qr-avatar{width:54px;height:54px;border-radius:18px;overflow:hidden}.my-qr-avatar img{width:100%;height:100%;object-fit:cover}.my-qr-code{background:#fff;border-radius:12px;padding:10px;min-height:220px;min-width:220px;display:grid;place-items:center}.my-qr-code img{max-width:200px}.my-qr-card small{color:var(--muted);font-size:11px}.friend-add-panel video{display:none;width:100%;max-height:280px;background:#000;border-radius:12px;margin:10px 0}.friend-search-result .avatar{overflow:hidden}.friend-search-result .avatar img{width:100%;height:100%;object-fit:cover}.friend-search-result .btn{flex:none}@media(max-width:760px){.friend-add-tabs{padding:0 12px 10px}.friend-add-panel{padding:12px}.friend-search-result{gap:7px}.friend-search-result .btn{padding:7px 8px;font-size:10px}}
+
+/* Critical mobile fix: hidden modal must stay hidden and must not live inside auth form */
+.friend-search-overlay.hidden{display:none!important}
+
+/* YouthTalk owns its own mobile layout; do not inherit site-wide fixed sidebar rules */
+@media(max-width:760px){html,body{width:100%;height:100%;min-height:100%;overflow:hidden}.shell{height:100dvh;min-height:0;padding:0;display:flex;flex-direction:column;overflow:hidden}.workspace{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;height:100%;min-height:0;flex:1;border:0;border-radius:0;overflow:hidden}.workspace>.sidebar{position:relative!important;inset:auto!important;z-index:auto!important;width:auto!important;height:100%!important;max-height:none!important;min-height:0;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden!important;border-top:0!important;border-right:1px solid var(--line)!important;padding:0!important}.workspace>.main{position:relative!important;display:none;min-width:0;min-height:0;height:100%;padding:0!important;overflow:hidden}.workspace.chat-open>.sidebar{display:none!important}.workspace.chat-open>.main{display:flex!important;flex-direction:column!important}.people{min-height:0;overflow-y:auto}.chat-area,.messages{min-height:0}.friend-search-overlay.hidden,.global-search.hidden,.settings-overlay.hidden{display:none!important}}
+
+/* YouthTalk quick actions and bottom navigation alignment refresh */
+.profile-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;align-items:stretch;justify-items:stretch;width:100%;}
+.profile-actions .btn{width:100%!important;min-width:0;height:58px!important;min-height:58px!important;padding:6px 3px!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:5px!important;border-radius:12px!important;text-align:center!important;}
+.profile-actions .btn>span{font-size:21px!important;line-height:1!important;display:block;}
+.profile-actions .btn>small{font-size:11px!important;line-height:1.2!important;white-space:nowrap!important;}
+.chat-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;}
+.chat-tab{min-width:0;min-height:54px;padding:9px 4px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px!important;text-align:center;white-space:nowrap;}
+.chat-tab span{font-size:10px!important;margin:0!important;}
+.side-tools{display:none!important;}
+@media(max-width:760px){.profile-actions .btn{height:54px!important;min-height:54px!important}.profile-actions .btn>span{font-size:20px!important}.profile-actions .btn>small{font-size:10px!important}.chat-tabs{padding:9px 10px calc(9px + env(safe-area-inset-bottom))!important;gap:6px!important}.chat-tab{min-height:52px;font-size:12px!important}}
+
+
+/* Desktop: constrain the chat column; only the message history scrolls. */
+@media(min-width:761px){
+ .workspace>.main{min-width:0;min-height:0;overflow:hidden}
+ .workspace>.main>.chat-area{display:flex;flex:1 1 0;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden}
+ .workspace>.main>.chat-area>.chat-head{flex:0 0 76px}
+ .workspace>.main>.chat-area>.messages{display:flex;flex:1 1 0;min-height:0;height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+ .workspace>.main>.chat-area>.composer-wrap{flex:0 0 auto;position:relative;z-index:2}
+}
+
+/* Mobile send button: restore the hidden submit control in the composer. */
+@media(max-width:760px){
+ .composer-send{display:grid!important;place-items:center!important;flex:0 0 43px!important;width:43px!important;min-width:43px!important;height:43px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#ffe500!important;color:#171717!important;font-size:24px!important;font-weight:900!important;line-height:1!important;opacity:1!important;overflow:visible!important;visibility:visible!important}
+}
+ 
+/* Message replies */
+.reply-quote{display:flex;flex-direction:column;gap:3px;padding:7px 9px;margin:0 0 7px;border-left:3px solid #829eff;border-radius:5px;background:#0b142266;max-width:100%;min-width:150px}
+.reply-quote b{font-size:10px;color:#c8d6ff}.reply-quote span{font-size:11px;opacity:.88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:360px}
+.message-reply{border:1px solid #344763;background:#142139;color:#b9c9e5;border-radius:7px;padding:5px 8px;font-size:10px;align-self:center;opacity:.82}
+.message-reply:hover{border-color:#829eff;color:#fff;opacity:1}
+.reply-composer{display:flex;align-items:center;gap:10px;margin:0 0 9px;padding:8px 11px;border:1px solid #3a5075;border-left:3px solid #829eff;border-radius:9px;background:#17243a;color:#dce7ff}
+.reply-composer-copy{min-width:0;flex:1}.reply-composer-copy b{display:block;font-size:10px;color:#9fb5ff}.reply-composer-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#b7c5dc;margin-top:3px}
+.reply-composer button{border:0;background:transparent;color:#aebdd5;font-size:17px;padding:2px 6px}
+@media(max-width:760px){.message-reply{padding:5px 7px}.reply-quote span{max-width:220px}}
+
+/* Free digital gifts */
+.gift-overlay{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:#050a13df;backdrop-filter:blur(9px)}
+.gift-card{width:min(560px,100%);max-height:84vh;overflow:auto;background:#101a2a;border:1px solid #30415e;border-radius:18px;box-shadow:0 30px 100px #000a;padding:20px}
+.gift-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.gift-head strong{font-size:19px}.gift-subtitle{color:var(--muted);font-size:11px;line-height:1.6;margin:0 0 16px}
+.gift-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.gift-choice.selected,.gift-recipient.selected,.gift-card-style.selected{border-color:var(--blue);background:#263c60;box-shadow:0 0 0 1px var(--blue) inset}.gift-flow{margin-top:15px;border-top:1px solid #2b3b54;padding-top:14px}.gift-section-title{font-size:12px;font-weight:800;margin:0 0 9px;color:#dce7fa}.gift-recipient-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}.gift-recipient{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;border:1px solid #2b3b54;border-radius:10px;background:#142137;color:var(--text)}.gift-recipient .avatar{width:34px;height:34px;flex:none}.gift-recipient-copy{display:flex;flex-direction:column;gap:2px;min-width:0}.gift-recipient-copy strong{font-size:12px}.gift-recipient-copy small{font-size:10px;color:var(--muted)}.gift-card-styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gift-card-style{border:1px solid #2b3b54;border-radius:10px;background:#142137;color:var(--text);padding:10px 8px;font-size:11px}.gift-note-input{width:100%;margin-top:9px;box-sizing:border-box;background:#0b1422;color:var(--text);border:1px solid #30415e;border-radius:10px;padding:11px;font:inherit;font-size:12px}.gift-send-row{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.gift-send-row button{min-height:38px}.gift-selected-summary{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:#17243a;margin-bottom:12px;font-size:12px}.gift-recipient-empty{font-size:11px;color:var(--muted);padding:12px;text-align:center}
+.gift-choice{min-width:0;min-height:104px;border:1px solid #2b3b54;border-radius:13px;background:#17243a;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 5px}
+.gift-choice:hover,.gift-choice:focus-visible{border-color:var(--blue);background:#203454;outline:none}
+.gift-choice .gift-emoji{font-size:29px}.gift-choice strong{font-size:11px}
+.gift-note{margin-top:14px;color:#8fa1bd;font-size:10px;line-height:1.6}.gift-message-card{display:flex;align-items:center;gap:12px;min-width:170px;padding:9px 12px;border-radius:12px;background:linear-gradient(135deg,#263b60,#1a2943);border:1px solid #526b9c}.gift-message-emoji{font-size:30px}.gift-message-card strong,.gift-message-card small{display:block}.gift-message-card strong{font-size:12px}.gift-message-card small{font-size:11px;color:#c5d3ef;margin-top:4px}
+@media(max-width:760px){.gift-overlay{padding:10px}.gift-card{max-height:92vh;padding:15px}.gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gift-recipient-list{max-height:190px}}
+
+/* Friend-add modal: balanced full-width controls and centered layout */
+.friend-search-card{width:min(600px,100%);text-align:center}
+.friend-search-head{width:100%;text-align:left}
+.friend-add-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;width:100%;padding:12px 16px!important;overflow:visible!important;align-items:stretch}
+.friend-add-tabs button{width:100%!important;min-width:0!important;min-height:44px!important;padding:9px 5px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;white-space:normal!important;line-height:1.25!important;font-size:12px!important;border-radius:10px!important}
+.friend-add-panel{width:100%;box-sizing:border-box;padding:18px 22px 22px!important;text-align:center}
+.friend-add-panel>p{margin:4px auto 14px;max-width:440px;line-height:1.65}
+.friend-add-panel>button.btn{width:min(100%,360px)!important;min-height:48px!important;margin:8px auto!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:14px!important}
+.friend-add-panel .friend-search-form{width:100%;max-width:460px;margin:4px auto 10px!important;padding:8px 0!important;display:flex;align-items:center;justify-content:center;gap:9px}
+.friend-add-panel .friend-search-form .field{flex:1;min-width:0;height:48px!important;text-align:center}
+.friend-add-panel .friend-search-form .btn{flex:0 0 104px;min-height:48px!important;display:flex;align-items:center;justify-content:center}
+.friend-add-panel .friend-search-status{width:100%;text-align:center;padding:10px 8px!important;line-height:1.6}
+.friend-add-panel .friend-search-results{width:100%;max-width:500px;margin:8px auto 0;text-align:left}
+.friend-add-panel .friend-search-result{width:100%;box-sizing:border-box}
+.friend-add-panel .my-qr-card{width:100%;justify-content:center;text-align:center}
+.friend-add-panel .my-qr-code{margin:4px auto}
+.friend-add-panel video{width:100%;max-width:440px;margin:12px auto!important}
+@media(max-width:760px){
+ .friend-search-card{width:100%;max-height:calc(100dvh - 20px);margin-top:3vh}
+ .friend-add-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:12px!important}
+ .friend-add-tabs button{min-height:46px!important;font-size:13px!important}
+ .friend-add-panel{padding:16px 14px 20px!important}
+ .friend-add-panel .friend-search-form{max-width:none}
+ .friend-add-panel .friend-search-form .btn{flex-basis:88px}
+ .friend-add-panel .friend-search-results{max-width:none}
+}
+
+
+/* Global search: keep the original single-row category strip; only lightly tune sizing and alignment. */
+.global-search-card{width:min(920px,100%);text-align:center}
+.global-search-head{text-align:left}
+.search-categories{justify-content:center;gap:6px;padding-left:16px;padding-right:16px}
+.search-category{padding:8px 11px;font-size:11px}
+.global-search-form{width:100%;max-width:680px;margin:0 auto;padding:13px 18px 8px;justify-content:center;gap:8px}
+.global-search-form>span{flex:0 0 26px;text-align:center}
+.global-search-form .field{height:44px;flex:1;min-width:0}
+.global-search-form .btn{height:44px;min-width:72px}
+.global-search-status{text-align:center}
+.global-search-results{width:100%;max-width:820px;box-sizing:border-box;margin:0 auto;text-align:left}
+@media(max-width:760px){
+ .search-categories{justify-content:flex-start;gap:6px}
+ .search-category{padding:8px 10px;font-size:11px}
+ .global-search-form{padding:11px 12px 8px;gap:7px}
+ .global-search-form>span{flex-basis:22px;font-size:22px}
+ .global-search-form .field{height:44px;font-size:14px;padding:0 11px}
+ .global-search-form .btn{height:44px;min-width:70px;padding:0 9px}
+ .global-search-results{padding:0 12px 16px}
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+<a class="brand" href="/"><span class="brand-mark"><img src="/assets/youthtalk-icon.svg?v=4" alt="YouthTalk"></span><span>YouthTalk<small>YOUTHDEVELOPER MESSENGER</small></span></a>
+<div class="top-actions"><span class="muted tiny" id="myName"></span><a class="btn ghost" href="./chat-admin.html" style="font-size:11px;padding:9px 11px">관리자</a><button class="btn ghost" id="logoutTopbar" style="font-size:11px;padding:9px 11px">로그아웃</button></div>
+</header>
+<div id="alert" aria-live="polite"></div>
+<div class="workspace" id="layout">
+<aside class="sidebar">
+<div class="profile-panel">
+  <div class="avatar me" id="myAvatar">?</div>
+  <div class="profile-copy"><strong id="sideName">내 프로필</strong><span>● 온라인</span><div class="profile-tag">YOUTH TALK / USER</div></div>
+  <div class="profile-actions" aria-label="빠른 메뉴">
+    <button class="btn ghost icon" id="profileSearchButton" type="button" title="검색" aria-label="검색"><span aria-hidden="true">⌕</span><small>검색</small></button>
+    <button class="btn ghost icon" id="friendsQuickButton" type="button" title="친구 추가" aria-label="친구 추가"><span aria-hidden="true">♙＋</span><small>친구 추가</small></button>
+    
+    <button class="btn ghost icon" id="giftButton" type="button" title="선물하기" aria-label="선물하기"><span aria-hidden="true">🎁</span><small>선물하기</small></button>
+    <button class="btn ghost icon" id="profileButton" type="button" title="설정" aria-label="설정"><span aria-hidden="true">⚙</span><small>설정</small></button>
+  </div>
+</div>
+<div class="side-head"><div class="side-title"><h1>메시지</h1><span class="tiny muted"><i class="online-dot"></i>연결됨</span></div></div>
+
+<div class="list-label" id="listLabel">최근 대화</div><div class="people" id="people"><div class="empty">로그인하면 대화 목록이 여기에 표시돼.</div></div>
+<nav class="chat-tabs" aria-label="채팅 종류">
+  <button class="chat-tab" id="friendsTab" type="button" aria-selected="false">♙ 친구<span>친구 목록</span></button>
+  <button class="chat-tab active" id="directTab" type="button" aria-selected="true">◉ 1:1<span>개인 대화</span></button>
+  <button class="chat-tab" id="groupTab" type="button" aria-selected="false">⌘ 그룹<span>함께 대화</span></button>
+</nav>
+</aside>
+<main class="main">
+<div class="welcome" id="welcome"><div class="welcome-icon">✉</div><h2>대화를 시작해 봐</h2><p>검색에서 누구든 찾아 바로 메시지를 보낼 수 있어.<br>친구 추가는 QR 코드, 연락처, ID, 추천 친구로 할 수 있어.</p></div>
+<div id="groupEmpty" class="group-empty hidden"><button class="btn ghost mobile-back" id="groupBack" type="button" style="margin:0 auto 14px">‹ 대화 목록</button><div class="welcome-icon">⌘</div><h3>그룹 채팅</h3><p>그룹을 선택하거나 새 그룹을 만들어 대화해 봐.</p><button class="btn" id="createGroupMain" type="button">새 그룹 만들기</button></div>
+<div id="chatArea" class="chat-area hidden">
+<header class="chat-head"><button class="btn ghost icon mobile-back" id="back" aria-label="대화 목록으로">‹</button><div class="avatar" id="chatAvatar">?</div><div class="chat-person"><strong id="chatName"></strong><span id="chatSubtitle">1:1 개인 대화</span></div></header>
+<div class="messages" id="messages" aria-live="polite"></div>
+<div class="composer-wrap"><form class="composer" id="sendForm"><label class="composer-plus" title="파일 첨부">＋<input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,application/zip" hidden></label><div class="composer-input-wrap"><input class="field" id="messageInput" maxlength="2000" placeholder="메시지 입력" autocomplete="off"><button class="composer-emoji" id="emojiButton" type="button" aria-label="이모티콘">☻</button></div><button class="composer-hash" id="hashButton" type="button" aria-label="샵">#</button><button class="composer-send" type="submit" aria-label="보내기">↑</button></form><div class="hint">최대 2,000자 · 파일 5MB 이하</div></div>
+</div>
+</main>
+</div>
+</div>
+<div class="auth-wrap" id="authWrap"><form class="auth-card" id="authForm"><div class="auth-kicker">YOUTHDEVELOPER · MESSENGER</div><h1 id="authTitle">다시 만나서 반가워!</h1><p id="authDesc">YouthTalk에 로그인하고 대화를 이어가 봐.</p><div id="authError" class="notice error hidden"></div><label for="authNickname">닉네임</label><input class="field" id="authNickname" maxlength="20" minlength="2" placeholder="2~20자 닉네임" autocomplete="username" required><label for="authPassword">비밀번호</label><input class="field" id="authPassword" type="password" minlength="8" maxlength="128" placeholder="8자 이상" autocomplete="current-password" required><button class="btn" id="authSubmit" type="button">로그인</button><button class="auth-switch" type="button" id="authSwitch">처음이야? 새 계정 만들기</button><div class="auth-foot">계정과 메시지는 기존 YouthDeveloper 서버에 저장돼. 비밀번호는 서버에서 PBKDF2 방식으로 해시 처리돼.</div></form></div>
+<div class="friend-search-overlay hidden" id="friendSearchOverlay" role="dialog" aria-modal="true" aria-label="친구 추가"><section class="friend-search-card"><header class="friend-search-head"><div><strong>친구 추가</strong><span>QR 코드, 연락처, YouthTalk ID로 친구를 추가해 봐.</span></div><button type="button" class="btn ghost icon" id="closeFriendSearch" aria-label="닫기">×</button></header><nav class="friend-add-tabs"><button type="button" class="active" data-friend-tab="qr">내 QR</button><button type="button" data-friend-tab="scan">QR 스캔</button><button type="button" data-friend-tab="id">YouthTalk ID</button><button type="button" data-friend-tab="contacts">연락처</button><button type="button" data-friend-tab="recommend">추천 친구</button></nav><section class="friend-add-panel" data-friend-panel="qr"><div class="my-qr-card"><div id="myQrAvatar" class="avatar me my-qr-avatar">?</div><div id="myQrCode" class="my-qr-code"></div><b id="myQrNickname">내 프로필</b><span id="myQrId" class="muted"></span><small>상대방이 이 QR 코드를 스캔하면 내 프로필을 찾을 수 있어.</small></div></section><section class="friend-add-panel hidden" data-friend-panel="scan"><p class="muted">상대방의 YouthTalk QR 코드를 카메라로 비춰 줘.</p><video id="friendQrVideo" playsinline></video><button class="btn" id="startQrScan" type="button">카메라로 QR 스캔</button><div id="qrScanStatus" class="friend-search-status">카메라 권한이 필요해.</div></section><section class="friend-add-panel hidden" data-friend-panel="id"><form id="friendSearchForm" class="friend-search-form"><input class="field" id="friendSearchInput" maxlength="40" placeholder="YouthTalk ID 입력" autocomplete="off" required><button class="btn" type="submit">찾기</button></form><div id="friendSearchStatus" class="friend-search-status">상대방의 YouthTalk ID를 입력해 줘.</div><div id="friendSearchResults" class="friend-search-results"></div></section><section class="friend-add-panel hidden" data-friend-panel="contacts"><p>연락처에서 친구를 찾을 수 있어. 연락처 접근은 네가 직접 선택할 때만 요청해.</p><button class="btn" id="pickContacts" type="button">연락처에서 선택</button><div id="contactsStatus" class="friend-search-status">선택한 연락처의 이메일과 YouthTalk 가입 이메일이 일치하는 회원을 찾아.</div><div id="contactsResults" class="friend-search-results"></div></section><section class="friend-add-panel hidden" data-friend-panel="recommend"><div id="recommendFriends" class="friend-search-results"><div class="empty">추천 친구를 불러오는 중…</div></div></section></section></div>
+<section id="globalSearch" class="global-search hidden" aria-label="통합 검색">
+  <div class="global-search-card">
+    <div class="global-search-head"><div><strong>통합 검색</strong><span>친구, 대화, 메시지를 한곳에서 찾아봐.</span></div><button type="button" class="btn ghost icon" id="closeGlobalSearch" aria-label="검색 닫기">×</button></div>
+    <nav class="search-categories" id="searchCategories" aria-label="검색 범위">
+      <button type="button" class="search-category active" data-category="전체">전체</button><button type="button" class="search-category" data-category="친구">친구</button><button type="button" class="search-category" data-category="채팅방">채팅방</button><button type="button" class="search-category" data-category="메시지">메시지</button><button type="button" class="search-category" data-category="설정">설정</button><button type="button" class="search-category" data-category="프로필">프로필</button><button type="button" class="search-category" data-category="채널">채널</button><button type="button" class="search-category" data-category="예약">예약</button><button type="button" class="search-category" data-category="쇼핑">쇼핑</button><button type="button" class="search-category" data-category="주문하기">주문하기</button><button type="button" class="search-category" data-category="오픈채팅">오픈채팅</button><button type="button" class="search-category" data-category="이모티콘">이모티콘</button>
+    </nav>
+    <div id="globalSearchForm" class="global-search-form" role="search"><span>⌕</span><input id="globalSearchInput" class="field" type="search" placeholder="무엇이든 검색해 봐..." autocomplete="off"><button class="btn" id="globalSearchSubmit" type="button">검색</button></div>
+    <div class="global-search-status" id="globalSearchStatus">검색어를 입력하면 전체 결과를 찾아줄게.</div>
+    <div class="global-search-results" id="globalSearchResults"></div>
+  </div>
+</section>
+<section id="settingsPopup" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-label="설정">
+ <div class="settings-card">
+  <header class="settings-head"><div><strong>설정</strong><span>계정과 친구 설정을 관리해 봐.</span></div><button class="btn ghost icon" id="closeSettings" type="button" aria-label="닫기">×</button></header>
+  <div class="settings-body">
+   <button class="settings-entry" type="button" data-settings-page="multi"><span class="settings-entry-icon">👥</span><span><b>멀티프로필</b><small>멀티프로필 목록 · 만들기 · 친구 관리</small></span><span>›</span></button>
+   <button class="settings-entry" type="button" data-settings-page="edit"><span class="settings-entry-icon">☑</span><span><b>친구 목록 편집</b><small>친구 숨기기 · 삭제 · 차단</small></span><span>›</span></button>
+   <button class="settings-entry" type="button" data-settings-page="friends"><span class="settings-entry-icon">♙</span><span><b>친구 관리</b><small>연락처 동기화와 친구 추천 설정</small></span><span>›</span></button>
+   <button class="settings-entry" type="button" data-settings-page="all"><span class="settings-entry-icon">⚙</span><span><b>전체 설정</b><small>추가 설정은 다음 단계에서 구성할게.</small></span><span>›</span></button>
+   <section class="settings-subpage hidden" id="settingsMulti"><button class="settings-back" type="button">‹ 설정</button><h3>멀티프로필</h3><p>프로필을 여러 개 만들어 친구별로 보여줄 프로필을 관리해.</p><div id="multiProfileList" class="settings-list"></div><button class="btn settings-primary" id="createMultiProfile" type="button">＋ 멀티프로필 만들기</button><div class="settings-note">현재는 이 기기에 프로필 초안이 저장돼. 친구별 공개 적용은 서버 기능 연결이 필요해.</div></section>
+   <section class="settings-subpage hidden" id="settingsEdit"><button class="settings-back" type="button">‹ 설정</button><h3>친구 목록 편집</h3><p>편집할 친구를 선택해. 선택한 친구에게 아래 작업을 적용할 수 있어.</p><div id="friendEditList" class="settings-list"><div class="empty">친구 목록을 불러오는 중…</div></div><div class="settings-actionbar"><button type="button" data-friend-action="hide">숨기기</button><button type="button" data-friend-action="delete">삭제</button><button type="button" data-friend-action="block">차단</button></div><div class="settings-note">숨김·삭제·차단의 서버 동기화는 별도 API 연결이 필요해. 지금은 실제 계정 관계를 변경하지 않아.</div></section>
+   <section class="settings-subpage hidden" id="settingsFriends"><button class="settings-back" type="button">‹ 설정</button><h3>친구 관리</h3><p>친구 추가와 연락처 기반 기능을 관리해.</p><div class="settings-toggle-list">
+    <label>자동 친구 추가(연락처)<input type="checkbox" data-setting-toggle="autoContact"></label>
+    <button type="button" class="settings-entry settings-refresh" id="refreshContacts"><span>↻</span><span><b>친구 목록 새로고침</b><small>연락처를 기준으로 친구 목록을 갱신</small></span><span>›</span></button>
+    <label>연락처 이름 가져오기<input type="checkbox" data-setting-toggle="contactNames"></label>
+    <label>친구 이름 동기화<input type="checkbox" data-setting-toggle="syncNames"></label>
+    <label>전화번호로 친구 추가 허용<input type="checkbox" data-setting-toggle="phoneAdd"></label>
+    <label>친구 추천 허용<input type="checkbox" data-setting-toggle="recommend"></label>
+    <button type="button" class="settings-entry settings-refresh" data-settings-page="hidden"><span>🙈</span><span><b>숨긴 친구 관리</b><small>숨긴 친구 목록 보기</small></span><span>›</span></button>
+    <button type="button" class="settings-entry settings-refresh" data-settings-page="blocked"><span>🚫</span><span><b>차단 친구 관리</b><small>차단한 친구 목록 보기</small></span><span>›</span></button>
+    <label>추모 프로필로 전환된 친구 보여주기<input type="checkbox" data-setting-toggle="memorial"></label>
+   </div><div class="settings-note">연락처 접근·전화번호 기반 친구 찾기는 개인정보 권한과 서버 연동을 추가한 뒤 활성화할 수 있어. 토글은 현재 기기 설정으로 저장돼.</div></section>
+   <section class="settings-subpage hidden" id="settingsInfo"><button class="settings-back" type="button">‹ 설정</button><h3 id="settingsInfoTitle">친구 관리</h3><p id="settingsInfoText">목록이 없어.</p><div id="settingsInfoList" class="settings-list"></div></section>
+   <section class="settings-subpage hidden" id="settingsAll">
+<button class="settings-back" type="button">‹ 설정</button>
+<div class="all-settings-profile"><div class="all-settings-avatar" id="allSettingsAvatar">?</div><div class="all-settings-profile-copy"><b id="allSettingsName">내 이름</b><small id="allSettingsPhone">전화번호 미등록</small></div><button type="button" class="all-settings-manage" data-settings-topic="프로필 관리">관리</button></div>
+<div class="all-settings-account"><div class="all-settings-account-title">YouthTalk 계정</div><div class="all-settings-account-email"><span>✉</span><span><b>이메일</b><small id="allSettingsEmail">이메일 미등록</small></span></div></div>
+<div class="all-settings-group"><button type="button" class="all-settings-row" data-settings-topic="패밀리 계정"><span class="all-settings-icon">👨‍👩‍👧‍👦</span><b>패밀리 계정</b><span class="all-settings-arrow">›</span></button></div>
+<div class="all-settings-group">
+<button type="button" class="all-settings-row" data-settings-topic="개인/보안"><span class="all-settings-icon">🔒</span><b>개인/보안</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="친구"><span class="all-settings-icon">👥</span><b>친구</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="알림"><span class="all-settings-icon">🔔</span><b>알림</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="채팅"><span class="all-settings-icon">💬</span><b>채팅</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="백업"><span class="all-settings-icon">☁️</span><b>백업</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="데이터 및 저장공간"><span class="all-settings-icon">🗄️</span><b>데이터 및 저장공간</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="화면"><span class="all-settings-icon">📱</span><b>화면</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="테마"><span class="all-settings-icon">🎨</span><b>테마</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="이모티콘"><span class="all-settings-icon">😊</span><b>이모티콘</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="통화"><span class="all-settings-icon">📞</span><b>통화</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="언어"><span class="all-settings-icon">🌐</span><b>언어</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="실험실"><span class="all-settings-icon">🧪</span><b>실험실</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="기타"><span class="all-settings-icon">⚙️</span><b>기타</b><span class="all-settings-arrow">›</span></button>
+</div>
+<div class="all-settings-group">
+<button type="button" class="all-settings-row" data-settings-topic="공지사항"><span class="all-settings-icon">📢</span><b>공지사항</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="유스톡 안녕가이드"><span class="all-settings-icon">📖</span><b>유스톡 안녕가이드</b><span class="all-settings-arrow">›</span></button>
+<button type="button" class="all-settings-row" data-settings-topic="고객센터"><span class="all-settings-icon">🎧</span><b>고객센터</b><span class="all-settings-arrow">›</span></button>
+</div>
+<div class="all-settings-app"><div class="all-settings-app-row"><span class="all-settings-icon">📲</span><b>앱 관리</b></div><small>버전 <span id="allSettingsVersion">1.0.0</span></small></div>
+</section>
+  </div>
+ </div>
+</section>
+<div class="gift-overlay hidden" id="giftOverlay" role="dialog" aria-modal="true" aria-label="무료 선물 보내기"><section class="gift-card"><header class="gift-head"><strong>🎁 무료 선물 보내기</strong><button class="btn ghost" id="closeGift" type="button" aria-label="닫기">✕</button></header><p class="gift-subtitle">선물을 고르고, 받을 친구와 카드까지 정해서 보내 봐. 모든 선물은 무료야.</p><div class="gift-grid" id="giftGrid"><button class="gift-choice" type="button" data-gift="꽃다발" data-emoji="💐"><span class="gift-emoji">💐</span><strong>꽃다발</strong></button><button class="gift-choice" type="button" data-gift="응원 쿠폰" data-emoji="💌"><span class="gift-emoji">💌</span><strong>응원 쿠폰</strong></button><button class="gift-choice" type="button" data-gift="커피 한 잔" data-emoji="☕"><span class="gift-emoji">☕</span><strong>커피 한 잔</strong></button><button class="gift-choice" type="button" data-gift="달콤한 케이크" data-emoji="🍰"><span class="gift-emoji">🍰</span><strong>케이크</strong></button><button class="gift-choice" type="button" data-gift="귀여운 곰인형" data-emoji="🧸"><span class="gift-emoji">🧸</span><strong>곰인형</strong></button><button class="gift-choice" type="button" data-gift="반짝 별" data-emoji="🌟"><span class="gift-emoji">🌟</span><strong>반짝 별</strong></button><button class="gift-choice" type="button" data-gift="행운 네잎클로버" data-emoji="🍀"><span class="gift-emoji">🍀</span><strong>네잎클로버</strong></button><button class="gift-choice" type="button" data-gift="축하 폭죽" data-emoji="🎉"><span class="gift-emoji">🎉</span><strong>축하 폭죽</strong></button></div><div id="giftFlow" class="gift-flow hidden"><div class="gift-selected-summary" id="giftSelectedSummary"></div><h3 class="gift-section-title">받을 사람 선택</h3><div id="giftRecipients" class="gift-recipient-list"><div class="gift-recipient-empty">친구와 채팅 목록을 불러오는 중…</div></div><div id="giftCardOptions" class="hidden"><h3 class="gift-section-title" style="margin-top:15px">카드 디자인 선택</h3><div class="gift-card-styles"><button type="button" class="gift-card-style selected" data-gift-card="따뜻한 마음">💌 따뜻한 마음</button><button type="button" class="gift-card-style" data-gift-card="축하해">🎉 축하해</button><button type="button" class="gift-card-style" data-gift-card="응원할게">🌟 응원할게</button><button type="button" class="gift-card-style" data-gift-card="고마워">💐 고마워</button></div><input id="giftNoteInput" class="gift-note-input" maxlength="60" placeholder="카드에 쓸 한 줄을 입력해 줘 (최대 60자)"><div class="gift-send-row"><button type="button" class="btn" id="sendGiftNow" disabled>🎁 선물 보내기</button></div></div><p class="gift-note">선물은 선택한 친구와의 1:1 채팅으로 전송돼. 유료 결제나 실제 상품 구매는 없어.</p></div></section></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(()=>{'use strict';
+const API='https://youthtalk-api.youthdeveloper-github.workers.dev/api/chat';
+const $=s=>document.querySelector(s);
+let giftDraft={emoji:'',name:'',recipient:null,card:'따뜻한 마음',note:''};
+let searchCategory='전체',searchTimer=0;
+/* Settings navigation is handled early in capture phase so every visible setting opens a real panel. */
+const settingsTopicOptions={
+ '패밀리 계정':[['familyInvite','가족 초대 알림 받기'],['familyShare','가족 프로필 공유']],
+ '개인/보안':[['loginNotice','새 기기 로그인 알림'],['profileSearch','전화번호로 내 프로필 검색 허용'],['readReceiptPrivacy','읽음 상태 표시']],
+ '알림':[['pushNotice','메시지 알림'],['friendNotice','친구 요청 알림'],['soundNotice','알림 소리'],['previewNotice','알림 미리보기']],
+ '채팅':[['enterSend','Enter 키로 메시지 전송'],['autoDownload','이미지 자동 다운로드'],['linkPreview','링크 미리보기'],['readMark','읽음 표시']],
+ '백업':[['backupNotice','백업 안내 알림'],['wifiBackup','Wi-Fi에서만 백업']],
+ '데이터 및 저장공간':[['dataSaver','데이터 절약 모드'],['imageQuality','이미지 원본 화질 유지']],
+ '화면':[['compactChat','채팅 목록 간격 좁게'],['showAvatars','프로필 사진 표시'],['animations','화면 애니메이션']],
+ '테마':[],
+ '이모티콘':[['emojiSuggestions','이모티콘 추천'],['recentEmoji','최근 사용 이모티콘 저장']],
+ '통화':[['callNotice','통화 알림'],['callWifi','Wi-Fi 통화 우선']],
+ '언어':[['koreanLanguage','한국어 사용']],
+ '실험실':[['labNewUI','새로운 화면 실험 기능'],['labPreview','실험 기능 미리보기']],
+ '기타':[['autoUpdate','앱 업데이트 안내'],['usageStats','사용 통계 공유']]
+};
+const youthThemes={
+ youthdeveloper:{name:'youthdeveloper',bg:'#0b1020',panel:'#141b31',panel2:'#1b2540',line:'#303d61',text:'#f1f4ff',muted:'#a3afd0',accent:'#5f7fff',accent2:'#7c91ff',chat:'#101a30',bubble:'#202d4b',mine:'#5f7fff',light:false},
+ blue:{name:'블루',bg:'#080d18',panel:'#101827',panel2:'#141f31',line:'#25334a',text:'#edf3ff',muted:'#91a0b8',accent:'#7c9cff',accent2:'#5c7df2',chat:'#0b1321',bubble:'#1b2940',mine:'#819eff',light:false},
+ white:{name:'화이트',bg:'#f3f6fc',panel:'#ffffff',panel2:'#edf2fa',line:'#d8e0ed',text:'#172238',muted:'#68758b',accent:'#4f6fdc',accent2:'#7893ed',chat:'#f7f9fd',bubble:'#e8edf6',mine:'#dce6ff',light:true},
+ black:{name:'블랙',bg:'#050505',panel:'#101010',panel2:'#191919',line:'#303030',text:'#f4f4f4',muted:'#a0a0a0',accent:'#b8b8b8',accent2:'#858585',chat:'#090909',bubble:'#202020',mine:'#444444',light:false}
+};
+function applyYouthTheme(name,save=true){
+ const selected=youthThemes[name]?name:'youthdeveloper',theme=youthThemes[selected];
+ document.body.dataset.youthTheme=selected;
+ const root=document.documentElement;
+ for(const [key,value] of Object.entries({bg:theme.bg,panel:theme.panel,panel2:theme.panel2,line:theme.line,text:theme.text,muted:theme.muted,blue:theme.accent,blue2:theme.accent2}))root.style.setProperty('--'+key,value);
+ let style=document.getElementById('youthThemeLiveStyles');
+ if(!style){style=document.createElement('style');style.id='youthThemeLiveStyles';document.head.appendChild(style);}
+ const s='body[data-youth-theme="'+selected+'"] ';
+ style.textContent=
+ s+'{background:'+(theme.light?'#eef2f8':'radial-gradient(ellipse at 8% 0,'+theme.panel2+' 0,transparent 35rem),'+theme.bg)+'!important;color:'+theme.text+'!important;color-scheme:'+(theme.light?'light':'dark')+'}'+
+ s+'.workspace,'+s+'.settings-card,'+s+'.global-search-card,'+s+'.gift-card,'+s+'.sidebar,'+s+'.composer-wrap,'+s+'.auth-card{background:'+theme.panel+'!important;color:'+theme.text+'!important;border-color:'+theme.line+'!important}'+
+ s+'.main,'+s+'.chat-area{background:'+theme.chat+'!important}'+
+ s+'.chat-head,'+s+'.side-head,'+s+'.profile-panel{background:'+theme.panel2+'!important;color:'+theme.text+'!important}'+
+ s+'.bubble{background:'+theme.bubble+'!important;border-color:'+theme.line+'!important;color:'+theme.text+'!important}'+
+ s+'.mine .bubble{background:'+theme.mine+'!important;border-color:'+theme.accent+'!important;color:'+(theme.light?'#172238':'#fff')+'!important}'+
+ s+'.btn:not(.ghost),'+s+'.settings-primary{background:'+theme.accent+'!important;border-color:'+theme.accent+'!important;color:#fff!important}'+
+ s+'.field,'+s+'input,'+s+'textarea{background:'+(theme.light?'#fff':'#0b1220')+'!important;color:'+theme.text+'!important;border-color:'+theme.line+'!important}'+
+ s+'.settings-entry,'+s+'.all-settings-row,'+s+'.settings-toggle-list label{color:'+theme.text+'!important;border-color:'+theme.line+'!important}'+
+ s+'.settings-note,'+s+'.notice{background:'+theme.panel2+'!important;color:'+theme.muted+'!important}'+
+ s+'.theme-choice{background:'+theme.panel2+';color:'+theme.text+';border:1px solid '+theme.line+'}'+
+ s+'.theme-choice.selected{border:2px solid '+theme.accent+';box-shadow:0 0 0 2px '+theme.accent+'33}'+
+ s+'.theme-choice small,'+s+'.theme-season-card small{color:'+theme.muted+'}'+
+ s+'.theme-season-card{background:'+theme.panel2+';border:1px solid '+theme.line+';color:'+theme.text+'}'+
+ '.theme-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 22px}'+
+ '.theme-choice{min-height:112px;border-radius:12px;padding:13px;text-align:left;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;align-items:center;gap:4px 10px}'+
+ '.theme-choice strong{font-size:13px}.theme-choice small{grid-column:2;font-size:10px;line-height:1.4}.theme-swatch{grid-row:1/4;width:32px;height:54px;border-radius:9px;border:1px solid #8885;background:linear-gradient(145deg,#5f7fff 0 45%,#202d4b 45% 100%)}'+
+ '.theme-swatch-white{background:linear-gradient(145deg,#fff 0 50%,#dce6ff 50%)}.theme-swatch-black{background:linear-gradient(145deg,#111 0 50%,#444 50%)}.theme-swatch-blue{background:linear-gradient(145deg,#7c9cff 0 50%,#1b2940 50%)}'+
+ '.theme-current{grid-column:2;font-size:10px;color:'+theme.accent+'}.theme-season-title{margin:18px 0 9px}.theme-season-card{display:flex;align-items:center;gap:12px;padding:13px;border-radius:12px}.theme-season-card>span{font-size:24px}.theme-season-card div{flex:1;display:grid;gap:4px}.theme-season-card small{font-size:10px}.theme-season-card em{font-size:10px;font-style:normal;white-space:nowrap;opacity:.75}@media(max-width:420px){.theme-choice-grid{gap:7px}.theme-choice{padding:10px;grid-template-columns:27px 1fr}.theme-swatch{width:26px;height:46px}}';
+ if(save)localStorage.setItem('yd_chat_theme',selected);
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme.bg;
+}
+function openSettingsTopic(topic){
+ const body=$('.settings-body');if(!body)return;
+ let page=$('#settingsTopicPage');
+ if(!page){page=document.createElement('section');page.id='settingsTopicPage';page.className='settings-subpage';body.appendChild(page);}
+ document.querySelectorAll('.settings-body>.settings-entry,.settings-subpage').forEach(el=>el.classList.add('hidden'));
+ const prefs=readSettings();
+ const rows=settingsTopicOptions[topic];
+ let content='';
+ if(topic==='프로필 관리'){
+  content='<p>내 프로필 정보를 확인하고 관리해.</p><div class="settings-list"><div class="settings-friend-row"><span>닉네임</span><b>'+esc(me?.nickname||'미등록')+'</b></div><div class="settings-friend-row"><span>전화번호</span><b>'+esc(me?.phone||me?.phoneNumber||'미등록')+'</b></div><div class="settings-friend-row"><span>이메일</span><b>'+esc(me?.email||'미등록')+'</b></div></div><p class="settings-note">프로필 정보 변경은 계정 서버 기능 연결이 필요해.</p>';
+ }else if(topic==='공지사항'){
+  content='<p>현재 등록된 공지사항이 없어.</p><div class="settings-note">새 공지사항이 등록되면 여기에 표시할게.</div>';
+ }else if(topic==='유스톡 안녕가이드'){
+  content='<p>YouthTalk 사용 가이드</p><div class="settings-list"><div class="settings-friend-row">친구 추가: 친구 메뉴에서 요청을 보내고 상대방의 수락을 기다려.</div><div class="settings-friend-row">채팅: 친구 또는 기존 대화방을 선택해 메시지를 보내.</div><div class="settings-friend-row">선물: 선물을 고른 뒤 받을 사람과 카드 디자인을 선택해.</div><div class="settings-friend-row">설정: 각 항목을 열어 이 기기의 환경설정을 변경할 수 있어.</div></div>';
+ }else if(topic==='고객센터'){
+  content='<p>도움이 필요한 항목을 확인해 봐.</p><div class="settings-list"><div class="settings-friend-row">로그인이나 계정 문제는 로그아웃 후 다시 로그인해 봐.</div><div class="settings-friend-row">메시지 전송 문제가 계속되면 네트워크 연결을 확인해.</div><div class="settings-friend-row">오류 화면과 발생한 동작을 함께 기록하면 문제를 확인하기 쉬워.</div></div>';
+ }else if(topic==='테마'){
+  const active=localStorage.getItem('yd_chat_theme')||'youthdeveloper';
+  const cards=[['youthdeveloper','youthdeveloper','기본 브랜드 컬러'],['white','화이트','밝고 깔끔한 화면'],['black','블랙','차분한 올블랙'],['blue','블루','현재 채팅방 블루']];
+  content='<p>홈 화면부터 채팅방, 말풍선, 버튼까지 YouthTalk 전체 색상을 바꿔.</p><div class="theme-choice-grid">'+cards.map(([id,name,desc])=>'<button type="button" class="theme-choice '+(active===id?'selected':'')+'" data-youth-theme-choice="'+id+'"><span class="theme-swatch theme-swatch-'+id+'"></span><strong>'+name+'</strong><small>'+desc+'</small>'+(active===id?'<b class="theme-current">적용 중</b>':'')+'</button>').join('')+'</div><h4 class="theme-season-title">시즌 테마</h4><div class="theme-season-card"><span>🎉</span><div><b>시즌 테마</b><small>특별한 시즌마다 새로운 테마를 추가할 예정이야.</small></div><em>출시 예정</em></div><div class="settings-note">선택하면 홈과 채팅방 전체에 바로 적용되고 이 기기에 저장돼.</div>';
+ }else if(topic==='패밀리 계정'){
+  content='<p>패밀리 계정 기능은 현재 계정 서버 연결이 준비되지 않았어.</p><div class="settings-note">가족 구성원 초대나 공유 기능은 아직 활성화하지 않았어.</div>';
+ }else if(rows){
+  content='<p>'+esc(topic)+' 관련 설정이야. 변경하면 이 기기에 저장돼.</p><div class="settings-toggle-list">'+rows.map(([key,label])=>'<label>'+esc(label)+'<input type="checkbox" data-topic-toggle="'+key+'" '+(prefs[key]?'checked':'')+'></label>').join('')+'</div><div class="settings-note">이 항목은 현재 기기에 저장되는 환경설정이야.</div>';
+ }else{
+  content='<p>이 메뉴에 표시할 항목이 아직 없어.</p>';
+ }
+ page.innerHTML='<button class="settings-back" type="button">‹ 전체 설정</button><h3>'+esc(topic)+'</h3>'+content;
+ page.classList.remove('hidden');
+}
 document.addEventListener('click',function(e){
  const choice=e.target.closest&&e.target.closest('[data-youth-theme-choice]');
  if(!choice)return;
  e.preventDefault();e.stopImmediatePropagation();
- const theme=choice.dataset.youthThemeChoice;applyYouthTheme(theme);
- openSettingsTopic('테마');toast((youthThemes[theme]?.name||'테마')+' 테마를 적용했어!');
+ const selected=choice.dataset.youthThemeChoice;applyYouthTheme(selected);
+ openSettingsTopic('테마');toast(youthThemes[selected].name+' 테마를 적용했어!');
+},true);
+document.addEventListener('click',function(e){
+ const pageButton=e.target.closest&&e.target.closest('[data-settings-page]');
+ if(pageButton){e.preventDefault();e.stopImmediatePropagation();settingsPage(pageButton.dataset.settingsPage);return;}
+ const topicButton=e.target.closest&&e.target.closest('[data-settings-topic]');
+ if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;if(topic==='친구')settingsPage('friends');else openSettingsTopic(topic);return;}
+ const back=e.target.closest&&e.target.closest('#settingsTopicPage .settings-back');
+ if(back){e.preventDefault();e.stopImmediatePropagation();$('#settingsTopicPage').classList.add('hidden');document.querySelectorAll('.settings-body>.settings-entry').forEach(el=>el.classList.remove('hidden'));$('#settingsAll').classList.remove('hidden');return;}
+ const refresh=e.target.closest&&e.target.closest('#refreshContacts');
+ if(refresh){e.preventDefault();e.stopImmediatePropagation();if(typeof loadFriends==='function')loadFriends().then(()=>toast('친구 목록을 새로고침했어.')).catch(err=>toast(err.message||'새로고침에 실패했어.'));else toast('친구 목록을 새로고침할 수 없어.');return;}
 },true);
 document.addEventListener('change',function(e){
  const toggle=e.target.closest&&e.target.closest('[data-topic-toggle]');
