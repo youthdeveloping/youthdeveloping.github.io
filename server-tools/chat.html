@@ -421,7 +421,14 @@ function applyYouthTheme(name,save=true){
  '.theme-choice{min-height:112px;border-radius:12px;padding:13px;text-align:left;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;align-items:center;gap:4px 10px}'+
  '.theme-choice strong{font-size:13px}.theme-choice small{grid-column:2;font-size:10px;line-height:1.4}.theme-swatch{grid-row:1/4;width:32px;height:54px;border-radius:9px;border:1px solid #8885;background:linear-gradient(145deg,#5f7fff 0 45%,#202d4b 45% 100%)}'+
  '.theme-swatch-white{background:linear-gradient(145deg,#fff 0 50%,#dce6ff 50%)}.theme-swatch-black{background:linear-gradient(145deg,#111 0 50%,#444 50%)}.theme-swatch-blue{background:linear-gradient(145deg,#7c9cff 0 50%,#1b2940 50%)}'+
- '.theme-current{grid-column:2;font-size:10px;color:'+theme.accent+'}.theme-season-title{margin:18px 0 9px}.theme-season-card{display:flex;align-items:center;gap:12px;padding:13px;border-radius:12px}.theme-season-card>span{font-size:24px}.theme-season-card div{flex:1;display:grid;gap:4px}.theme-season-card small{font-size:10px}.theme-season-card em{font-size:10px;font-style:normal;white-space:nowrap;opacity:.75}@media(max-width:420px){.theme-choice-grid{gap:7px}.theme-choice{padding:10px;grid-template-columns:27px 1fr}.theme-swatch{width:26px;height:46px}}';
+ '.theme-current{grid-column:2;font-size:10px;color:'+theme.accent+'}.theme-season-title{margin:18px 0 9px}.theme-season-card{display:flex;align-items:center;gap:12px;padding:13px;border-radius:12px}.theme-season-card>span{font-size:24px}.theme-season-card div{flex:1;display:grid;gap:4px}.theme-season-card small{font-size:10px}.theme-season-card em{font-size:10px;font-style:normal;white-space:nowrap;opacity:.75}@media(max-width:420px){.theme-choice-grid{gap:7px}.theme-choice{padding:10px;grid-template-columns:27px 1fr}.theme-swatch{width:26px;height:46px}}'+
+ s+'*{color:'+theme.text+'!important}'+
+ s+'a,'+s+'.link,'+s+'.accent-text{color:'+theme.accent+'!important}'+
+ s+'.muted,'+s+'.secondary-text,'+s+'.timestamp,'+s+'.message-time,'+s+'.chat-time,'+s+'.settings-note,'+s+'.notice small,'+s+'.hint,'+s+'small{color:'+theme.muted+'!important}'+
+ s+'.btn.ghost,'+s+'.icon-btn,'+s+'.settings-back{background:'+theme.panel2+'!important;color:'+theme.text+'!important;border-color:'+theme.line+'!important}'+
+ s+'.mine .bubble,'+s+'.mine .bubble *{color:'+(theme.light?'#172238':'#ffffff')+'!important}'+
+ s+'input::placeholder,'+s+'textarea::placeholder{color:'+theme.muted+'!important;opacity:1}'+
+ s+'select,'+s+'option{background:'+theme.panel+'!important;color:'+theme.text+'!important}';
  if(save)localStorage.setItem('yd_chat_theme',selected);
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme.bg;
 }
