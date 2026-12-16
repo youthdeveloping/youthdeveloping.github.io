@@ -389,7 +389,7 @@ const settingsTopicOptions={
  '기타':[['autoUpdate','앱 업데이트 안내'],['usageStats','사용 통계 공유'],['startupNotice','앱 시작 알림'],['diagnosticData','오류 진단 정보 전송']]
 };
 /* Register settings navigation before the rest of the app initializes. */
-document.addEventListener('click',function(e){
+window.addEventListener('click',function(e){
  const topicButton=e.target.closest&&e.target.closest('[data-settings-topic]');
  if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;try{if(topic==='친구')settingsPage('friends');else openSettingsTopic(topic);}catch(error){console.error('YouthTalk settings navigation failed:',error);toast('설정 오류: '+String(error&&error.message||error).slice(0,110));}return;}
  const pageButton=e.target.closest&&e.target.closest('[data-settings-page]');
