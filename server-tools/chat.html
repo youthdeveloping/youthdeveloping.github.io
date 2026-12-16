@@ -412,10 +412,17 @@ function applyYouthTheme(name,save=true){
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme.bg;
 }
 function openSettingsTopic(topic){
- const body=$('.settings-body');if(!body)return;
- let page=$('#settingsTopicPage');
- if(!page){page=document.createElement('section');page.id='settingsTopicPage';page.className='settings-subpage';body.appendChild(page);}
- document.querySelectorAll('.settings-body>.settings-entry,.settings-subpage').forEach(el=>el.classList.add('hidden'));
+ const body=document.querySelector('#settingsPopup .settings-body');
+ if(!body){toast('설정 화면을 찾을 수 없어.');return;}
+ let page=document.getElementById('settingsTopicPage');
+ if(!page){
+  page=document.createElement('section');
+  page.id='settingsTopicPage';
+  page.className='settings-subpage';
+  page.style.cssText='display:block;width:100%;min-height:180px;box-sizing:border-box;';
+  body.appendChild(page);
+ }
+ body.querySelectorAll(':scope > .settings-entry, :scope > .settings-subpage').forEach(el=>{el.classList.add('hidden');el.style.display='none';});
  const prefs=readSettings();
  const rows=settingsTopicOptions[topic];
  let content='';
@@ -440,6 +447,10 @@ function openSettingsTopic(topic){
  }
  page.innerHTML='<button class="settings-back" type="button">‹ 전체 설정</button><h3>'+esc(topic)+'</h3>'+content;
  page.classList.remove('hidden');
+ page.hidden=false;
+ page.style.display='block';
+ page.style.visibility='visible';
+ page.setAttribute('aria-live','polite');
 }
 document.addEventListener('click',function(e){
  const choice=e.target.closest&&e.target.closest('[data-youth-theme-choice]');
@@ -454,7 +465,7 @@ document.addEventListener('click',function(e){
  const topicButton=e.target.closest&&e.target.closest('[data-settings-topic]');
  if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;if(topic==='친구')settingsPage('friends');else openSettingsTopic(topic);return;}
  const back=e.target.closest&&e.target.closest('#settingsTopicPage .settings-back');
- if(back){e.preventDefault();e.stopImmediatePropagation();$('#settingsTopicPage').classList.add('hidden');document.querySelectorAll('.settings-body>.settings-entry').forEach(el=>el.classList.remove('hidden'));$('#settingsAll').classList.remove('hidden');return;}
+ if(back){e.preventDefault();e.stopImmediatePropagation();const sub=$('#settingsTopicPage');if(sub){sub.classList.add('hidden');sub.style.display='none';}document.querySelectorAll('.settings-body>.settings-entry').forEach(el=>{el.classList.remove('hidden');el.style.display='';});const all=$('#settingsAll');if(all){all.classList.remove('hidden');all.style.display='';}return;}
  const refresh=e.target.closest&&e.target.closest('#refreshContacts');
  if(refresh){e.preventDefault();e.stopImmediatePropagation();if(typeof loadFriends==='function')loadFriends().then(()=>toast('친구 목록을 새로고침했어.')).catch(err=>toast(err.message||'새로고침에 실패했어.'));else toast('친구 목록을 새로고침할 수 없어.');return;}
 },true);
