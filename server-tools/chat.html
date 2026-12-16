@@ -391,9 +391,9 @@ const settingsTopicOptions={
 /* Register settings navigation before the rest of the app initializes. */
 document.addEventListener('click',function(e){
  const topicButton=e.target.closest&&e.target.closest('[data-settings-topic]');
- if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;try{if(topic==='친구')settingsPage('friends');else openSettingsTopic(topic);}catch(error){console.error('YouthTalk settings navigation failed:',error);toast('설정 화면을 여는 중 오류가 발생했어. 다시 눌러 줘.');}return;}
+ if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;try{if(topic==='친구')settingsPage('friends');else openSettingsTopic(topic);}catch(error){console.error('YouthTalk settings navigation failed:',error);toast('설정 오류: '+String(error&&error.message||error).slice(0,110));}return;}
  const pageButton=e.target.closest&&e.target.closest('[data-settings-page]');
- if(pageButton){e.preventDefault();e.stopImmediatePropagation();try{settingsPage(pageButton.dataset.settingsPage);}catch(error){console.error('YouthTalk settings page failed:',error);toast('설정 화면을 여는 중 오류가 발생했어. 다시 눌러 줘.');}return;}
+ if(pageButton){e.preventDefault();e.stopImmediatePropagation();try{settingsPage(pageButton.dataset.settingsPage);}catch(error){console.error('YouthTalk settings page failed:',error);toast('설정 오류: '+String(error&&error.message||error).slice(0,110));}return;}
  const back=e.target.closest&&e.target.closest('#settingsTopicPage .settings-back');
  if(back){e.preventDefault();e.stopImmediatePropagation();const page=document.getElementById('settingsTopicPage');if(page){page.classList.add('hidden');page.style.display='none';}const all=document.getElementById('settingsAll');if(all){all.classList.remove('hidden');all.style.display='block';}return;}
 },true);
