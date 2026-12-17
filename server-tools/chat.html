@@ -459,7 +459,7 @@ function openSettingsTopic(topic){
  }else if(topic==='앱 관리'){
   content='<div class="settings-list"><div class="settings-friend-row"><span>앱 이름</span><b>YouthTalk</b></div><div class="settings-friend-row"><span>버전</span><b>1.0.0</b></div></div><div class="settings-note">새 버전은 웹앱 배포 시 적용돼.</div>';
  }else if(topic==='공지사항'||topic==='유스톡 안녕가이드'||topic==='고객센터'){
-  content='<p>'+(topic==='공지사항'?'등록된 공지사항이 없어.':topic==='유스톡 안녕가이드'?'친구 요청은 상대방이 수락해야 친구가 돼. 친구 또는 채팅방을 선택해 메시지를 보낼 수 있어.':'로그인, 친구 추가, 메시지 전송에 문제가 있으면 네트워크 연결과 계정 상태를 먼저 확인해 줐.')+'</p>';
+  content='<p>'+(topic==='공지사항'?'등록된 공지사항이 없어.':topic==='유스톡 안녕가이드'?'친구 요청은 상대방이 수락해야 친구가 돼. 친구 또는 채팅방을 선택해 메시지를 보낼 수 있어.':'로그인, 친구 추가, 메시지 전송에 문제가 있으면 네트워크 연결과 계정 상태를 먼저 확인해 줘.')+'</p>';
  }else if(rows.length){
   content='<p>'+esc(topic)+' 설정을 여기서 변경할 수 있어.</p><div class="settings-toggle-list">'+rows.map(([key,label])=>'<label class="settings-option-row"><span>'+esc(label)+'</span><input type="checkbox" data-topic-toggle="'+esc(key)+'" '+(prefs[key]?'checked':'')+'></label>').join('')+'</div><div class="settings-note">변경 사항은 이 기기에 저장돼.</div>';
  }else{
