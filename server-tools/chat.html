@@ -372,6 +372,8 @@ const API='https://youthtalk-api.youthdeveloper-github.workers.dev/api/chat';
 const $=s=>document.querySelector(s);
 let giftDraft={emoji:'',name:'',recipient:null,card:'따뜻한 마음',note:''};
 let searchCategory='전체',searchTimer=0;
+/* Settings defaults must initialize before any settings event handler can read them. */
+const settingsDefaults={autoContact:false,contactNames:false,syncNames:false,phoneAdd:false,recommend:true,memorial:false};
 /* Settings navigation is handled early in capture phase so every visible setting opens a real panel. */
 const settingsTopicOptions={
  '패밀리 계정':[['familyInvite','가족 초대 알림 받기'],['familyShare','가족 프로필 공유'],['familyNotice','가족 계정 소식 알림']],
@@ -686,7 +688,6 @@ $('#friendsTab').onclick=()=>{setChatTab('friends');activeGroup=null;loadFriends
 $('#chatMembers').onclick=async()=>{if(!activeGroup)return;const add=prompt('초대할 회원의 닉네임을 입력해 줘.');if(!add)return;try{const r=await api('/users?q='+encodeURIComponent(add));const p=(r.users||[]).find(x=>x.nickname===add);if(!p){toast('회원을 찾을 수 없어.');return;}await api('/groups/'+encodeURIComponent(activeGroup)+'/members','POST',{userId:p.id});toast(p.nickname+'님을 초대했어!');}catch(e){toast(e.message);}};
 
 
-const settingsDefaults={autoContact:false,contactNames:false,syncNames:false,phoneAdd:false,recommend:true,memorial:false};
 function readSettings(){try{return {...settingsDefaults,...JSON.parse(localStorage.getItem('yd_chat_settings')||'{}')}}catch{return {...settingsDefaults}}}
 function saveSettings(){localStorage.setItem('yd_chat_settings',JSON.stringify(readSettings()));}
 function settingsPage(name){
