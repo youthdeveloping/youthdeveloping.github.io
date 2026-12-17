@@ -496,6 +496,21 @@ document.addEventListener('click',function(e){
  });
  toast(youthThemes[selected].name+' 테마를 적용했어!');
 },true);
+/* One capture-phase router handles every settings navigation button, including dynamically rendered controls. */
+document.addEventListener('click',function(e){
+ const target=e.target&&e.target.closest?e.target:null;
+ if(!target)return;
+ const popup=document.getElementById('settingsPopup');
+ if(!popup||!popup.contains(target))return;
+ const pageButton=target.closest('[data-settings-page]');
+ const topicButton=target.closest('[data-settings-topic]');
+ const backButton=target.closest('.settings-back');
+ try{
+  if(pageButton){e.preventDefault();e.stopImmediatePropagation();settingsPage(pageButton.dataset.settingsPage);return;}
+  if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;if(topic==='친구')settingsPage('friends');else openSettingsTopic(topic);return;}
+  if(backButton){e.preventDefault();e.stopImmediatePropagation();const sub=backButton.closest('.settings-subpage');if(sub){sub.classList.add('hidden');sub.style.display='none';}const all=document.getElementById('settingsAll');if(all){all.classList.remove('hidden');all.style.display='block';}document.querySelectorAll('.settings-body>.settings-entry').forEach(item=>item.classList.remove('hidden'));return;}
+ }catch(error){console.error('YouthTalk settings router error:',error);toast('설정 메뉴 오류: '+String(error&&error.message||error).slice(0,100));}
+},true);
 /* Settings navigation is bound directly when the settings popup opens. */
 
 document.addEventListener('change',function(e){
