@@ -509,7 +509,7 @@ document.addEventListener('click',function(e){
  const backButton=target.closest('.settings-back');
  try{
   if(pageButton){e.preventDefault();e.stopImmediatePropagation();settingsPage(pageButton.dataset.settingsPage);return;}
-  if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;if(topic==='친구')settingsPage('friends');else openSettingsTopic(topic);return;}
+  if(topicButton){e.preventDefault();e.stopImmediatePropagation();const topic=topicButton.dataset.settingsTopic;if(topic==='친구')settingsPage('friends');else if(topic==='테마')settingsPage('theme');else openSettingsTopic(topic);return;}
   if(backButton){e.preventDefault();e.stopImmediatePropagation();const sub=backButton.closest('.settings-subpage');if(sub){sub.classList.add('hidden');sub.style.display='none';}const all=document.getElementById('settingsAll');if(all){all.classList.remove('hidden');all.style.display='block';}document.querySelectorAll('.settings-body>.settings-entry').forEach(item=>{item.classList.remove('hidden');item.style.display='';});return;}
  }catch(error){console.error('YouthTalk settings router error:',error);toast('설정 메뉴 오류: '+String(error&&error.message||error).slice(0,100));}
 },true);
