@@ -246,6 +246,33 @@
 /* Full-screen YouthTalk profile */
 .profile-open{cursor:pointer}.profile-overlay{position:fixed;inset:0;z-index:1200;background:#080d18;display:none;overflow:auto}.profile-overlay.open{display:block}.profile-cover{height:min(42vh,340px);min-height:210px;position:relative;background:linear-gradient(145deg,#243e68,#718bb5 55%,#d9dce8);background-size:cover;background-position:center}.profile-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07101b55,transparent 55%,#080d18)}.profile-cover-actions{position:absolute;z-index:2;top:18px;left:18px;right:18px;display:flex;justify-content:space-between}.profile-cover-actions button{border:1px solid #ffffff40;background:#0b142b99;color:white;border-radius:999px;padding:10px 14px}.profile-content{max-width:850px;margin:-68px auto 50px;position:relative;z-index:3;padding:0 24px}.profile-hero{display:flex;align-items:end;gap:18px}.profile-large-avatar{width:124px;height:124px;border-radius:32px;border:5px solid #080d18;background:#263a5d;object-fit:cover;display:grid;place-items:center;font-size:42px;font-weight:900;overflow:hidden}.profile-large-avatar img{width:100%;height:100%;object-fit:cover}.profile-title{padding-bottom:10px;min-width:0}.profile-title h1{font-size:clamp(25px,5vw,38px);margin:0 0 5px}.profile-title p{color:#b4c2d9;margin:0;font-size:14px}.profile-bio{margin:22px 0;padding:18px 0;border-bottom:1px solid #27364c;color:#dce6f8;line-height:1.8;white-space:pre-wrap}.profile-actions-row{display:flex;gap:9px;flex-wrap:wrap}.profile-actions-row button{border:1px solid #30425f;background:#16243a;color:#eaf1ff;border-radius:12px;padding:11px 16px}.profile-edit{margin-top:22px;padding:20px;border:1px solid #27364c;border-radius:18px;background:#101a2a}.profile-edit h3{margin:0 0 16px}.profile-edit label{display:block;font-size:12px;color:#aab9d0;margin:12px 0 6px}.profile-edit textarea{min-height:82px;resize:vertical}.profile-edit .profile-save{margin-top:16px;width:100%}.profile-photo-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.profile-photo-row label{padding:12px;border:1px dashed #425675;border-radius:12px;text-align:center;cursor:pointer}.profile-photo-row input{display:none}.profile-photo-row span{display:block;margin-top:5px;color:#9fb1ce;font-size:11px}@media(max-width:600px){.profile-content{padding:0 17px}.profile-hero{gap:12px}.profile-large-avatar{width:94px;height:94px;border-radius:25px}.profile-title h1{font-size:25px}.profile-edit{padding:15px}}
 
+
+/* YouthTalk responsive navigation + vertical profile */
+.profile-overlay{position:fixed;inset:0 0 0 auto;width:min(430px,100vw);height:100dvh;z-index:1200;background:#080d18;display:none;overflow:auto;border-left:1px solid #30425c;box-shadow:-24px 0 70px #0008}
+.profile-overlay.open{display:block}
+.profile-cover{width:100%;height:auto;aspect-ratio:9/16;max-height:72dvh;min-height:0;position:relative;background-size:cover;background-position:center;background-color:#233d60}
+.profile-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07101b55,transparent 50%,#080d18aa)}
+.profile-content{max-width:none;margin:-58px auto 40px;padding:0 20px}
+.profile-hero{align-items:end}
+.profile-large-avatar{flex:none}
+.profile-edit{margin-bottom:24px}
+@media(min-width:761px){.profile-overlay{top:70px;right:max(16px,calc((100vw - 1500px)/2 + 16px));height:calc(100dvh - 100px);border:1px solid #30425c;border-radius:20px}.profile-cover{border-radius:19px 19px 0 0}}
+@media(max-width:760px){
+ body{overflow:hidden}.shell{height:100dvh;gap:0;padding:0;max-width:none}.topbar{display:none}
+ #alert{position:absolute;top:0;left:0;right:0;z-index:80}
+ .workspace{height:100dvh;flex:1;min-height:0;display:block;border:0;border-radius:0;overflow:hidden}
+ .sidebar{height:100%;width:100%;border:0;display:flex}.profile-panel{min-height:86px;padding:12px 14px;gap:10px}
+ .profile-panel .avatar{width:48px;height:48px}.profile-actions{gap:4px}.profile-actions .btn.icon{width:35px;height:38px}
+ .side-head{padding:13px 15px 10px}.side-title h1{font-size:21px}
+ .people{padding:4px 10px 90px;overscroll-behavior:contain}.person{padding:14px 12px;min-height:72px;border-radius:13px}.person .avatar{width:48px;height:48px}
+ .chat-tabs{position:absolute;z-index:30;left:0;right:0;bottom:0;grid-template-columns:repeat(3,1fr);gap:5px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #30415c;background:#0b1422f5;backdrop-filter:blur(18px)}
+ .chat-tab{min-height:52px;padding:7px 3px;font-size:13px;border-radius:12px}.chat-tab span{font-size:10px}
+ .main{display:none;position:fixed;inset:0;z-index:100;width:100vw;height:100dvh}#layout.chat-open .main{display:flex}#layout.chat-open .sidebar{display:none}
+ .chat-head{padding-top:calc(10px + env(safe-area-inset-top))}.mobile-back{display:inline-flex!important}
+ .profile-overlay{inset:0;width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}
+ .profile-cover{width:100%;aspect-ratio:9/16;height:auto;max-height:72dvh;border-radius:0}
+ .profile-content{padding:0 17px;margin-top:-52px}
+}
 </style>
 </head>
 <body>
@@ -670,7 +697,7 @@ function alertMsg(message,error=false){$('#alert').innerHTML=message?'<div class
 function showAuth(){ $('#authWrap').classList.remove('hidden'); }
 function showApp(){me.youthTalkId=me.youthTalkId||('YT'+String(me.id||me.userId||'').replace(/-/g,'').slice(0,10).toUpperCase());$('#authWrap').classList.add('hidden');$('#myName').textContent=me.nickname;$('#sideName').textContent=me.nickname;const avatar=me.avatar||'';$('#myAvatar').innerHTML=avatar?'<img src="'+esc(avatar)+'" alt="">':esc((me.nickname||'?').slice(0,1).toUpperCase());}
 
-let viewedProfile=null,profileAvatarDraft='',profileCoverDraft='';
+let viewedProfile=null,profileAvatarDraft='',profileCoverDraft='',friendProfiles={};
 function profileExtras(){try{return JSON.parse(localStorage.getItem('yd_chat_profile_extras')||'{}')}catch{return {}}}
 function renderProfileCard(p,isMine=false){
  const extras=p.extras||{},name=p.displayName||p.publicName||p.nickname||'YouthTalk 사용자',avatar=extras.avatar||p.avatar||'',cover=extras.cover||'',status=extras.status||'',bio=extras.bio||'';
@@ -681,7 +708,9 @@ function renderProfileCard(p,isMine=false){
  viewedProfile=p;
  if(isMine){$('#profileNameInput').value=extras.publicName||p.displayName||p.nickname||'';$('#profileStatusInput').value=status;$('#profileBioInput').value=bio;}
 }
-function openMyProfile(){if(!me)return;const extras=profileExtras();renderProfileCard({...me,extras:{...extras}},true);$('#profileOverlay').classList.add('open');document.body.style.overflow='hidden';}
+function openMyProfile(){if(!me)return;const extras=profileExtras();renderProfileCard({...me,extras:{...extras,avatar:extras.avatar||me.avatar||''}},true);$('#profileOverlay').classList.add('open');document.body.style.overflow='hidden';}
+function openFriendProfile(person){const p=person||{};renderProfileCard({...p,nickname:p.nickname||'YouthTalk 사용자',extras:{avatar:p.avatarUrl||p.avatar||p.profileImage||p.photoURL||'',cover:p.coverImage||p.backgroundImage||'',status:p.statusMessage||p.status||'',bio:p.bio||p.about||''}},false);$('#profileOverlay').classList.add('open');document.body.style.overflow='hidden';}
+$('#profileMessageButton').addEventListener('click',()=>{const p=viewedProfile;if(!p)return;closeProfile();openChat(p.userId||p.id,p.nickname||p.displayName||'친구',p.avatarUrl||p.avatar||'');});
 function closeProfile(){ $('#profileOverlay').classList.remove('open');document.body.style.overflow='';}
 function readProfileImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve('');if(file.size>1800000)return reject(Error('이미지는 1.8MB 이하로 선택해 줘.'));const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(Error('이미지를 읽지 못했어.'));reader.readAsDataURL(file);});}
 $('#closeProfile').addEventListener('click',closeProfile);
@@ -700,7 +729,7 @@ function logout(){token='';me=null;current=null;lastMessageId='';localStorage.re
 
 function personRow(person,last='',active=false){const name=person.nickname||'알 수 없는 사용자',unread=Number(person.unreadCount||0),avatar=person.avatarUrl||person.avatar||person.profileImage||person.photoURL||'';return '<button class="person '+(active?'active':'')+'" data-user="'+esc(person.userId||person.id)+'" data-avatar="'+esc(avatar)+'"><span class="avatar">'+(safeAvatar(avatar)?'<img src="'+esc(safeAvatar(avatar))+'" alt="">':esc(name.slice(0,1).toUpperCase()))+'</span><span class="person-copy"><div class="person-name">'+esc(name)+'</div><div class="person-last">'+esc(last||'대화를 시작해 봐')+'</div></span>'+(unread?'<b class="unread-pill">'+(unread>99?'99+':unread)+'</b>':'')+'<span class="person-add" data-add="'+esc(person.userId||person.id)+'" title="친구 추가">＋</span></button>';}
 async function loadConversations(){const result=await api('/conversations');if($('#directTab').classList.contains('active'))$('#listLabel').textContent='DIRECT MESSAGES';searchMode=false;const list=result.conversations||[];$('#people').innerHTML=list.length?list.map(c=>personRow(c,c.lastMessage,c.userId===current?.id)).join(''):'<div class="empty">아직 대화가 없어.<br>친구 추가를 눌러 친구를 찾아봐.</div>';bindPeople();}
-function bindPeople(){$('#people').querySelectorAll('[data-user]').forEach(button=>button.onclick=e=>{openChat(button.dataset.user,button.querySelector('.person-name').textContent,button.dataset.avatar||'');});}
+function bindPeople(){$('#people').querySelectorAll('[data-user]').forEach(button=>button.onclick=e=>{const id=button.dataset.user;if($('#friendsTab').classList.contains('active')){openFriendProfile(friendProfiles[id]||{id,userId:id,nickname:button.querySelector('.person-name').textContent,avatarUrl:button.dataset.avatar||''});return;}openChat(id,button.querySelector('.person-name').textContent,button.dataset.avatar||'');});}
 
 async function openChat(id,nickname,avatarUrl=''){current={id,nickname,avatarUrl};lastMessageId='';$('#directTab').click();$('#layout').classList.add('chat-open');$('#groupEmpty').classList.add('hidden');$('#welcome').classList.add('hidden');$('#chatArea').classList.remove('hidden');$('#chatName').textContent=nickname;$('#chatAvatar').innerHTML=safeAvatar(avatarUrl)?'<img src="'+esc(safeAvatar(avatarUrl))+'" alt="">':esc((nickname||'?').slice(0,1).toUpperCase());$('#chatAvatar').classList.toggle('has-photo',!!safeAvatar(avatarUrl));$('#chatSubtitle').textContent='1:1 개인 대화';$('#sendForm').dataset.kind='direct';activeGroup=null;try{await loadMessages(true);if(!searchMode)await loadConversations();else $('#people').querySelectorAll('[data-user]').forEach(b=>b.classList.toggle('active',b.dataset.user===id));$('#messageInput').focus();}catch(error){alertMsg(error.message,true);}}
 function bindFileLinks(root=$('#messages')){root.querySelectorAll('[data-file]').forEach(a=>a.onclick=async e=>{e.preventDefault();try{const r=await fetch(API+'/attachments/'+encodeURIComponent(a.dataset.file),{headers:headers()});if(!r.ok)throw Error('파일을 불러오지 못했어.');const blob=await r.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=a.dataset.name||'download';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){toast(err.message);}});}
@@ -721,7 +750,7 @@ function setChatTab(tab){const groups=tab==='group',friends=tab==='friends';$('#
 
 function safeAvatar(value){const v=String(value||'').trim();return v.length<=100000&&(/^(https?:\/\/|\/)/i.test(v)||/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v))?v:'';}
 let activeGroup=null,groupPolling=false,notifiedIds=new Set();
-async function loadFriends(){const r=await api('/friends');$('#listLabel').textContent='FRIENDS';const readIds=key=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};const hidden=readIds('yd_chat_hidden_friends'),blocked=readIds('yd_chat_blocked_friends');const visible=(r.friends||[]).filter(p=>!hidden.includes(p.id)&&!blocked.includes(p.id));$('#people').innerHTML=visible.length?visible.map(p=>personRow(p,'친구',false)).join(''):'<div class="empty">표시할 친구가 없어. 친구 관리에서 숨김·차단 목록을 확인해 봐.</div>';bindPeople();}
+async function loadFriends(){const r=await api('/friends');friendProfiles={};(r.friends||[]).forEach(p=>friendProfiles[p.userId||p.id]=p);$('#listLabel').textContent='FRIENDS';const readIds=key=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};const hidden=readIds('yd_chat_hidden_friends'),blocked=readIds('yd_chat_blocked_friends');const visible=(r.friends||[]).filter(p=>!hidden.includes(p.id)&&!blocked.includes(p.id));$('#people').innerHTML=visible.length?visible.map(p=>personRow(p,'친구',false)).join(''):'<div class="empty">표시할 친구가 없어. 친구 관리에서 숨김·차단 목록을 확인해 봐.</div>';bindPeople();}
 async function loadRequests(){const r=await api('/friend-requests');const list=r.requests||[];$('#requestCount').textContent=list.length?String(list.length):'';if(!list.length){toast('새 친구 요청이 없어.');return;}const text=list.map((x,i)=>(i+1)+'. '+x.nickname).join('\n');const selected=prompt('친구 요청 목록\n'+text+'\n수락할 번호를 입력해 줘.');if(!selected)return;const item=list[Number(selected)-1];if(!item){toast('번호를 확인해 줘.');return;}const accept=confirm(item.nickname+'님의 친구 요청을 수락할까?');await api('/friend-requests/'+encodeURIComponent(item.id),'POST',{accept});toast(accept?'친구가 됐어!':'요청을 거절했어.');await loadFriends();}
 async function addFriend(id){await api('/friends','POST',{userId:id});toast('친구 요청을 보냈어!');}
 async function createGroup(){const name=prompt('새 그룹 이름을 입력해 줘.');if(!name||!name.trim())return;const search=prompt('초대할 친구 닉네임을 입력해 줘. 여러 명이면 쉼표로 구분해. 비워두면 나중에 초대할 수 있어.');const ids=[];if(search){for(const n of search.split(',').map(x=>x.trim()).filter(Boolean)){const r=await api('/users?q='+encodeURIComponent(n));const p=(r.users||[]).find(x=>x.nickname===n);if(p)ids.push(p.id);}}const r=await api('/groups','POST',{name:name.trim(),members:ids});activeGroup=r.group.id;await loadGroups();await openGroup(activeGroup,r.group.name);toast('그룹 채팅방을 만들었어!');}
