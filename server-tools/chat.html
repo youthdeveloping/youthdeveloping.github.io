@@ -274,6 +274,7 @@
  .profile-cover{width:100%;aspect-ratio:9/16;height:auto;max-height:72dvh;border-radius:0}
  .profile-content{padding:0 17px;margin-top:-52px}
 }
+.person-add{flex:none;position:relative;z-index:2;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:#172944;color:#dce8ff;font-size:21px;line-height:1;display:grid;place-items:center;padding:0;margin-left:6px}.person-add:disabled{opacity:.8;cursor:default}
 </style>
 </head>
 <body>
@@ -728,9 +729,24 @@ $('#authForm').addEventListener('submit',submitAuth);
 $('#authSubmit').addEventListener('click',submitAuth);
 function logout(){token='';me=null;current=null;lastMessageId='';localStorage.removeItem('yd_chat_token');$('#layout').classList.remove('chat-open');$('#chatArea').classList.add('hidden');$('#groupEmpty').classList.add('hidden');$('#welcome').classList.remove('hidden');showAuth();setMode('login');}
 
-function personRow(person,last='',active=false){const name=person.nickname||'알 수 없는 사용자',unread=Number(person.unreadCount||0),avatar=person.avatarUrl||person.avatar||person.profileImage||person.photoURL||'';return '<button class="person '+(active?'active':'')+'" data-user="'+esc(person.userId||person.id)+'" data-avatar="'+esc(avatar)+'"><span class="avatar">'+(safeAvatar(avatar)?'<img src="'+esc(safeAvatar(avatar))+'" alt="">':esc(name.slice(0,1).toUpperCase()))+'</span><span class="person-copy"><div class="person-name">'+esc(name)+'</div><div class="person-last">'+esc(last||'대화를 시작해 봐')+'</div></span>'+(unread?'<b class="unread-pill">'+(unread>99?'99+':unread)+'</b>':'')+'<span class="person-add" data-add="'+esc(person.userId||person.id)+'" title="친구 추가">＋</span></button>';}
+function personRow(person,last='',active=false){const name=person.nickname||'알 수 없는 사용자',unread=Number(person.unreadCount||0),avatar=person.avatarUrl||person.avatar||person.profileImage||person.photoURL||'';return '<button class="person '+(active?'active':'')+'" data-user="'+esc(person.userId||person.id)+'" data-avatar="'+esc(avatar)+'"><span class="avatar">'+(safeAvatar(avatar)?'<img src="'+esc(safeAvatar(avatar))+'" alt="">':esc(name.slice(0,1).toUpperCase()))+'</span><span class="person-copy"><div class="person-name">'+esc(name)+'</div><div class="person-last">'+esc(last||'대화를 시작해 봐')+'</div></span>'+(unread?'<b class="unread-pill">'+(unread>99?'99+':unread)+'</b>':'')+'<button type="button" class="person-add" data-add="'+esc(person.userId||person.id)+'" title="친구 추가" aria-label="친구 추가">＋</button></button>';}
 async function loadConversations(){const result=await api('/conversations');if($('#directTab').classList.contains('active'))$('#listLabel').textContent='DIRECT MESSAGES';searchMode=false;const list=result.conversations||[];$('#people').innerHTML=list.length?list.map(c=>personRow(c,c.lastMessage,c.userId===current?.id)).join(''):'<div class="empty">아직 대화가 없어.<br>친구 추가를 눌러 친구를 찾아봐.</div>';bindPeople();}
-function bindPeople(){$('#people').querySelectorAll('[data-user]').forEach(button=>button.onclick=e=>{const id=button.dataset.user;if($('#friendsTab').classList.contains('active')){openFriendProfile(friendProfiles[id]||{id,userId:id,nickname:button.querySelector('.person-name').textContent,avatarUrl:button.dataset.avatar||''});return;}openChat(id,button.querySelector('.person-name').textContent,button.dataset.avatar||'');});}
+function bindPeople(){
+ $('#people').querySelectorAll('[data-add]').forEach(add=>add.addEventListener('click',async e=>{
+  e.preventDefault();e.stopPropagation();const id=add.dataset.add;if(!id)return;
+  add.disabled=true;
+  try{const result=await api('/friends','POST',{userId:id});
+   if(result.alreadyFriend){add.textContent='✓';add.title='이미 친구';toast('여러분은 이미 친구예요!');}
+   else if(result.already){add.textContent='…';add.title='친구 요청 보냄';toast('이미 친구 요청을 보냈어!');}
+   else{add.textContent='✓';add.title='친구 요청 보냄';toast('친구 요청을 보냈어! 상대가 수락하면 친구가 돼!');}
+  }catch(error){add.disabled=false;toast(error.message||'친구 추가에 실패했어.');}
+ }));
+ $('#people').querySelectorAll('[data-user]').forEach(button=>button.onclick=e=>{
+  const id=button.dataset.user;
+  if($('#friendsTab').classList.contains('active')){openFriendProfile(friendProfiles[id]||{id,userId:id,nickname:button.querySelector('.person-name').textContent,avatarUrl:button.dataset.avatar||''});return;}
+  openChat(id,button.querySelector('.person-name').textContent,button.dataset.avatar||'');
+ });
+}
 
 async function openChat(id,nickname,avatarUrl=''){current={id,nickname,avatarUrl};lastMessageId='';$('#directTab').click();$('#layout').classList.add('chat-open');$('#groupEmpty').classList.add('hidden');$('#welcome').classList.add('hidden');$('#chatArea').classList.remove('hidden');$('#chatName').textContent=nickname;$('#chatAvatar').innerHTML=safeAvatar(avatarUrl)?'<img src="'+esc(safeAvatar(avatarUrl))+'" alt="">':esc((nickname||'?').slice(0,1).toUpperCase());$('#chatAvatar').classList.toggle('has-photo',!!safeAvatar(avatarUrl));$('#chatSubtitle').textContent='1:1 개인 대화';$('#sendForm').dataset.kind='direct';activeGroup=null;try{await loadMessages(true);if(!searchMode)await loadConversations();else $('#people').querySelectorAll('[data-user]').forEach(b=>b.classList.toggle('active',b.dataset.user===id));$('#messageInput').focus();}catch(error){alertMsg(error.message,true);}}
 function bindFileLinks(root=$('#messages')){root.querySelectorAll('[data-file]').forEach(a=>a.onclick=async e=>{e.preventDefault();try{const r=await fetch(API+'/attachments/'+encodeURIComponent(a.dataset.file),{headers:headers()});if(!r.ok)throw Error('파일을 불러오지 못했어.');const blob=await r.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=a.dataset.name||'download';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){toast(err.message);}});}
