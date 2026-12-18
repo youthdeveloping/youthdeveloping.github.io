@@ -20,7 +20,7 @@
 .sidebar{background:#101a2a}
 .profile-panel{min-height:92px;padding:16px 13px}
 .profile-panel .avatar{width:46px;height:46px}.profile-actions{display:flex;gap:5px}.notify-count{position:absolute;transform:translate(8px,-9px);background:#ff647d;color:#fff;border-radius:9px;padding:1px 4px;font-size:9px}.profile-actions label{display:grid;place-items:center;cursor:pointer}.profile-actions .btn{width:32px;height:32px;border-radius:8px;font-size:13px}
-.profile-copy strong{font-size:14px}
+.profile-copy strong{font-size:14px}.profile-panel #myAvatar,.profile-panel #sideName{cursor:pointer}.profile-panel #sideName:hover{color:#9db6ff}
 .side-head{padding:15px 13px 13px}
 .side-title h1{font-size:17px}
 .list-label{padding:15px 17px 8px}
@@ -242,6 +242,10 @@
  .global-search-results{padding:0 12px 16px}
 }
 
+
+/* Full-screen YouthTalk profile */
+.profile-open{cursor:pointer}.profile-overlay{position:fixed;inset:0;z-index:1200;background:#080d18;display:none;overflow:auto}.profile-overlay.open{display:block}.profile-cover{height:min(42vh,340px);min-height:210px;position:relative;background:linear-gradient(145deg,#243e68,#718bb5 55%,#d9dce8);background-size:cover;background-position:center}.profile-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07101b55,transparent 55%,#080d18)}.profile-cover-actions{position:absolute;z-index:2;top:18px;left:18px;right:18px;display:flex;justify-content:space-between}.profile-cover-actions button{border:1px solid #ffffff40;background:#0b142b99;color:white;border-radius:999px;padding:10px 14px}.profile-content{max-width:850px;margin:-68px auto 50px;position:relative;z-index:3;padding:0 24px}.profile-hero{display:flex;align-items:end;gap:18px}.profile-large-avatar{width:124px;height:124px;border-radius:32px;border:5px solid #080d18;background:#263a5d;object-fit:cover;display:grid;place-items:center;font-size:42px;font-weight:900;overflow:hidden}.profile-large-avatar img{width:100%;height:100%;object-fit:cover}.profile-title{padding-bottom:10px;min-width:0}.profile-title h1{font-size:clamp(25px,5vw,38px);margin:0 0 5px}.profile-title p{color:#b4c2d9;margin:0;font-size:14px}.profile-bio{margin:22px 0;padding:18px 0;border-bottom:1px solid #27364c;color:#dce6f8;line-height:1.8;white-space:pre-wrap}.profile-actions-row{display:flex;gap:9px;flex-wrap:wrap}.profile-actions-row button{border:1px solid #30425f;background:#16243a;color:#eaf1ff;border-radius:12px;padding:11px 16px}.profile-edit{margin-top:22px;padding:20px;border:1px solid #27364c;border-radius:18px;background:#101a2a}.profile-edit h3{margin:0 0 16px}.profile-edit label{display:block;font-size:12px;color:#aab9d0;margin:12px 0 6px}.profile-edit textarea{min-height:82px;resize:vertical}.profile-edit .profile-save{margin-top:16px;width:100%}.profile-photo-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.profile-photo-row label{padding:12px;border:1px dashed #425675;border-radius:12px;text-align:center;cursor:pointer}.profile-photo-row input{display:none}.profile-photo-row span{display:block;margin-top:5px;color:#9fb1ce;font-size:11px}@media(max-width:600px){.profile-content{padding:0 17px}.profile-hero{gap:12px}.profile-large-avatar{width:94px;height:94px;border-radius:25px}.profile-title h1{font-size:25px}.profile-edit{padding:15px}}
+
 </style>
 </head>
 <body>
@@ -284,6 +288,24 @@
 </main>
 </div>
 </div>
+<section class="profile-overlay" id="profileOverlay" aria-modal="true" role="dialog" aria-label="YouthTalk 프로필">
+  <div class="profile-cover" id="profileCover">
+    <div class="profile-cover-actions"><button type="button" id="closeProfile">← 돌아가기</button><button type="button" id="profileEditToggle">프로필 편집</button></div>
+  </div>
+  <div class="profile-content">
+    <div class="profile-hero"><div class="profile-large-avatar" id="profileLargeAvatar">?</div><div class="profile-title"><h1 id="profileDisplayName">내 프로필</h1><p id="profileStatusText">상태 메시지를 추가해 봐.</p></div></div>
+    <div class="profile-bio" id="profileBioText">아직 자기소개가 없어.</div>
+    <div class="profile-actions-row" id="profilePublicActions"><button type="button" id="profileMessageButton">메시지</button><button type="button" id="profileFriendButton">친구 추가</button></div>
+    <form class="profile-edit hidden" id="profileEditForm">
+      <h3>내 프로필 편집</h3>
+      <label for="profileNameInput">다른 사용자에게 보일 이름</label><input class="field" id="profileNameInput" maxlength="30" placeholder="공개 이름">
+      <label for="profileStatusInput">상태 메시지</label><input class="field" id="profileStatusInput" maxlength="80" placeholder="지금 어떤 기분이야?">
+      <label for="profileBioInput">자기소개</label><textarea class="field" id="profileBioInput" maxlength="500" placeholder="나를 소개해 봐."></textarea>
+      <div class="profile-photo-row"><label>프로필 사진<input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"><span>갤러리에서 선택</span></label><label>배경 사진<input id="profileCoverFile" type="file" accept="image/png,image/jpeg,image/webp"><span>갤러리에서 선택</span></label></div>
+      <button class="btn profile-save" type="submit">변경사항 저장</button>
+    </form>
+  </div>
+</section>
 <div class="auth-wrap" id="authWrap"><form class="auth-card" id="authForm"><div class="auth-kicker">YOUTHDEVELOPER · MESSENGER</div><h1 id="authTitle">다시 만나서 반가워!</h1><p id="authDesc">YouthTalk에 로그인하고 대화를 이어가 봐.</p><div id="authError" class="notice error hidden"></div><label for="authNickname">닉네임</label><input class="field" id="authNickname" maxlength="20" minlength="2" placeholder="2~20자 닉네임" autocomplete="username" required><label for="authPassword">비밀번호</label><input class="field" id="authPassword" type="password" minlength="8" maxlength="128" placeholder="8자 이상" autocomplete="current-password" required><button class="btn" id="authSubmit" type="button">로그인</button><button class="auth-switch" type="button" id="authSwitch">처음이야? 새 계정 만들기</button><div class="auth-foot">계정과 메시지는 기존 YouthDeveloper 서버에 저장돼. 비밀번호는 서버에서 PBKDF2 방식으로 해시 처리돼.</div></form></div>
 <div class="friend-search-overlay hidden" id="friendSearchOverlay" role="dialog" aria-modal="true" aria-label="친구 추가"><section class="friend-search-card"><header class="friend-search-head"><div><strong>친구 추가</strong><span>QR 코드, 연락처, YouthTalk ID로 친구를 추가해 봐.</span></div><button type="button" class="btn ghost icon" id="closeFriendSearch" aria-label="닫기">×</button></header><nav class="friend-add-tabs"><button type="button" class="active" data-friend-tab="qr">내 QR</button><button type="button" data-friend-tab="scan">QR 스캔</button><button type="button" data-friend-tab="id">YouthTalk ID</button><button type="button" data-friend-tab="contacts">연락처</button><button type="button" data-friend-tab="recommend">추천 친구</button></nav><section class="friend-add-panel" data-friend-panel="qr"><div class="my-qr-card"><div id="myQrAvatar" class="avatar me my-qr-avatar">?</div><div id="myQrCode" class="my-qr-code"></div><b id="myQrNickname">내 프로필</b><span id="myQrId" class="muted"></span><small>상대방이 이 QR 코드를 스캔하면 내 프로필을 찾을 수 있어.</small></div></section><section class="friend-add-panel hidden" data-friend-panel="scan"><p class="muted">상대방의 YouthTalk QR 코드를 카메라로 비춰 줘.</p><video id="friendQrVideo" playsinline></video><button class="btn" id="startQrScan" type="button">카메라로 QR 스캔</button><div id="qrScanStatus" class="friend-search-status">카메라 권한이 필요해.</div></section><section class="friend-add-panel hidden" data-friend-panel="id"><form id="friendSearchForm" class="friend-search-form"><input class="field" id="friendSearchInput" maxlength="40" placeholder="YouthTalk ID 입력" autocomplete="off" required><button class="btn" type="submit">찾기</button></form><div id="friendSearchStatus" class="friend-search-status">상대방의 YouthTalk ID를 입력해 줘.</div><div id="friendSearchResults" class="friend-search-results"></div></section><section class="friend-add-panel hidden" data-friend-panel="contacts"><p>연락처에서 친구를 찾을 수 있어. 연락처 접근은 네가 직접 선택할 때만 요청해.</p><button class="btn" id="pickContacts" type="button">연락처에서 선택</button><div id="contactsStatus" class="friend-search-status">선택한 연락처의 이메일과 YouthTalk 가입 이메일이 일치하는 회원을 찾아.</div><div id="contactsResults" class="friend-search-results"></div></section><section class="friend-add-panel hidden" data-friend-panel="recommend"><div id="recommendFriends" class="friend-search-results"><div class="empty">추천 친구를 불러오는 중…</div></div></section></section></div>
 <section id="globalSearch" class="global-search hidden" aria-label="통합 검색">
@@ -647,6 +669,28 @@ function toast(message){const el=$('#toast');el.textContent=message;el.classList
 function alertMsg(message,error=false){$('#alert').innerHTML=message?'<div class="notice '+(error?'error':'')+'">'+esc(message)+'</div>':'';}
 function showAuth(){ $('#authWrap').classList.remove('hidden'); }
 function showApp(){me.youthTalkId=me.youthTalkId||('YT'+String(me.id||me.userId||'').replace(/-/g,'').slice(0,10).toUpperCase());$('#authWrap').classList.add('hidden');$('#myName').textContent=me.nickname;$('#sideName').textContent=me.nickname;const avatar=me.avatar||'';$('#myAvatar').innerHTML=avatar?'<img src="'+esc(avatar)+'" alt="">':esc((me.nickname||'?').slice(0,1).toUpperCase());}
+
+let viewedProfile=null,profileAvatarDraft='',profileCoverDraft='';
+function profileExtras(){try{return JSON.parse(localStorage.getItem('yd_chat_profile_extras')||'{}')}catch{return {}}}
+function renderProfileCard(p,isMine=false){
+ const extras=p.extras||{},name=p.displayName||p.publicName||p.nickname||'YouthTalk 사용자',avatar=extras.avatar||p.avatar||'',cover=extras.cover||'',status=extras.status||'',bio=extras.bio||'';
+ $('#profileDisplayName').textContent=name;$('#profileStatusText').textContent=status||'상태 메시지를 추가해 봐.';$('#profileBioText').textContent=bio||'아직 자기소개가 없어.';
+ $('#profileLargeAvatar').innerHTML=avatar?'<img src="'+esc(avatar)+'" alt="">':esc(name.slice(0,1).toUpperCase());
+ $('#profileCover').style.backgroundImage=cover?'url("'+cover.replace(/["\\]/g,'')+'")':'linear-gradient(145deg,#243e68,#718bb5 55%,#d9dce8)';
+ $('#profileEditToggle').classList.toggle('hidden',!isMine);$('#profileEditForm').classList.add('hidden');$('#profilePublicActions').classList.toggle('hidden',isMine);
+ viewedProfile=p;
+ if(isMine){$('#profileNameInput').value=extras.publicName||p.displayName||p.nickname||'';$('#profileStatusInput').value=status;$('#profileBioInput').value=bio;}
+}
+function openMyProfile(){if(!me)return;const extras=profileExtras();renderProfileCard({...me,extras:{...extras}},true);$('#profileOverlay').classList.add('open');document.body.style.overflow='hidden';}
+function closeProfile(){ $('#profileOverlay').classList.remove('open');document.body.style.overflow='';}
+function readProfileImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve('');if(file.size>1800000)return reject(Error('이미지는 1.8MB 이하로 선택해 줘.'));const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(Error('이미지를 읽지 못했어.'));reader.readAsDataURL(file);});}
+$('#closeProfile').addEventListener('click',closeProfile);
+$('#profileEditToggle').addEventListener('click',()=>$('#profileEditForm').classList.toggle('hidden'));
+$('#profileAvatarFile').addEventListener('change',async e=>{try{profileAvatarDraft=await readProfileImage(e.target.files[0]);$('#profileLargeAvatar').innerHTML=profileAvatarDraft?'<img src="'+profileAvatarDraft+'" alt="">':'?';}catch(err){toast(err.message);e.target.value='';}});
+$('#profileCoverFile').addEventListener('change',async e=>{try{profileCoverDraft=await readProfileImage(e.target.files[0]);if(profileCoverDraft)$('#profileCover').style.backgroundImage='url("'+profileCoverDraft+'")';}catch(err){toast(err.message);e.target.value='';}});
+$('#profileEditForm').addEventListener('submit',async e=>{e.preventDefault();const extras=profileExtras();const next={...extras,publicName:$('#profileNameInput').value.trim(),status:$('#profileStatusInput').value.trim(),bio:$('#profileBioInput').value.trim(),avatar:profileAvatarDraft||extras.avatar||'',cover:profileCoverDraft||extras.cover||''};if(!next.publicName||next.publicName.length>30){toast('공개 이름을 1~30자로 입력해 줘.');return;}localStorage.setItem('yd_chat_profile_extras',JSON.stringify(next));me={...me,displayName:next.publicName,avatar:next.avatar};profileAvatarDraft='';profileCoverDraft='';renderProfileCard({...me,extras:next},true);$('#profileEditForm').classList.add('hidden');showApp();toast('이 기기의 프로필을 저장했어.');});
+$('#myAvatar').addEventListener('click',openMyProfile);$('#sideName').addEventListener('click',openMyProfile);
+
 function setMode(next){mode=next;$('#authTitle').textContent=mode==='login'?'다시 만나서 반가워!':'YouthTalk에 가입해 봐';$('#authDesc').textContent=mode==='login'?'YouthTalk에 로그인하고 대화를 이어가 봐.':'닉네임과 비밀번호를 정하면 바로 대화를 시작할 수 있어.';$('#authSubmit').textContent=mode==='login'?'로그인':'회원가입';$('#authSwitch').textContent=mode==='login'?'처음이야? 새 계정 만들기':'이미 계정이 있어? 로그인';$('#authPassword').autocomplete=mode==='login'?'current-password':'new-password';$('#authError').classList.add('hidden');}
 $('#authSwitch').onclick=()=>setMode(mode==='login'?'register':'login');
 async function submitAuth(e){if(e)e.preventDefault();const btn=$('#authSubmit'),nickname=$('#authNickname').value.trim(),password=$('#authPassword').value;$('#authError').classList.add('hidden');if(nickname.length<2||nickname.length>20){$('#authError').textContent='닉네임을 2~20자로 입력해 줘.';$('#authError').classList.remove('hidden');$('#authNickname').focus();return;}if(password.length<8||password.length>128){$('#authError').textContent='비밀번호를 8~128자로 입력해 줘.';$('#authError').classList.remove('hidden');$('#authPassword').focus();return;}btn.disabled=true;btn.textContent=mode==='login'?'로그인 중…':'가입 중…';try{const data=await api('/'+mode,'POST',{nickname,password});if(!data.token||!data.user)throw Error('서버 응답을 확인할 수 없어. 잠시 후 다시 시도해 줘.');token=data.token;me=data.user;localStorage.setItem('yd_chat_token',token);$('#authPassword').value='';showApp();await loadConversations();toast(mode==='login'?'로그인했어!':'YouthTalk 가입을 환영해!');}catch(err){$('#authError').textContent=err.message||'로그인에 실패했어.';$('#authError').classList.remove('hidden');}finally{btn.disabled=false;btn.textContent=mode==='login'?'로그인':'회원가입';}}
