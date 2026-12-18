@@ -274,7 +274,7 @@
  .profile-cover{width:100%;aspect-ratio:9/16;height:auto;max-height:72dvh;border-radius:0}
  .profile-content{padding:0 17px;margin-top:-52px}
 }
-.person-add{flex:none;position:relative;z-index:2;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:#172944;color:#dce8ff;font-size:21px;line-height:1;display:grid;place-items:center;padding:0;margin-left:6px}.person-add:disabled{opacity:.8;cursor:default}
+.person-add{flex:none;position:relative;z-index:2;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:#172944;color:#dce8ff;font-size:21px;line-height:1;display:grid;place-items:center;padding:0;margin-left:6px}.person-add:disabled{opacity:.8;cursor:default}.toast.top-toast{top:18px;bottom:auto;transform:translate(-50%,-15px)}.toast.top-toast.show{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -694,7 +694,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let token=localStorage.getItem('yd_chat_token')||'',me=null,current=null,mode='login',searchMode=false,lastMessageId='',polling=false,toastTimer=0,pendingReply=null;
 const headers=()=>({'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
 async function api(path,method='GET',body){let response;try{response=await fetch(API+path,{method,headers:headers(),body:body===undefined?undefined:JSON.stringify(body)});}catch{throw Error('서버에 연결할 수 없어. 네트워크를 확인해 줘.');}const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'요청에 실패했어.');return data;}
-function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
+function toast(message,top=false){const el=$('#toast');el.textContent=message;el.classList.toggle('top-toast',top);el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
 function alertMsg(message,error=false){$('#alert').innerHTML=message?'<div class="notice '+(error?'error':'')+'">'+esc(message)+'</div>':'';}
 function showAuth(){ $('#authWrap').classList.remove('hidden'); }
 function showApp(){me.youthTalkId=me.youthTalkId||('YT'+String(me.id||me.userId||'').replace(/-/g,'').slice(0,10).toUpperCase());$('#authWrap').classList.add('hidden');$('#myName').textContent=me.nickname;$('#sideName').textContent=me.nickname;const avatar=me.avatar||'';$('#myAvatar').innerHTML=avatar?'<img src="'+esc(avatar)+'" alt="">':esc((me.nickname||'?').slice(0,1).toUpperCase());}
@@ -736,9 +736,9 @@ function bindPeople(){
   e.preventDefault();e.stopPropagation();const id=add.dataset.add;if(!id)return;
   add.disabled=true;
   try{const result=await api('/friends','POST',{userId:id});
-   if(result.alreadyFriend){add.textContent='✓';add.title='이미 친구';toast('여러분은 이미 친구예요!');}
-   else if(result.already){add.textContent='…';add.title='친구 요청 보냄';toast('이미 친구 요청을 보냈어!');}
-   else{add.textContent='✓';add.title='친구 요청 보냄';toast('친구 요청을 보냈어! 상대가 수락하면 친구가 돼!');}
+   if(result.alreadyFriend){add.textContent='✓';add.title='이미 친구';toast('여러분은 이미 친구예요!',true);}
+   else if(result.already){add.textContent='…';add.title='친구 요청 보냄';toast('이미 친구 요청을 보냈어!',true);}
+   else{add.textContent='✓';add.title='친구 요청 보냄';toast('친구 요청을 보냈어! 상대가 수락하면 친구가 돼!',true);}
   }catch(error){add.disabled=false;toast(error.message||'친구 추가에 실패했어.');}
  }));
  $('#people').querySelectorAll('[data-user]').forEach(button=>button.onclick=e=>{
