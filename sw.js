@@ -1,4 +1,4 @@
-const CACHE_NAME='youthtalk-pwa-v3';
+const CACHE_NAME='youthtalk-pwa-v4';
 const APP_SHELL=[
   '/server-tools/chat.html',
   '/server-tools/youthtalk.webmanifest',
