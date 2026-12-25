@@ -609,8 +609,9 @@
     .nav-right{display:flex;align-items:center;gap:16px}
     .admin-link{padding:7px 13px;border:1px solid rgba(97,255,154,.22);border-radius:999px;color:var(--green);font:11px var(--mono);letter-spacing:.08em;transition:.2s ease}
     .admin-link:hover{border-color:rgba(97,255,154,.5);background:rgba(97,255,154,.05)}
-    /* Keep the admin link hidden even when shared account styles set display:flex. */
-    #adminNavLink[hidden] { display: none !important; }
+    /* Role-gated navigation must remain hidden even when account styles set display:flex. */
+    #adminNavLink[hidden],
+    #helperNavLink[hidden] { display: none !important; }
     @media(max-width:900px){.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:560px){.app-grid{grid-template-columns:1fr}}
   
