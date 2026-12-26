@@ -553,7 +553,7 @@ document.addEventListener('click',function(e){
  toast(youthThemes[selected].name+' 테마를 적용했어!');
 },true);
 /* Reliable capture-phase routing for the settings launcher and every nested settings page. */
-document.addEventListener('click',function(e){
+document.addEventListener('click',async function(e){
  const target=e.target&&e.target.closest?e.target:null;
  if(!target)return;
  const launcher=target.closest('#profileButton');
