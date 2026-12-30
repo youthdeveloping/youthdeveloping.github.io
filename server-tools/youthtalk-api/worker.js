@@ -9,6 +9,17 @@ const listKvAll=async(env,prefix,maxPages=100)=>{const keys=[];let cursor;for(le
 const getRecord=async(env,key)=>{const data=await env.URL_SHORTER_KV.get("link:"+key);if(data){try{return {record:JSON.parse(data),storageKey:"link:"+key};}catch{}}const legacy=await env.URL_SHORTER_KV.get(key);if(!legacy)return null;try{const p=JSON.parse(legacy);if(p&&p.url)return {record:p,storageKey:key};}catch{}return {record:{url:legacy,createdAt:null,clicks:0,legacy:true},storageKey:key};};
 const b64url=s=>btoa(s).split("+").join("-").split("/").join("_").replace(/=+$/,"");const tokenSig=async(v,k)=>{const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(k),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(v));return b64url(String.fromCharCode(...new Uint8Array(sig)));};const makeAdminToken=async(k,u)=>{const p=b64url(JSON.stringify({uid:u.id,ver:Number(u.tokenVersion||0),exp:Date.now()+28800000}));const v="v1."+p;return v+"."+await tokenSig(v,k);};const getAdminUser=async(r,e)=>{const raw=(r.headers.get("Authorization")||"");const t=raw.startsWith("Bearer ")?raw.slice(7).trim().split("."):[];if(!e.URL_SHORT_KEY||t.length!==3||t[0]!=="v1")return null;const sig=await tokenSig(t[0]+"."+t[1],e.URL_SHORT_KEY);if(sig!==t[2])return null;try{const payload=JSON.parse(atob(t[1].replace(/-/g,"+").replace(/_/g,"/")));if(payload.exp<=Date.now()||!payload.uid)return null;const saved=await e.URL_SHORTER_KV.get("chat:user:"+payload.uid);if(!saved)return null;const u=JSON.parse(saved);if(u.role!=="admin"||u.suspended===true||Number(payload.ver||0)!==Number(u.tokenVersion||0))return null;return u;}catch{return null;}};const isAdmin=async(r,e)=>!!(await getAdminUser(r,e));
 
+const conversationCall = async (env, name, payload) => {
+ const id = env.YOUTHTALK_CONVERSATIONS.idFromName(name);
+ const stub = env.YOUTHTALK_CONVERSATIONS.get(id);
+ const response = await stub.fetch("https://youthtalk-conversation.internal/", {
+  method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+ });
+ const data = await response.json().catch(()=>({error:"대화 저장소 응답을 읽을 수 없어."}));
+ if (!response.ok) throw new Error(data.error || "대화 저장소 요청에 실패했어.");
+ return data;
+};
+
 export class YouthTalkConversation {
  constructor(state, env) { this.state = state; this.env = env; }
  async fetch(request) {
@@ -46,6 +57,17 @@ export class YouthTalkConversation {
    messages.push(item);
    await this.state.storage.put("messages", messages.slice(-500));
    return Response.json({message:item}, {status:201});
+  }
+  if (input.action === "delete") {
+   const messageId = String(input.messageId || "");
+   if (!/^[0-9a-f-]{36}$/i.test(messageId)) return Response.json({error:"메시지 ID가 올바르지 않아."},{status:400});
+   const messages = await this.state.storage.get("messages") || [];
+   const index = messages.findIndex(item => item.id === messageId);
+   if (index < 0) return Response.json({error:"메시지를 찾을 수 없어."},{status:404});
+   if (input.senderId && messages[index].senderId !== input.senderId) return Response.json({error:"내가 보낸 메시지만 삭제할 수 있어."},{status:403});
+   messages.splice(index,1);
+   await this.state.storage.put("messages",messages);
+   return Response.json({ok:true,deletedId:messageId});
   }
   if (input.action === "snapshot") {
    return Response.json({messages:(await this.state.storage.get("messages") || []).slice(-500)});
@@ -275,15 +297,44 @@ const friendIds=async(owner)=>{try{return JSON.parse(await env.URL_SHORTER_KV.ge
   for(const memberId of g.members||[]){const mk="youthtalk:group-members:"+memberId;let list=[];try{list=JSON.parse(await env.URL_SHORTER_KV.get(mk)||"[]")}catch{}await env.URL_SHORTER_KV.put(mk,JSON.stringify(list.filter(x=>x!==id)));}
   await env.URL_SHORTER_KV.delete(key);return json({ok:true,deleted:true});
  }
- if(path[2]==="groups"&&path[3]&&path[4]==="messages"&&(request.method==="GET"||request.method==="POST")){const id=decodeURIComponent(path[3]),key="youthtalk:group:"+id;let g;try{g=JSON.parse(await env.URL_SHORTER_KV.get(key)||"null")}catch{}if(!g||!Array.isArray(g.members)||!g.members.includes(u.id))return json({error:"그룹에 접근할 수 없어."},403);if(request.method==="GET"){if(g.messages!==undefined&&(!Array.isArray(g.messages)||!g.messages.every(item=>item&&typeof item==="object"&&!Array.isArray(item))))return json({error:"그룹 메시지 데이터가 손상되어 읽기를 중단했어. 기존 데이터를 보호했어."},500);const messages=(g.messages||[]).slice(-500);let unread=0;for(const m of messages)if(m.senderId!==u.id&&!(m.readBy||[]).includes(u.id))unread++;for(const m of messages)if(m.senderId!==u.id){m.readBy=Array.isArray(m.readBy)?m.readBy:[];if(!m.readBy.includes(u.id))m.readBy.push(u.id)}for(const m of messages){m.readBy=Array.isArray(m.readBy)?m.readBy:[];m.unreadCount=g.members.filter(memberId=>memberId!==m.senderId&&!m.readBy.includes(memberId)).length;}await env.URL_SHORTER_KV.put(key,JSON.stringify(g));const noticeKey="member:notifications:"+u.id;let notices=[];try{notices=JSON.parse(await env.URL_SHORTER_KV.get(noticeKey)||"[]")}catch{}let noticeChanged=false;for(const n of notices)if(n.groupId===id&&!n.readAt){n.readAt=new Date().toISOString();noticeChanged=true;}if(noticeChanged)await env.URL_SHORTER_KV.put(noticeKey,JSON.stringify(notices));return json({messages,unread,group:{id:g.id,name:g.name,members:g.members}});}const b=await body(),message=String(b?.message||"").trim(),attachment=b?.attachment,clientMessageId=String(b?.clientMessageId||"");if(!/^[0-9a-f-]{36}$/i.test(clientMessageId))return json({error:"메시지 요청 ID가 올바르지 않습니다."},400);if(g.messages!==undefined&&(!Array.isArray(g.messages)||!g.messages.every(item=>item&&typeof item==="object"&&!Array.isArray(item))))return json({error:"그룹 메시지 데이터가 손상되어 전송을 중단했어."},500);const existing=(g.messages||[]).find(m=>m.senderId===u.id&&m.clientMessageId===clientMessageId);if(existing)return json({message:existing,deduplicated:true},200);if(!message&&!attachment)return json({error:"메시지나 파일을 추가해 줘."},400);if(message.length>2000)return json({error:"메시지는 2000자까지 보낼 수 있어."},400);if(attachment){const fileId=String(attachment.id||"");let file=null;try{file=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:file:"+fileId)||"null")}catch{}if(!file||file.owner!==u.id)return json({error:"내가 올린 파일만 전송할 수 있어."},403);file.sharedWith=[...new Set([...(Array.isArray(file.sharedWith)?file.sharedWith:[]),...g.members])];await env.URL_SHORTER_KV.put("youthtalk:file:"+fileId,JSON.stringify(file),{expirationTtl:2592000});}const item={id:crypto.randomUUID(),senderId:u.id,senderNickname:u.nickname,message,attachment:attachment&&typeof attachment==="object"?attachment:null,clientMessageId,createdAt:new Date().toISOString(),readBy:[u.id]};g.messages=Array.isArray(g.messages)?g.messages:[];g.messages.push(item);g.messages=g.messages.slice(-500);g.updatedAt=item.createdAt;g.lastMessage=message||"파일";await env.URL_SHORTER_KV.put(key,JSON.stringify(g));for(const memberId of g.members)if(memberId!==u.id){const nk="member:notifications:"+memberId;let notices=[];try{notices=JSON.parse(await env.URL_SHORTER_KV.get(nk)||"[]")}catch{}notices.unshift({id:crypto.randomUUID(),title:g.name+" 새 메시지",message:u.nickname+": "+(message||"파일을 보냈어."),createdAt:item.createdAt,readAt:null,groupId:g.id});await env.URL_SHORTER_KV.put(nk,JSON.stringify(notices.slice(0,100)));}return json({message:item},201);}
+ if(path[2]==="groups"&&path[3]&&path[4]==="messages"&&(request.method==="GET"||request.method==="POST")){
+  const id=decodeURIComponent(path[3]),key="youthtalk:group:"+id;let g;try{g=JSON.parse(await env.URL_SHORTER_KV.get(key)||"null")}catch{}
+  if(!g||!Array.isArray(g.members)||!g.members.includes(u.id))return json({error:"그룹에 접근할 수 없어."},403);
+  if(!Array.isArray(g.messages||[]))return json({error:"그룹 메시지 데이터가 손상되어 접근을 중단했어."},500);
+  const seed=g.messages||[];
+  if(request.method==="GET"){
+   const result=await conversationCall(env,"group:"+id,{action:"read",userId:u.id,seed});
+   const messages=result.messages.map(m=>({...m,unreadCount:g.members.filter(memberId=>memberId!==m.senderId&&!(Array.isArray(m.readBy)&&m.readBy.includes(memberId))).length}));
+   const noticeKey="member:notifications:"+u.id;let notices=[];try{notices=JSON.parse(await env.URL_SHORTER_KV.get(noticeKey)||"[]")}catch{}
+   let changed=false;for(const n of notices)if(n.groupId===id&&!n.readAt){n.readAt=new Date().toISOString();changed=true;}if(changed)await env.URL_SHORTER_KV.put(noticeKey,JSON.stringify(notices));
+   return json({messages,unread:result.unread,group:{id:g.id,name:g.name,members:g.members}});
+  }
+  const b=await body(),message=String(b?.message||"").trim(),attachment=b?.attachment,clientMessageId=String(b?.clientMessageId||"");
+  if(!/^[0-9a-f-]{36}$/i.test(clientMessageId))return json({error:"메시지 요청 ID가 올바르지 않습니다."},400);
+  if(!message&&!attachment)return json({error:"메시지나 파일을 추가해 줘."},400);
+  if(message.length>2000)return json({error:"메시지는 2000자까지 보낼 수 있어."},400);
+  if(attachment){const fileId=String(attachment.id||"");let file=null;try{file=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:file:"+fileId)||"null")}catch{}
+   if(!file||file.owner!==u.id)return json({error:"내가 올린 파일만 전송할 수 있어."},403);
+   file.sharedWith=[...new Set([...(Array.isArray(file.sharedWith)?file.sharedWith:[]),...g.members])];await env.URL_SHORTER_KV.put("youthtalk:file:"+fileId,JSON.stringify(file),{expirationTtl:2592000});
+  }
+  const item={id:crypto.randomUUID(),senderId:u.id,senderNickname:u.nickname,message,attachment:attachment&&typeof attachment==="object"?attachment:null,clientMessageId,createdAt:new Date().toISOString(),readBy:[u.id]};
+  const result=await conversationCall(env,"group:"+id,{action:"send",senderId:u.id,clientMessageId,message:item,seed});
+  if(!result.deduplicated){g.updatedAt=item.createdAt;g.lastMessage=message||"파일";await env.URL_SHORTER_KV.put(key,JSON.stringify(g));
+   for(const memberId of g.members)if(memberId!==u.id){const nk="member:notifications:"+memberId;let notices=[];try{notices=JSON.parse(await env.URL_SHORTER_KV.get(nk)||"[]")}catch{}
+    notices.unshift({id:crypto.randomUUID(),title:g.name+" 새 메시지",message:u.nickname+": "+(message||"파일을 보냈어."),createdAt:item.createdAt,readAt:null,groupId:g.id});await env.URL_SHORTER_KV.put(nk,JSON.stringify(notices.slice(0,100)));
+   }
+  }
+  return json({message:result.message},result.deduplicated?200:201);
+ }
  if(path[2]==="attachments"&&request.method==="POST"){const b=await body(),name=String(b?.name||"file").split("/").join("_").split("\\").join("_").slice(0,120),type=String(b?.type||"application/octet-stream"),data=String(b?.data||"");const allowed=["image/png","image/jpeg","image/webp","image/gif","application/pdf","text/plain","application/zip"];if(!allowed.includes(type)||!data.startsWith("data:"+type+";base64,"))return json({error:"지원하지 않는 파일 형식이야."},400);const encoded=data.split(",")[1]||"";let decodedBytes=0;try{decodedBytes=atob(encoded).length}catch{return json({error:"파일 데이터가 올바른 Base64 형식이 아니야."},400);}if(decodedBytes>5*1024*1024)return json({error:"파일은 5MB 이하로 올려 줘."},413);const id=crypto.randomUUID(),record={id,name,type,data,owner:u.id,createdAt:new Date().toISOString()};await env.URL_SHORTER_KV.put("youthtalk:file:"+id,JSON.stringify(record),{expirationTtl:2592000});return json({attachment:{id,name,type,url:"/api/chat/attachments/"+id}},201);}
  if(path[2]==="attachments"&&path[3]&&request.method==="GET"){const id=decodeURIComponent(path[3]);let f;try{f=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:file:"+id)||"null")}catch{}if(!f)return json({error:"파일을 찾을 수 없어."},404);if(f.owner!==u.id&&!(Array.isArray(f.sharedWith)&&f.sharedWith.includes(u.id)))return json({error:"이 파일에 접근할 권한이 없어."},403);const binary=atob((f.data.split(",")[1]||"")),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return new Response(bytes,{headers:{"Content-Type":f.type,"X-Content-Type-Options":"nosniff","Content-Disposition":"attachment; filename*=UTF-8''"+encodeURIComponent(f.name),"Cache-Control":"private, no-store",...cors}});}
- if(path[2]==="read"&&request.method==="POST"){const b=await body(),oid=String(b?.with||"");if(!oid||oid===u.id)return json({error:"대화 상대를 확인해 줘."},400);const pair=[u.id,oid].sort(),key="chat:conversation:"+pair[0]+":"+pair[1];let messages=[];try{messages=JSON.parse(await env.URL_SHORTER_KV.get(key)||"[]")}catch{}let changed=false;for(const m of messages)if(m.senderId!==u.id){m.readBy=Array.isArray(m.readBy)?m.readBy:[];if(!m.readBy.includes(u.id)){m.readBy.push(u.id);changed=true}}if(changed)await env.URL_SHORTER_KV.put(key,JSON.stringify(messages));return json({ok:true});}
- 
- 
- 
- 
-
+ if(path[2]==="read"&&request.method==="POST"){
+  const b=await body(),oid=String(b?.with||"");if(!oid||oid===u.id)return json({error:"대화 상대를 확인해 줘."},400);
+  const pair=[u.id,oid].sort(),key="chat:conversation:"+pair[0]+":"+pair[1],seed=await readStoredArray(env,key);
+  if(!seed)return json({error:"대화 데이터가 손상되어 읽기를 중단했어."},500);
+  await conversationCall(env,"dm:"+pair.join(":"),{action:"read",userId:u.id,seed});
+  return json({ok:true});
+ }
  if(path[2]==="notifications"&&request.method==="GET"){const key="member:notifications:"+u.id;let items=[];try{items=JSON.parse(await env.URL_SHORTER_KV.get(key)||"[]")}catch{}return json({notifications:items,unread:items.filter(x=>!x.readAt).length});}
  if(path[2]==="notifications"&&path[3]&&request.method==="PATCH"){const key="member:notifications:"+u.id;let items=[];try{items=JSON.parse(await env.URL_SHORTER_KV.get(key)||"[]")}catch{}const item=items.find(x=>x.id===decodeURIComponent(path[3]));if(!item)return json({error:"알림을 찾을 수 없습니다."},404);item.readAt=new Date().toISOString();await env.URL_SHORTER_KV.put(key,JSON.stringify(items));return json({ok:true});}
  if(path[2]==="change-password"&&request.method==="POST"){const b=await body(),raw=await env.URL_SHORTER_KV.get("chat:user:"+u.id);if(!b||!raw)return json({error:"요청을 확인해 주세요."},400);const member=JSON.parse(raw),current=String(b.currentPassword||""),next=String(b.newPassword||"");if(await hash(current,member.salt)!==member.passwordHash)return json({error:"현재 비밀번호가 올바르지 않습니다."},401);if(next.length<8||next.length>128)return json({error:"새 비밀번호는 8~128자로 입력해 주세요."},400);member.salt=crypto.randomUUID()+crypto.randomUUID();member.passwordHash=await hash(next,member.salt);member.tokenVersion=Number(member.tokenVersion||0)+1;member.updatedAt=new Date().toISOString();await env.URL_SHORTER_KV.put("chat:user:"+u.id,JSON.stringify(member));return json({ok:true,token:await issue(member),message:"비밀번호가 변경됐어. 다른 기기의 세션은 종료됐어."});}
@@ -318,8 +369,46 @@ const friendIds=async(owner)=>{try{return JSON.parse(await env.URL_SHORTER_KV.ge
  if(path[2]==="contacts"&&path[3]==="match"&&request.method==="POST"){const b=await body(),emails=Array.isArray(b?.emails)?[...new Set(b.emails.map(x=>String(x||"").trim().toLowerCase()).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))].slice(0,100):[];if(!emails.length)return json({users:[],matched:0});const wanted=new Set(emails),l=await env.URL_SHORTER_KV.list({prefix:"chat:user:",limit:1000}),users=[];for(const x of l.keys){const raw=await env.URL_SHORTER_KV.get(x.name);if(!raw)continue;try{const v=JSON.parse(raw);if(v.id!==u.id&&v.email&&wanted.has(String(v.email).trim().toLowerCase()))users.push({id:v.id,youthTalkId:"YT"+String(v.id).replace(/-/g,"").slice(0,10).toUpperCase(),nickname:v.nickname,avatar:v.avatar||""});}catch{}}return json({users,matched:users.length});}if(path[2]==="recommendations"&&request.method==="GET"){const mine=await friendIds(u.id),scores=new Map();for(const fid of mine){const peers=await friendIds(fid);for(const pid of peers)if(pid!==u.id&&!mine.includes(pid))scores.set(pid,(scores.get(pid)||0)+1);}const candidates=[];if(scores.size){for(const [id,mutualFriends] of scores){const raw=await env.URL_SHORTER_KV.get("chat:user:"+id);if(raw){const p=JSON.parse(raw);candidates.push({id:p.id,youthTalkId:"YT"+String(p.id).replace(/-/g,"").slice(0,10).toUpperCase(),nickname:p.nickname,avatar:p.avatar||"",mutualFriends});}}}else{const l=await env.URL_SHORTER_KV.list({prefix:"chat:user:",limit:1000});for(const x of l.keys){if(x.name==="chat:user:"+u.id)continue;const raw=await env.URL_SHORTER_KV.get(x.name);if(!raw)continue;try{const p=JSON.parse(raw);if(!mine.includes(p.id))candidates.push({id:p.id,youthTalkId:"YT"+String(p.id).replace(/-/g,"").slice(0,10).toUpperCase(),nickname:p.nickname,avatar:p.avatar||"",mutualFriends:0});}catch{}}}candidates.sort((a,b)=>b.mutualFriends-a.mutualFriends||a.nickname.localeCompare(b.nickname,"ko"));return json({users:candidates.slice(0,12)});}if(path[2]==="users"&&request.method==="GET"){const q=norm(url.searchParams.get("q"));if(!q)return json({users:[]});const l=await listAll("chat:user:"),users=[];for(const x of l){const raw=await env.URL_SHORTER_KV.get(x.name);if(!raw)continue;try{const v=JSON.parse(raw),yid="YT"+String(v.id).replace(/-/g,"").slice(0,10).toUpperCase();if(v.id!==u.id&&(norm(v.nickname).includes(q)||yid.toLowerCase().includes(q)))users.push({id:v.id,youthTalkId:yid,nickname:v.nickname,avatar:v.avatar||""});}catch{}}users.sort((a,b)=>a.nickname.localeCompare(b.nickname,"ko"));return json({users:users.slice(0,30)});}
  if(path[2]==="conversations"&&request.method==="GET"){let c=[];try{c=JSON.parse(await env.URL_SHORTER_KV.get("chat:inbox:"+u.id)||"[]")}catch{}for(const item of c){const pair=[u.id,item.userId].sort(),key="chat:conversation:"+pair[0]+":"+pair[1];let messages=[];try{messages=JSON.parse(await env.URL_SHORTER_KV.get(key)||"[]")}catch{}item.unreadCount=messages.filter(m=>m.senderId!==u.id&&!(Array.isArray(m.readBy)&&m.readBy.includes(u.id))).length;}c.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));return json({conversations:c});}
  if(path[2]==="messages"&&path[3]&&request.method==="DELETE"){const messageId=decodeURIComponent(path[3]);if(!/^[0-9a-f-]{36}$/i.test(messageId))return json({error:"메시지 ID가 올바르지 않습니다."},400);const conv=await listAll("chat:conversation:");for(const item of conv){let messages=await readStoredArray(env,item.name);if(!messages)return json({error:"대화 데이터가 손상되어 삭제를 중단했어."},500);const target=messages.find(m=>m.id===messageId);if(!target)continue;if(target.senderId!==u.id)return json({error:"내가 보낸 메시지만 삭제할 수 있습니다."},403);const next=messages.filter(m=>m.id!==messageId);await env.URL_SHORTER_KV.put(item.name,JSON.stringify(next));return json({ok:true,deletedId:messageId});}return json({error:"메시지를 찾을 수 없습니다."},404);}
- if(path[2]==="messages"&&request.method==="GET"){const oid=String(url.searchParams.get("with")||"");if(!oid||oid===u.id)return json({error:"대화 상대를 선택해 주세요."},400);const otherRaw=await env.URL_SHORTER_KV.get("chat:user:"+oid);if(!otherRaw)return json({error:"사용자를 찾을 수 없습니다."},404);const other=JSON.parse(otherRaw),pair=[u.id,oid].sort(),k="chat:conversation:"+pair[0]+":"+pair[1];let messages=await readStoredArray(env,k);if(!messages)return json({error:"대화 데이터가 손상되어 읽기를 중단했어. 데이터 보호를 위해 저장 내용을 덮어쓰지 않았어."},500);for(const m of messages)if(m.senderId!==u.id){m.readBy=Array.isArray(m.readBy)?m.readBy:[];if(!m.readBy.includes(u.id))m.readBy.push(u.id)}await env.URL_SHORTER_KV.put(k,JSON.stringify(messages));const noticeKey="member:notifications:"+u.id;let notices=[];try{notices=JSON.parse(await env.URL_SHORTER_KV.get(noticeKey)||"[]")}catch{}let noticeChanged=false;for(const n of notices)if(n.chatUserId===oid&&!n.readAt){n.readAt=new Date().toISOString();noticeChanged=true;}if(noticeChanged)await env.URL_SHORTER_KV.put(noticeKey,JSON.stringify(notices));return json({with:{id:other.id,nickname:other.nickname,avatar:other.avatar||"",youthTalkId:"YT"+String(other.id).replace(/-/g,"").slice(0,10).toUpperCase()},messages:messages.slice(-500)});}
- if(path[2]==="messages"&&request.method==="POST"){const b=await body();if(!b)return json({error:"요청 형식이 올바르지 않습니다."},400);const oid=String(b.with||""),message=String(b.message||"").trim(),attachment=b.attachment&&typeof b.attachment==="object"?b.attachment:null,clientMessageId=String(b.clientMessageId||"");if(!/^[0-9a-f-]{36}$/i.test(clientMessageId))return json({error:"메시지 요청 ID가 올바르지 않습니다."},400);if(!oid||oid===u.id)return json({error:"대화 상대를 선택해 주세요."},400);if((!message&&!attachment)||message.length>2000)return json({error:"메시지는 2000자까지, 파일은 첨부 후 전송해 주세요."},400);const otherRaw=await env.URL_SHORTER_KV.get("chat:user:"+oid);if(!otherRaw)return json({error:"사용자를 찾을 수 없습니다."},404);const other=JSON.parse(otherRaw);let myBlocked=[],theirBlocked=[];try{myBlocked=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:blocked:"+u.id)||"[]")}catch{}try{theirBlocked=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:blocked:"+oid)||"[]")}catch{}if(myBlocked.includes(oid)||theirBlocked.includes(u.id))return json({error:"차단 설정으로 인해 메시지를 보낼 수 없어."},403);if(attachment){const fileId=String(attachment.id||"");let file=null;try{file=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:file:"+fileId)||"null")}catch{}if(!file||file.owner!==u.id)return json({error:"내가 올린 파일만 전송할 수 있어."},403);file.sharedWith=[...new Set([...(Array.isArray(file.sharedWith)?file.sharedWith:[]),oid])];await env.URL_SHORTER_KV.put("youthtalk:file:"+fileId,JSON.stringify(file),{expirationTtl:2592000});}const pair=[u.id,oid].sort(),k="chat:conversation:"+pair[0]+":"+pair[1],createdAt=new Date().toISOString();let messages=await readStoredArray(env,k);if(!messages)return json({error:"대화 데이터가 손상되어 전송을 중단했어. 기존 데이터를 보호했어."},500);const duplicate=messages.find(m=>m.senderId===u.id&&m.clientMessageId===clientMessageId);if(duplicate)return json({message:duplicate,deduplicated:true},200);const item={id:crypto.randomUUID(),senderId:u.id,senderNickname:u.nickname,senderAvatar:u.avatar||"",message,attachment,clientMessageId,readBy:[u.id],createdAt};messages.push(item);if(messages.length>500)messages=messages.slice(-500);await env.URL_SHORTER_KV.put(k,JSON.stringify(messages));const inbox=async(owner,peer)=>{let a=[];try{a=JSON.parse(await env.URL_SHORTER_KV.get("chat:inbox:"+owner)||"[]")}catch{}a=a.filter(x=>x.userId!==peer.id);a.unshift({userId:peer.id,nickname:peer.nickname,lastMessage:item.message||"파일",updatedAt:item.createdAt});await env.URL_SHORTER_KV.put("chat:inbox:"+owner,JSON.stringify(a.slice(0,200)));};await Promise.all([inbox(u.id,{id:other.id,nickname:other.nickname}),inbox(other.id,{id:u.id,nickname:u.nickname})]);const nk="member:notifications:"+other.id;let notices=[];try{notices=JSON.parse(await env.URL_SHORTER_KV.get(nk)||"[]")}catch{}notices.unshift({id:crypto.randomUUID(),title:u.nickname+"님의 메시지",message:message||"파일을 보냈어.",createdAt:item.createdAt,readAt:null,chatUserId:u.id});await env.URL_SHORTER_KV.put(nk,JSON.stringify(notices.slice(0,100)));return json({message:item},201);}
+ if(path[2]==="messages"&&request.method==="GET"){
+  const oid=String(url.searchParams.get("with")||"");
+  if(!oid||oid===u.id)return json({error:"대화 상대를 선택해 주세요."},400);
+  const otherRaw=await env.URL_SHORTER_KV.get("chat:user:"+oid);
+  if(!otherRaw)return json({error:"사용자를 찾을 수 없습니다."},404);
+  const other=JSON.parse(otherRaw),pair=[u.id,oid].sort(),key="chat:conversation:"+pair[0]+":"+pair[1];
+  const seed=await readStoredArray(env,key);if(!seed)return json({error:"대화 데이터가 손상되어 읽기를 중단했어. 기존 데이터를 보호했어."},500);
+  const result=await conversationCall(env,"dm:"+pair.join(":"),{action:"read",userId:u.id,seed});
+  const noticeKey="member:notifications:"+u.id;let notices=[];try{notices=JSON.parse(await env.URL_SHORTER_KV.get(noticeKey)||"[]")}catch{}
+  let changed=false;for(const n of notices)if(n.chatUserId===oid&&!n.readAt){n.readAt=new Date().toISOString();changed=true;}
+  if(changed)await env.URL_SHORTER_KV.put(noticeKey,JSON.stringify(notices));
+  return json({with:{id:other.id,nickname:other.nickname,avatar:other.avatar||"",youthTalkId:"YT"+String(other.id).replace(/-/g,"").slice(0,10).toUpperCase()},messages:result.messages});
+ }
+ if(path[2]==="messages"&&request.method==="POST"){
+  const b=await body();if(!b)return json({error:"요청 형식이 올바르지 않습니다."},400);
+  const oid=String(b.with||""),message=String(b.message||"").trim(),attachment=b.attachment&&typeof b.attachment==="object"?b.attachment:null,clientMessageId=String(b.clientMessageId||"");
+  if(!/^[0-9a-f-]{36}$/i.test(clientMessageId))return json({error:"메시지 요청 ID가 올바르지 않습니다."},400);
+  if(!oid||oid===u.id)return json({error:"대화 상대를 선택해 주세요."},400);
+  if((!message&&!attachment)||message.length>2000)return json({error:"메시지는 2000자까지, 파일은 첨부 후 전송해 주세요."},400);
+  const otherRaw=await env.URL_SHORTER_KV.get("chat:user:"+oid);if(!otherRaw)return json({error:"사용자를 찾을 수 없습니다."},404);
+  const other=JSON.parse(otherRaw);let myBlocked=[],theirBlocked=[];
+  try{myBlocked=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:blocked:"+u.id)||"[]")}catch{}
+  try{theirBlocked=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:blocked:"+oid)||"[]")}catch{}
+  if(myBlocked.includes(oid)||theirBlocked.includes(u.id))return json({error:"차단 설정으로 인해 메시지를 보낼 수 없어."},403);
+  if(attachment){const fileId=String(attachment.id||"");let file=null;try{file=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:file:"+fileId)||"null")}catch{}
+   if(!file||file.owner!==u.id)return json({error:"내가 올린 파일만 전송할 수 있어."},403);
+   file.sharedWith=[...new Set([...(Array.isArray(file.sharedWith)?file.sharedWith:[]),oid])];await env.URL_SHORTER_KV.put("youthtalk:file:"+fileId,JSON.stringify(file),{expirationTtl:2592000});
+  }
+  const pair=[u.id,oid].sort(),key="chat:conversation:"+pair[0]+":"+pair[1];
+  const seed=await readStoredArray(env,key);if(!seed)return json({error:"대화 데이터가 손상되어 전송을 중단했어. 기존 데이터를 보호했어."},500);
+  const createdAt=new Date().toISOString(),item={id:crypto.randomUUID(),senderId:u.id,senderNickname:u.nickname,senderAvatar:u.avatar||"",message,attachment,clientMessageId,readBy:[u.id],createdAt};
+  const result=await conversationCall(env,"dm:"+pair.join(":"),{action:"send",senderId:u.id,clientMessageId,message:item,seed});
+  if(!result.deduplicated){
+   const inbox=async(owner,peer)=>{let a=[];try{a=JSON.parse(await env.URL_SHORTER_KV.get("chat:inbox:"+owner)||"[]")}catch{}a=a.filter(x=>x.userId!==peer.id);a.unshift({userId:peer.id,nickname:peer.nickname,lastMessage:item.message||"파일",updatedAt:item.createdAt});await env.URL_SHORTER_KV.put("chat:inbox:"+owner,JSON.stringify(a.slice(0,200)));};
+   await Promise.all([inbox(u.id,{id:other.id,nickname:other.nickname}),inbox(other.id,{id:u.id,nickname:u.nickname})]);
+   const nk="member:notifications:"+other.id;let notices=[];try{notices=JSON.parse(await env.URL_SHORTER_KV.get(nk)||"[]")}catch{}
+   notices.unshift({id:crypto.randomUUID(),title:u.nickname+"님의 메시지",message:message||"파일을 보냈어.",createdAt:item.createdAt,readAt:null,chatUserId:u.id});await env.URL_SHORTER_KV.put(nk,JSON.stringify(notices.slice(0,100)));
+  }
+  return json({message:result.message},result.deduplicated?200:201);
+ }
  return json({error:"지원하지 않는 채팅 요청입니다."},404);
 }
 
