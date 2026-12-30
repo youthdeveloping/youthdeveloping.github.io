@@ -182,6 +182,7 @@ const friendIds=async(owner)=>{try{return JSON.parse(await env.URL_SHORTER_KV.ge
    if(kind==="blocked"){
     for(const owner of [u.id,target]){let friends=[];try{friends=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:friends:"+owner)||"[]")}catch{}friends=friends.filter(x=>x!==(owner===u.id?target:u.id));await env.URL_SHORTER_KV.put("youthtalk:friends:"+owner,JSON.stringify(friends));}
     for(const owner of [u.id,target]){let pending=[];try{pending=JSON.parse(await env.URL_SHORTER_KV.get("youthtalk:friend-requests:"+owner)||"[]")}catch{}pending=pending.filter(x=>x.from!==(owner===u.id?target:u.id));await env.URL_SHORTER_KV.put("youthtalk:friend-requests:"+owner,JSON.stringify(pending));}
+    const fileKeys=await listKvAll(env,"youthtalk:file:");for(const item of fileKeys){let file;try{file=JSON.parse(await env.URL_SHORTER_KV.get(item.name)||"null")}catch{}if(!file||!Array.isArray(file.sharedWith))continue;const revoke=file.owner===u.id?target:file.owner===target?u.id:null;if(revoke&&file.sharedWith.includes(revoke)){file.sharedWith=file.sharedWith.filter(x=>x!==revoke);await env.URL_SHORTER_KV.put(item.name,JSON.stringify(file),{expirationTtl:2592000});}}
    }
    return json({ok:true,ids});
   }
