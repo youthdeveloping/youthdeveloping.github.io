@@ -8,6 +8,52 @@ const isRateLimited=async(env,request,scope,limit,windowSeconds)=>{const ip=requ
 const listKvAll=async(env,prefix,maxPages=100)=>{const keys=[];let cursor;for(let page=0;page<maxPages;page++){const batch=await env.URL_SHORTER_KV.list({prefix,limit:1000,...(cursor?{cursor}:{})});keys.push(...batch.keys);if(batch.list_complete===true)return keys;if(!batch.cursor||batch.cursor===cursor)throw new Error("KV 목록 페이지 커서가 유효하지 않습니다: "+prefix);cursor=batch.cursor;}throw new Error("KV 목록이 최대 조회 페이지를 초과했습니다: "+prefix);};
 const getRecord=async(env,key)=>{const data=await env.URL_SHORTER_KV.get("link:"+key);if(data){try{return {record:JSON.parse(data),storageKey:"link:"+key};}catch{}}const legacy=await env.URL_SHORTER_KV.get(key);if(!legacy)return null;try{const p=JSON.parse(legacy);if(p&&p.url)return {record:p,storageKey:key};}catch{}return {record:{url:legacy,createdAt:null,clicks:0,legacy:true},storageKey:key};};
 const b64url=s=>btoa(s).split("+").join("-").split("/").join("_").replace(/=+$/,"");const tokenSig=async(v,k)=>{const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(k),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(v));return b64url(String.fromCharCode(...new Uint8Array(sig)));};const makeAdminToken=async(k,u)=>{const p=b64url(JSON.stringify({uid:u.id,ver:Number(u.tokenVersion||0),exp:Date.now()+28800000}));const v="v1."+p;return v+"."+await tokenSig(v,k);};const getAdminUser=async(r,e)=>{const raw=(r.headers.get("Authorization")||"");const t=raw.startsWith("Bearer ")?raw.slice(7).trim().split("."):[];if(!e.URL_SHORT_KEY||t.length!==3||t[0]!=="v1")return null;const sig=await tokenSig(t[0]+"."+t[1],e.URL_SHORT_KEY);if(sig!==t[2])return null;try{const payload=JSON.parse(atob(t[1].replace(/-/g,"+").replace(/_/g,"/")));if(payload.exp<=Date.now()||!payload.uid)return null;const saved=await e.URL_SHORTER_KV.get("chat:user:"+payload.uid);if(!saved)return null;const u=JSON.parse(saved);if(u.role!=="admin"||u.suspended===true||Number(payload.ver||0)!==Number(u.tokenVersion||0))return null;return u;}catch{return null;}};const isAdmin=async(r,e)=>!!(await getAdminUser(r,e));
+
+export class YouthTalkConversation {
+ constructor(state, env) { this.state = state; this.env = env; }
+ async fetch(request) {
+  if (request.method !== "POST") return new Response("Method Not Allowed", {status:405});
+  let input;
+  try { input = await request.json(); } catch { return new Response("Bad Request", {status:400}); }
+  const validMessages = value => Array.isArray(value) && value.every(item => item && typeof item === "object" && !Array.isArray(item));
+  const initialized = await this.state.storage.get("initialized");
+  if (!initialized) {
+   const seed = input.seed === undefined ? [] : input.seed;
+   if (!validMessages(seed)) return Response.json({error:"대화 초기 데이터가 올바르지 않아."},{status:500});
+   await this.state.storage.put({messages:seed.slice(-500),initialized:true});
+  }
+  if (input.action === "read") {
+   const userId = String(input.userId || "");
+   if (!userId) return Response.json({error:"사용자 정보가 없어."},{status:400});
+   const messages = await this.state.storage.get("messages") || [];
+   let unread = 0;
+   for (const item of messages) {
+    if (item.senderId === userId) continue;
+    item.readBy = Array.isArray(item.readBy) ? item.readBy : [];
+    if (!item.readBy.includes(userId)) { unread++; item.readBy.push(userId); }
+   }
+   await this.state.storage.put("messages", messages);
+   return Response.json({messages:messages.slice(-500),unread});
+  }
+  if (input.action === "send") {
+   const senderId = String(input.senderId || "");
+   const clientMessageId = String(input.clientMessageId || "");
+   const item = input.message;
+   if (!senderId || !/^[0-9a-f-]{36}$/i.test(clientMessageId) || !item || typeof item !== "object" || Array.isArray(item) || item.senderId !== senderId || item.clientMessageId !== clientMessageId) return Response.json({error:"메시지 요청 데이터가 올바르지 않아."},{status:400});
+   const messages = await this.state.storage.get("messages") || [];
+   const duplicate = messages.find(value => value.senderId === senderId && value.clientMessageId === clientMessageId);
+   if (duplicate) return Response.json({message:duplicate,deduplicated:true});
+   messages.push(item);
+   await this.state.storage.put("messages", messages.slice(-500));
+   return Response.json({message:item}, {status:201});
+  }
+  if (input.action === "snapshot") {
+   return Response.json({messages:(await this.state.storage.get("messages") || []).slice(-500)});
+  }
+  return Response.json({error:"지원하지 않는 저장소 요청이야."},{status:400});
+ }
+}
+
 export default {async fetch(request,env){try{let signingKey=await env.URL_SHORTER_KV.get("youthtalk:api-signing-key:v2");if(!signingKey){signingKey=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");await env.URL_SHORTER_KV.put("youthtalk:api-signing-key:v2",signingKey);}env={...env,URL_SHORT_KEY:signingKey};const url=new URL(request.url);const path=url.pathname.split("/").filter(Boolean);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
 if(path[0]==="api"&&path[1]==="poker"){const K=c=>"poker:room:"+c,read=async c=>{try{return JSON.parse(await env.URL_SHORTER_KV.get(K(c))||"null")}catch{return null}},save=async r=>env.URL_SHORTER_KV.put(K(r.code),JSON.stringify(r),{expirationTtl:21600}),body=async()=>{try{return await request.json()}catch{return {}}},chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",newCode=()=>{let a=new Uint8Array(6);crypto.getRandomValues(a);return Array.from(a,x=>chars[x%chars.length]).join("")},view=(r,id)=>({code:r.code,phase:r.phase,host:r.host,players:r.players.map(p=>({id:p.id===id?p.id:undefined,name:p.name,done:p.done,hand:r.phase==="done"?p.hand:[]})),myHand:r.players.find(p=>p.id===id)?.hand||[],turn:r.turn,turnName:r.players[r.turn]?.name||"",winner:r.winner||[]}),deck=()=>{let a=["♠","♥","♦","♣"].flatMap(s=>Array.from({length:13},(_,i)=>({s,r:i+2})));for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},ev=h=>{let v=h.map(c=>c.r).sort((a,b)=>b-a),m={};v.forEach(x=>m[x]=(m[x]||0)+1);let g=Object.entries(m).map(([r,n])=>({r:+r,n})).sort((a,b)=>b.n-a.n||b.r-a.r),f=h.every(c=>c.s===h[0].s),u=[...new Set(v)].sort((a,b)=>a-b),st=u.length===5&&u[4]-u[0]===4?u[4]:0;if(u.join(",")==="2,3,4,5,14")st=5;let s=0,t=[];if(f&&st===14){s=9;t=[14]}else if(f&&st){s=8;t=[st]}else if(g[0].n===4){s=7;t=[g[0].r,g[1].r]}else if(g[0].n===3&&g[1].n===2){s=6;t=g.map(x=>x.r)}else if(f){s=5;t=v}else if(st){s=4;t=[st]}else if(g[0].n===3){s=3;t=[g[0].r,...g.slice(1).map(x=>x.r)]}else if(g[0].n===2&&g[1].n===2){s=2;t=[g[0].r,g[1].r,g[2].r].sort((a,b)=>b-a)}else if(g[0].n===2){s=1;t=[g[0].r,...g.slice(1).map(x=>x.r)]}else t=v;return [s,...t]},cmp=(a,b)=>{let x=ev(a),y=ev(b);for(let i=0;i<Math.max(x.length,y.length);i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);return 0};if(request.method==="POST"&&path[2]==="create"){let b=await body(),name=String(b.name||"").trim().slice(0,16);if(!name)return json({error:"닉네임을 입력해 주세요."},400);let code;for(let i=0;i<8;i++){let c=newCode();if(!await read(c)){code=c;break}}if(!code)return json({error:"초대 코드 생성 실패"},503);let id=crypto.randomUUID(),r={code,host:id,phase:"lobby",players:[{id,name,hand:[],done:false}],turn:0};await save(r);return json({room:view(r,id),playerId:id},201)}if(request.method==="POST"&&path[2]==="join"){let b=await body(),code=String(b.code||"").toUpperCase().replace(/[^A-Z0-9]/g,""),name=String(b.name||"").trim().slice(0,16),r=await read(code);if(!r)return json({error:"방을 찾을 수 없습니다."},404);if(r.phase!=="lobby"||r.players.length>=6)return json({error:"입장할 수 없는 방입니다."},409);if(!name)return json({error:"닉네임을 입력해 주세요."},400);let id=crypto.randomUUID();r.players.push({id,name,hand:[],done:false});await save(r);return json({room:view(r,id),playerId:id},201)}if(path[2]==="room"&&request.method==="GET"){let c=url.searchParams.get("code"),id=url.searchParams.get("playerId"),r=await read(c);if(!r)return json({error:"방이 종료되었거나 없습니다."},404);if(!r.players.some(p=>p.id===id))return json({error:"참가자 인증 실패"},403);return json({room:view(r,id)})}if(path[2]==="action"&&request.method==="POST"){let b=await body(),r=await read(String(b.code||"").toUpperCase()),id=String(b.playerId||""),i=r?.players.findIndex(p=>p.id===id);if(!r)return json({error:"방을 찾을 수 없습니다."},404);if(i<0)return json({error:"참가자 인증 실패"},403);if(b.action==="leave"){if(r.phase!=="lobby")return json({error:"게임 시작 후에는 나갈 수 없습니다."},409);r.players=r.players.filter(p=>p.id!==id);if(!r.players.length){await env.URL_SHORTER_KV.delete(K(r.code));return json({left:true})}if(r.host===id)r.host=r.players[0].id;await save(r);return json({left:true})}if(b.action==="start"){if(id!==r.host)return json({error:"방장만 시작할 수 있습니다."},403);if(r.phase!=="lobby"||r.players.length<2)return json({error:"2명 이상 모여야 시작할 수 있습니다."},400);r.deck=deck();r.players.forEach(p=>{p.hand=r.deck.splice(0,5);p.done=false});r.phase="draw";r.turn=0}else if(b.action==="draw"||b.action==="hold"){if(r.phase!=="draw"||r.turn!==i)return json({error:"현재 차례가 아닙니다."},409);let ids=b.action==="hold"?[]:[...new Set((Array.isArray(b.selected)?b.selected:[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<5))];if(ids.length>3)return json({error:"최대 3장까지 교환할 수 있습니다."},400);ids.forEach(n=>r.players[i].hand[n]=r.deck.pop());r.players[i].done=true;let next=r.players.findIndex((p,j)=>j>i&&!p.done);if(next<0)next=r.players.findIndex(p=>!p.done);if(next>=0)r.turn=next;else{r.phase="done";let best=r.players.reduce((a,p,j)=>cmp(p.hand,r.players[a].hand)>0?j:a,0);r.winner=r.players.filter(p=>cmp(p.hand,r.players[best].hand)===0).map(p=>p.name)}}else return json({error:"잘못된 동작"},400);await save(r);return json({room:view(r,id)})}return json({error:"지원하지 않는 포커 요청"},404)}
 
