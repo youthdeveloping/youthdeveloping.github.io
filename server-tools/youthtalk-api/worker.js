@@ -58,6 +58,11 @@ export class YouthTalkConversation {
    await this.state.storage.put("messages", messages.slice(-500));
    return Response.json({message:item}, {status:201});
   }
+  if (input.action === "purge") {
+   await this.state.storage.deleteAll();
+   await this.state.storage.put("initialized",true);
+   return Response.json({ok:true,purged:true});
+  }
   if (input.action === "delete") {
    const messageId = String(input.messageId || "");
    if (!/^[0-9a-f-]{36}$/i.test(messageId)) return Response.json({error:"메시지 ID가 올바르지 않아."},{status:400});
@@ -89,7 +94,22 @@ if(path[0]==="api"&&path[1]==="search"&&request.method==="GET"){const q=String(u
 if(path[0]==="api"&&path[1]==="chat"&&path[2]==="admin"){
  if(!(await isAdmin(request,env)))return json({error:"관리자 로그인이 필요합니다."},401);
  const sub=path[3]||"";
- if(sub==="messages"&&request.method==="GET"){const conv=await listKvAll(env,"chat:conversation:"),messages=[];for(const k of conv){let arr=[];try{arr=JSON.parse(await env.URL_SHORTER_KV.get(k.name)||"[]")}catch{}for(const m of arr.slice(-100))messages.push({...m,conversation:k.name.slice("chat:conversation:".length)});}messages.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));return json({messages:messages.slice(0,300)});}if(sub==="messages"&&path[4]&&request.method==="DELETE"){const id=decodeURIComponent(path[4]),conv=await listKvAll(env,"chat:conversation:");for(const k of conv){let arr=[];try{arr=JSON.parse(await env.URL_SHORTER_KV.get(k.name)||"[]")}catch{}const next=arr.filter(m=>m.id!==id);if(next.length!==arr.length){await env.URL_SHORTER_KV.put(k.name,JSON.stringify(next));return json({ok:true});}}return json({error:"메시지를 찾을 수 없습니다."},404);}if(sub==="overview"&&request.method==="GET"){const l=await listKvAll(env,"chat:user:");let totalMessages=0;const conv=await (async()=>{const keys=[];let cursor;for(let page=0;page<100;page++){const batch=await env.URL_SHORTER_KV.list({prefix:"chat:conversation:",limit:1000,...(cursor?{cursor}:{})});keys.push(...batch.keys);if(batch.list_complete)return keys;if(!batch.cursor||batch.cursor===cursor)throw new Error("대화 목록 페이지 커서가 유효하지 않습니다.");cursor=batch.cursor;}throw new Error("대화 목록이 최대 조회 페이지를 초과했습니다.");})();for(const k of conv){try{totalMessages+=JSON.parse(await env.URL_SHORTER_KV.get(k.name)||"[]").length}catch{}}return json({users:l.length,conversations:conv.length,messages:totalMessages});}
+ if(sub==="messages"&&request.method==="GET"){
+  const messages=[],users=await listKvAll(env,"chat:user:"),seen=new Set();
+  for(const entry of users){const uid=entry.name.slice("chat:user:".length);let inbox=[];try{inbox=JSON.parse(await env.URL_SHORTER_KV.get("chat:inbox:"+uid)||"[]")}catch{}
+   for(const peer of inbox){if(!peer?.userId)continue;const pair=[uid,peer.userId].sort(),room="dm:"+pair.join(":");if(seen.has(room))continue;seen.add(room);
+    let seed=[];try{seed=await readStoredArray(env,"chat:conversation:"+pair[0]+":"+pair[1]);if(!seed)continue;const data=await conversationCall(env,room,{action:"snapshot",seed});for(const m of data.messages.slice(-100))messages.push({...m,conversation:pair.join(":")});}catch{}
+   }
+  }
+  const groupKeys=await listKvAll(env,"youthtalk:group:");for(const entry of groupKeys){const id=entry.name.slice("youthtalk:group:".length);try{const g=JSON.parse(await env.URL_SHORTER_KV.get(entry.name)||"null");if(!g)continue;const data=await conversationCall(env,"group:"+id,{action:"snapshot",seed:Array.isArray(g.messages)?g.messages:[]});for(const m of data.messages.slice(-100))messages.push({...m,conversation:"group:"+id});}catch{}}
+  messages.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));return json({messages:messages.slice(0,300)});
+ }
+ if(sub==="messages"&&path[4]&&request.method==="DELETE"){
+  const id=decodeURIComponent(path[4]);if(!/^[0-9a-f-]{36}$/i.test(id))return json({error:"메시지 ID가 올바르지 않습니다."},400);
+  const conv=await listKvAll(env,"chat:conversation:");for(const k of conv){let seed=await readStoredArray(env,k.name);if(!seed)continue;const target=seed.find(m=>m.id===id);if(target){const pair=k.name.slice("chat:conversation:".length).split(":");const result=await conversationCall(env,"dm:"+pair.join(":"),{action:"delete",messageId:id});return json(result);}}
+  const groups=await listKvAll(env,"youthtalk:group:");for(const k of groups){let g;try{g=JSON.parse(await env.URL_SHORTER_KV.get(k.name)||"null")}catch{}if(!g)continue;const idGroup=k.name.slice("youthtalk:group:".length);const data=await conversationCall(env,"group:"+idGroup,{action:"snapshot",seed:Array.isArray(g.messages)?g.messages:[]});if(data.messages.some(m=>m.id===id)){const result=await conversationCall(env,"group:"+idGroup,{action:"delete",messageId:id});return json(result);}}
+  return json({error:"메시지를 찾을 수 없습니다."},404);
+ }if(sub==="overview"&&request.method==="GET"){const l=await listKvAll(env,"chat:user:");let totalMessages=0;const conv=await (async()=>{const keys=[];let cursor;for(let page=0;page<100;page++){const batch=await env.URL_SHORTER_KV.list({prefix:"chat:conversation:",limit:1000,...(cursor?{cursor}:{})});keys.push(...batch.keys);if(batch.list_complete)return keys;if(!batch.cursor||batch.cursor===cursor)throw new Error("대화 목록 페이지 커서가 유효하지 않습니다.");cursor=batch.cursor;}throw new Error("대화 목록이 최대 조회 페이지를 초과했습니다.");})();for(const k of conv){try{totalMessages+=JSON.parse(await env.URL_SHORTER_KV.get(k.name)||"[]").length}catch{}}return json({users:l.length,conversations:conv.length,messages:totalMessages});}
  if(sub==="users"&&request.method==="GET"){const l=await listKvAll(env,"chat:user:"),users=[];for(const k of l){try{const u=JSON.parse(await env.URL_SHORTER_KV.get(k.name));users.push({id:u.id,nickname:u.nickname,createdAt:u.createdAt})}catch{}}users.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));return json({users});}
  if(sub==="users"&&path[4]&&request.method==="DELETE"){return json({error:"이전 삭제 API는 데이터 정합성 보호를 위해 비활성화했어. 회원 관리에서 계정 정지를 사용해 줘."},410);}
 
@@ -279,7 +299,7 @@ const friendIds=async(owner)=>{try{return JSON.parse(await env.URL_SHORTER_KV.ge
   g.members=g.members.filter(x=>x!==u.id);let transferred=false;
   if(g.owner===u.id&&g.members.length){g.owner=g.members[0];transferred=true;}
   const ownKey="youthtalk:group-members:"+u.id;let own=[];try{own=JSON.parse(await env.URL_SHORTER_KV.get(ownKey)||"[]")}catch{}await env.URL_SHORTER_KV.put(ownKey,JSON.stringify(own.filter(x=>x!==id)));
-  if(!g.members.length){await env.URL_SHORTER_KV.delete(key);return json({ok:true,deleted:true});}
+  if(!g.members.length){await conversationCall(env,"group:"+id,{action:"purge"});await env.URL_SHORTER_KV.delete(key);return json({ok:true,deleted:true});}
   g.updatedAt=new Date().toISOString();await env.URL_SHORTER_KV.put(key,JSON.stringify(g));return json({ok:true,owner:g.owner,transferred});
  }
  if(path[2]==="groups"&&path[3]&&path[4]==="members"&&path[5]&&request.method==="DELETE"){
@@ -295,6 +315,7 @@ const friendIds=async(owner)=>{try{return JSON.parse(await env.URL_SHORTER_KV.ge
   const id=decodeURIComponent(path[3]),key="youthtalk:group:"+id;let g;try{g=JSON.parse(await env.URL_SHORTER_KV.get(key)||"null")}catch{}
   if(!g||g.owner!==u.id)return json({error:"그룹 방장만 삭제할 수 있어."},403);
   for(const memberId of g.members||[]){const mk="youthtalk:group-members:"+memberId;let list=[];try{list=JSON.parse(await env.URL_SHORTER_KV.get(mk)||"[]")}catch{}await env.URL_SHORTER_KV.put(mk,JSON.stringify(list.filter(x=>x!==id)));}
+  await conversationCall(env,"group:"+id,{action:"purge"});
   await env.URL_SHORTER_KV.delete(key);return json({ok:true,deleted:true});
  }
  if(path[2]==="groups"&&path[3]&&path[4]==="messages"&&(request.method==="GET"||request.method==="POST")){
@@ -368,7 +389,12 @@ const friendIds=async(owner)=>{try{return JSON.parse(await env.URL_SHORTER_KV.ge
  
  if(path[2]==="contacts"&&path[3]==="match"&&request.method==="POST"){const b=await body(),emails=Array.isArray(b?.emails)?[...new Set(b.emails.map(x=>String(x||"").trim().toLowerCase()).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))].slice(0,100):[];if(!emails.length)return json({users:[],matched:0});const wanted=new Set(emails),l=await env.URL_SHORTER_KV.list({prefix:"chat:user:",limit:1000}),users=[];for(const x of l.keys){const raw=await env.URL_SHORTER_KV.get(x.name);if(!raw)continue;try{const v=JSON.parse(raw);if(v.id!==u.id&&v.email&&wanted.has(String(v.email).trim().toLowerCase()))users.push({id:v.id,youthTalkId:"YT"+String(v.id).replace(/-/g,"").slice(0,10).toUpperCase(),nickname:v.nickname,avatar:v.avatar||""});}catch{}}return json({users,matched:users.length});}if(path[2]==="recommendations"&&request.method==="GET"){const mine=await friendIds(u.id),scores=new Map();for(const fid of mine){const peers=await friendIds(fid);for(const pid of peers)if(pid!==u.id&&!mine.includes(pid))scores.set(pid,(scores.get(pid)||0)+1);}const candidates=[];if(scores.size){for(const [id,mutualFriends] of scores){const raw=await env.URL_SHORTER_KV.get("chat:user:"+id);if(raw){const p=JSON.parse(raw);candidates.push({id:p.id,youthTalkId:"YT"+String(p.id).replace(/-/g,"").slice(0,10).toUpperCase(),nickname:p.nickname,avatar:p.avatar||"",mutualFriends});}}}else{const l=await env.URL_SHORTER_KV.list({prefix:"chat:user:",limit:1000});for(const x of l.keys){if(x.name==="chat:user:"+u.id)continue;const raw=await env.URL_SHORTER_KV.get(x.name);if(!raw)continue;try{const p=JSON.parse(raw);if(!mine.includes(p.id))candidates.push({id:p.id,youthTalkId:"YT"+String(p.id).replace(/-/g,"").slice(0,10).toUpperCase(),nickname:p.nickname,avatar:p.avatar||"",mutualFriends:0});}catch{}}}candidates.sort((a,b)=>b.mutualFriends-a.mutualFriends||a.nickname.localeCompare(b.nickname,"ko"));return json({users:candidates.slice(0,12)});}if(path[2]==="users"&&request.method==="GET"){const q=norm(url.searchParams.get("q"));if(!q)return json({users:[]});const l=await listAll("chat:user:"),users=[];for(const x of l){const raw=await env.URL_SHORTER_KV.get(x.name);if(!raw)continue;try{const v=JSON.parse(raw),yid="YT"+String(v.id).replace(/-/g,"").slice(0,10).toUpperCase();if(v.id!==u.id&&(norm(v.nickname).includes(q)||yid.toLowerCase().includes(q)))users.push({id:v.id,youthTalkId:yid,nickname:v.nickname,avatar:v.avatar||""});}catch{}}users.sort((a,b)=>a.nickname.localeCompare(b.nickname,"ko"));return json({users:users.slice(0,30)});}
  if(path[2]==="conversations"&&request.method==="GET"){let c=[];try{c=JSON.parse(await env.URL_SHORTER_KV.get("chat:inbox:"+u.id)||"[]")}catch{}for(const item of c){const pair=[u.id,item.userId].sort(),key="chat:conversation:"+pair[0]+":"+pair[1];let messages=[];try{messages=JSON.parse(await env.URL_SHORTER_KV.get(key)||"[]")}catch{}item.unreadCount=messages.filter(m=>m.senderId!==u.id&&!(Array.isArray(m.readBy)&&m.readBy.includes(u.id))).length;}c.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));return json({conversations:c});}
- if(path[2]==="messages"&&path[3]&&request.method==="DELETE"){const messageId=decodeURIComponent(path[3]);if(!/^[0-9a-f-]{36}$/i.test(messageId))return json({error:"메시지 ID가 올바르지 않습니다."},400);const conv=await listAll("chat:conversation:");for(const item of conv){let messages=await readStoredArray(env,item.name);if(!messages)return json({error:"대화 데이터가 손상되어 삭제를 중단했어."},500);const target=messages.find(m=>m.id===messageId);if(!target)continue;if(target.senderId!==u.id)return json({error:"내가 보낸 메시지만 삭제할 수 있습니다."},403);const next=messages.filter(m=>m.id!==messageId);await env.URL_SHORTER_KV.put(item.name,JSON.stringify(next));return json({ok:true,deletedId:messageId});}return json({error:"메시지를 찾을 수 없습니다."},404);}
+ if(path[2]==="messages"&&path[3]&&request.method==="DELETE"){
+  const messageId=decodeURIComponent(path[3]);if(!/^[0-9a-f-]{36}$/i.test(messageId))return json({error:"메시지 ID가 올바르지 않습니다."},400);
+  const inbox=JSON.parse(await env.URL_SHORTER_KV.get("chat:inbox:"+u.id)||"[]");
+  for(const item of inbox){const pair=[u.id,item.userId].sort(),key="chat:conversation:"+pair[0]+":"+pair[1];const seed=await readStoredArray(env,key);if(!seed)return json({error:"대화 데이터가 손상되어 삭제를 중단했어."},500);if(seed.some(m=>m.id===messageId)){const result=await conversationCall(env,"dm:"+pair.join(":"),{action:"delete",messageId,senderId:u.id});return json(result);}}
+  return json({error:"메시지를 찾을 수 없습니다."},404);
+ }
  if(path[2]==="messages"&&request.method==="GET"){
   const oid=String(url.searchParams.get("with")||"");
   if(!oid||oid===u.id)return json({error:"대화 상대를 선택해 주세요."},400);
